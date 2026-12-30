@@ -85,7 +85,7 @@ async function fabricEditor(photoIndex, onDone) {
   const p = PS.photos[photoIndex], base = p.original || p, src = base.lo, w = src.width, h = src.height;
   const srcData = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
   const mask = new Uint8Array(w * h), maskC = mkCanvas(w, h);
-  const st = { tool: 'wand', add: true, tol: 8, brush: Math.round(w / 40), fabric: null, fabricName: '', color: '#243F93', scale: 1, rot: 0, offX: 0, offY: 0, shade: 1, warp: .5, gloss: .4, view: 'result' };
+  const st = { tool: 'wand', add: true, tol: 8, brush: Math.round(w / 40), fabric: null, fabricName: '', color: '#D3215C', scale: 1, rot: 0, offX: 0, offY: 0, shade: 1, warp: .5, gloss: .4, view: 'result' };
   const cv = el('canvas', { className: 'fxCanvas' }); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
   const syncMask = () => { const md = maskC.getContext('2d'), id = md.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = mask[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; } md.putImageData(id, 0, 0); };
   let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => {

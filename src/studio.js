@@ -1,6 +1,6 @@
 /* Lotus Studio — tạo ảnh đăng bài cho Lotus Smock Factory theo BRAND.md (gốc: KE Studio).
    Lõi xử lý ảnh dựa trên tab Ảnh của Vietlink-App (photo.js): người dùng tải ảnh của mình lên, chọn mẫu hoặc bấm 🎲,
-   chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo KE luôn có trên ảnh. */
+   chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo Lotus luôn có trên ảnh. */
 
 const FORMATS = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
 const EXPORT_W = 2160;   // 2× trang Canva 1080×1350 → 2160×2700
@@ -219,10 +219,10 @@ function drawMarks(x, spec, assets, W, H, hadBand, full) {
     x.fillStyle = onDark ? '#FFFFFF' : t.ink; x.fillText(MARKET.footer, (left + right) / 2 + fs * .15, fy); x.restore();
   }
 }
-// Che mặt bé: hình tròn đỏ có trái tim trắng (cách kho content KE che mặt trẻ em)
+// Che mặt bé (tuỳ chọn): hình tròn hồng Lotus có trái tim trắng
 function drawCover(x, c, W, H) {
   const cx = c.x / 100 * W, cy = c.y / 100 * H, r = c.r / 100 * W;
-  x.save(); x.fillStyle = '#E8323C'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = r * .15; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
+  x.save(); x.fillStyle = '#D3215C'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = r * .15; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   const s = r * .55; x.save(); x.fillStyle = '#FFFFFF'; x.beginPath(); x.moveTo(cx, cy + s * .75);
   x.bezierCurveTo(cx - s * 1.2, cy - s * .05, cx - s * .6, cy - s * .95, cx, cy - s * .35); x.bezierCurveTo(cx + s * .6, cy - s * .95, cx + s * 1.2, cy - s * .05, cx, cy + s * .75); x.fill(); x.restore();
 }
@@ -414,7 +414,7 @@ function editor() {
     return el('div', { className: 'field' }, el('label', { htmlFor: id, textContent: label }), i, p); };
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
     field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
-    slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ là 15 chiếc/mẫu. Không tự thêm giá hay cam kết.' }));
+    slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ 20 chiếc/mẫu, 45–60 ngày. Không ghi giá.' }));
   const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
   const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };
   const logoBox = groupBox('Logo và WhatsApp', false,
@@ -427,7 +427,7 @@ function editor() {
   let coverMode = s.covers.length > 0;
   const coverInfo = el('p', { className: 'sub' });
   const coverSize = slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } });
-  const coverBox = groupBox('Che mặt bé', s.covers.length > 0, el('p', { className: 'sub', textContent: 'Hình tròn đỏ có trái tim trắng, như kho content KE. Thêm rồi kéo trên ảnh tới đúng mặt bé.' }),
+  const coverBox = groupBox('Che mặt bé', s.covers.length > 0, el('p', { className: 'sub', textContent: 'Tuỳ chọn. Page Lotus cho thấy mặt bé; chỉ che khi khách yêu cầu. Thêm rồi kéo trên ảnh tới đúng mặt bé.' }),
     el('div', { className: 'bar' }, btn('+ Thêm miếng che', () => { s.covers.push({ x: 50, y: 30, r: 8 }); coverMode = true; redraw(); coverInfo.textContent = 'Đang ở chế độ che mặt: kéo trên ảnh để dời miếng che.'; }),
       btn('Bỏ miếng cuối', () => { s.covers.pop(); coverMode = s.covers.length > 0; redraw(); coverInfo.textContent = ''; }),
       btn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),

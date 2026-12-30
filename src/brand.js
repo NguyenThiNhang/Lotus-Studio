@@ -21,7 +21,7 @@ const US = {
     th('lotus', 'Lotus kem', '#FDFAF0', '#D3215C', '#FD87BE', 'serif'), th('white', 'Trắng', '#FFFFFF', '#D3215C', '#DB2260', 'serif'), th('pink', 'Hồng phấn', '#FDE3EE', '#D3215C', '#DB2260', 'serif'),
     th('bubblegum', 'Hồng kẹo', '#FD87BE', '#FFFFFF', '#FDFAF0', 'sans', true), th('raspberry', 'Mâm xôi', '#D3215C', '#FFFFFF', '#FDE3EE', 'serif', true), th('butter', 'Vàng bơ', '#FFF4CC', '#D3215C', '#E39B2D', 'sans'),
     th('sky', 'Xanh trời', '#DCEEF9', '#1F4E8C', '#D3215C', 'serif'), th('mint', 'Bạc hà', '#DFF3E6', '#2E7D4F', '#D3215C', 'sans'), th('lavender', 'Tím nhạt', '#ECE4F7', '#6B4FA0', '#D3215C', 'serif'),
-    th('peach', 'Đào', '#FDE4D4', '#C9552C', '#D3215C', 'serif'), th('navy', 'Navy', '#1B2A4A', '#FFFFFF', '#FD87BE', 'serif', true),
+    th('peach', 'Đào', '#FDE4D4', '#C9552C', '#D3215C', 'serif'), th('navy', 'Navy', '#011E46', '#FFFFFF', '#FD87BE', 'serif', true),
     th('valentine', 'Valentine', '#FBE0E6', '#C8102E', '#D3215C', 'script'), th('shamrock', 'St. Patrick', '#E3F2E1', '#1E7A3C', '#D3215C', 'sans'), th('easter', 'Easter', '#F3EAF9', '#7A5AA8', '#F2A4C0', 'serif'),
     th('july', '4th of July', '#FFFFFF', '#B22234', '#1F3F8C', 'sans'), th('school', 'Back to School', '#FFF7D6', '#B5452A', '#1F3F8C', 'sans'), th('summer', 'Mùa hè', '#E6F6F8', '#0B7A8A', '#F2B33D', 'sans'),
     th('halloween', 'Halloween', '#FBEFE0', '#2B2B2B', '#E8741E', 'serif'), th('xmas', 'Giáng sinh', '#F8F1E7', '#9E1B1B', '#2E6B3A', 'serif'), th('xmasred', 'Đỏ Noel', '#B5262E', '#FFFFFF', '#F8F1E7', 'serif', true),

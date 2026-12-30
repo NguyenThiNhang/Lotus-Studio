@@ -104,7 +104,7 @@ const US = {
     th('lotus', 'Lotus kem', '#FDFAF0', '#D3215C', '#FD87BE', 'serif'), th('white', 'Trắng', '#FFFFFF', '#D3215C', '#DB2260', 'serif'), th('pink', 'Hồng phấn', '#FDE3EE', '#D3215C', '#DB2260', 'serif'),
     th('bubblegum', 'Hồng kẹo', '#FD87BE', '#FFFFFF', '#FDFAF0', 'sans', true), th('raspberry', 'Mâm xôi', '#D3215C', '#FFFFFF', '#FDE3EE', 'serif', true), th('butter', 'Vàng bơ', '#FFF4CC', '#D3215C', '#E39B2D', 'sans'),
     th('sky', 'Xanh trời', '#DCEEF9', '#1F4E8C', '#D3215C', 'serif'), th('mint', 'Bạc hà', '#DFF3E6', '#2E7D4F', '#D3215C', 'sans'), th('lavender', 'Tím nhạt', '#ECE4F7', '#6B4FA0', '#D3215C', 'serif'),
-    th('peach', 'Đào', '#FDE4D4', '#C9552C', '#D3215C', 'serif'), th('navy', 'Navy', '#1B2A4A', '#FFFFFF', '#FD87BE', 'serif', true),
+    th('peach', 'Đào', '#FDE4D4', '#C9552C', '#D3215C', 'serif'), th('navy', 'Navy', '#011E46', '#FFFFFF', '#FD87BE', 'serif', true),
     th('valentine', 'Valentine', '#FBE0E6', '#C8102E', '#D3215C', 'script'), th('shamrock', 'St. Patrick', '#E3F2E1', '#1E7A3C', '#D3215C', 'sans'), th('easter', 'Easter', '#F3EAF9', '#7A5AA8', '#F2A4C0', 'serif'),
     th('july', '4th of July', '#FFFFFF', '#B22234', '#1F3F8C', 'sans'), th('school', 'Back to School', '#FFF7D6', '#B5452A', '#1F3F8C', 'sans'), th('summer', 'Mùa hè', '#E6F6F8', '#0B7A8A', '#F2B33D', 'sans'),
     th('halloween', 'Halloween', '#FBEFE0', '#2B2B2B', '#E8741E', 'serif'), th('xmas', 'Giáng sinh', '#F8F1E7', '#9E1B1B', '#2E6B3A', 'serif'), th('xmasred', 'Đỏ Noel', '#B5262E', '#FFFFFF', '#F8F1E7', 'serif', true),
@@ -174,7 +174,7 @@ setMarket('us');
 
 /* Lotus Studio — tạo ảnh đăng bài cho Lotus Smock Factory theo BRAND.md (gốc: KE Studio).
    Lõi xử lý ảnh dựa trên tab Ảnh của Vietlink-App (photo.js): người dùng tải ảnh của mình lên, chọn mẫu hoặc bấm 🎲,
-   chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo KE luôn có trên ảnh. */
+   chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo Lotus luôn có trên ảnh. */
 
 const FORMATS = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
 const EXPORT_W = 2160;   // 2× trang Canva 1080×1350 → 2160×2700
@@ -393,10 +393,10 @@ function drawMarks(x, spec, assets, W, H, hadBand, full) {
     x.fillStyle = onDark ? '#FFFFFF' : t.ink; x.fillText(MARKET.footer, (left + right) / 2 + fs * .15, fy); x.restore();
   }
 }
-// Che mặt bé: hình tròn đỏ có trái tim trắng (cách kho content KE che mặt trẻ em)
+// Che mặt bé (tuỳ chọn): hình tròn hồng Lotus có trái tim trắng
 function drawCover(x, c, W, H) {
   const cx = c.x / 100 * W, cy = c.y / 100 * H, r = c.r / 100 * W;
-  x.save(); x.fillStyle = '#E8323C'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = r * .15; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
+  x.save(); x.fillStyle = '#D3215C'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = r * .15; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   const s = r * .55; x.save(); x.fillStyle = '#FFFFFF'; x.beginPath(); x.moveTo(cx, cy + s * .75);
   x.bezierCurveTo(cx - s * 1.2, cy - s * .05, cx - s * .6, cy - s * .95, cx, cy - s * .35); x.bezierCurveTo(cx + s * .6, cy - s * .95, cx + s * 1.2, cy - s * .05, cx, cy + s * .75); x.fill(); x.restore();
 }
@@ -588,7 +588,7 @@ function editor() {
     return el('div', { className: 'field' }, el('label', { htmlFor: id, textContent: label }), i, p); };
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
     field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
-    slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ là 15 chiếc/mẫu. Không tự thêm giá hay cam kết.' }));
+    slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ 20 chiếc/mẫu, 45–60 ngày. Không ghi giá.' }));
   const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
   const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };
   const logoBox = groupBox('Logo và WhatsApp', false,
@@ -601,7 +601,7 @@ function editor() {
   let coverMode = s.covers.length > 0;
   const coverInfo = el('p', { className: 'sub' });
   const coverSize = slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } });
-  const coverBox = groupBox('Che mặt bé', s.covers.length > 0, el('p', { className: 'sub', textContent: 'Hình tròn đỏ có trái tim trắng, như kho content KE. Thêm rồi kéo trên ảnh tới đúng mặt bé.' }),
+  const coverBox = groupBox('Che mặt bé', s.covers.length > 0, el('p', { className: 'sub', textContent: 'Tuỳ chọn. Page Lotus cho thấy mặt bé; chỉ che khi khách yêu cầu. Thêm rồi kéo trên ảnh tới đúng mặt bé.' }),
     el('div', { className: 'bar' }, btn('+ Thêm miếng che', () => { s.covers.push({ x: 50, y: 30, r: 8 }); coverMode = true; redraw(); coverInfo.textContent = 'Đang ở chế độ che mặt: kéo trên ảnh để dời miếng che.'; }),
       btn('Bỏ miếng cuối', () => { s.covers.pop(); coverMode = s.covers.length > 0; redraw(); coverInfo.textContent = ''; }),
       btn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),
@@ -664,7 +664,7 @@ const MOTIF = {
   egg(x, s) { x.beginPath(); x.ellipse(0, 0, s * .42, s * .56, 0, 0, 7); x.fill(); x.save(); x.clip(); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(-s, -s * .08, s * 2, s * .13); for (let i = -2; i <= 2; i++) { x.beginPath(); x.arc(i * s * .2, s * .25, s * .05, 0, 7); x.fill(); } x.restore(); },
   bunny(x, s) { x.beginPath(); x.arc(0, s * .2, s * .38, 0, 7); x.fill(); x.beginPath(); x.ellipse(-s * .18, -s * .45, s * .12, s * .36, -.15, 0, 7); x.fill(); x.beginPath(); x.ellipse(s * .18, -s * .45, s * .12, s * .36, .15, 0, 7); x.fill(); },
   sun(x, s) { x.beginPath(); x.arc(0, 0, s * .3, 0, 7); x.fill(); x.save(); x.lineWidth = s * .08; x.lineCap = 'round'; x.strokeStyle = x.fillStyle; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(Math.cos(a) * s * .44, Math.sin(a) * s * .44); x.lineTo(Math.cos(a) * s * .62, Math.sin(a) * s * .62); x.stroke(); } x.restore(); },
-  pumpkin(x, s) { for (const dx of [-.22, .22, 0]) { x.beginPath(); x.ellipse(dx * s, s * .05, s * .3, s * .4, 0, 0, 7); x.fill(); } x.save(); x.fillStyle = '#438D41'; x.fillRect(-s * .05, -s * .5, s * .1, s * .18); x.restore(); },
+  pumpkin(x, s) { for (const dx of [-.22, .22, 0]) { x.beginPath(); x.ellipse(dx * s, s * .05, s * .3, s * .4, 0, 0, 7); x.fill(); } x.save(); x.fillStyle = '#3E7C3A'; x.fillRect(-s * .05, -s * .5, s * .1, s * .18); x.restore(); },
   star(x, s) { x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .22 : s * .5, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); },
   snow(x, s) { x.save(); x.lineWidth = s * .07; x.lineCap = 'round'; x.strokeStyle = x.fillStyle; for (let i = 0; i < 6; i++) { x.save(); x.rotate(i * Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -s * .5); x.moveTo(0, -s * .3); x.lineTo(-s * .12, -s * .42); x.moveTo(0, -s * .3); x.lineTo(s * .12, -s * .42); x.stroke(); x.restore(); } x.restore(); },
 };
@@ -876,21 +876,21 @@ function drawText(g, x, spec, R, onPhoto, patterned, F, r) {
     if (sub) { if (boxCol) g.round(boxCol, cx - R.w * .4, y + h + 26, R.w * .8, R.h * .3, 14); g.text(sub, cx, y + h + 26 + R.h * .15, { kind: 'sub', size: Math.min(44, R.h * .18), maxW: R.w * .75, lines: 1, color: boxCol ? t.accent : accOn }); } return;
   }
   if (st === 'pill') { const h = Math.min(R.h * .7, 170), w = Math.min(R.w, Math.max(g.width(head, h * .3) + 140, R.w * .6)); g.pill(t.dark ? '#FFFFFF' : t.paper, cx - w / 2, R.y + (R.h - h) / 2, w, h);
-    g.text(head, cx, R.y + R.h / 2 - h * .14, { size: h * .3, maxW: w - 90, lines: 1, color: t.dark ? t.paper : t.ink }); g.text(sub, cx, R.y + R.h / 2 + h * .22, { kind: 'sub', size: h * .19, maxW: w - 110, lines: 1, color: t.dark ? '#438D41' : t.accent }); return; }
-  if (st === 'label') { g.round(onPhoto || patterned ? '#FFFFFF' : hexA(t.dark ? '#FFFFFF' : t.ink, .06), R.x, R.y, R.w, R.h, 12); x.save(); x.strokeStyle = t.accent === '#FBF8F3' ? '#438D41' : t.accent; x.lineWidth = 3; x.setLineDash([14, 9]); x.beginPath(); x.roundRect(R.x + 12, R.y + 12, R.w - 24, R.h - 24, 8); x.stroke(); x.restore();
-    const o = onPhoto || patterned ? { ink: t.dark ? '#1B2A4A' : t.ink, acc: t.dark ? '#438D41' : t.accent } : {}; H3(top, head, sub, R.y + 24, R.h - 48, o); return; }
+    g.text(head, cx, R.y + R.h / 2 - h * .14, { size: h * .3, maxW: w - 90, lines: 1, color: t.dark ? t.paper : t.ink }); g.text(sub, cx, R.y + R.h / 2 + h * .22, { kind: 'sub', size: h * .19, maxW: w - 110, lines: 1, color: t.accent }); return; }
+  if (st === 'label') { g.round(onPhoto || patterned ? '#FFFFFF' : hexA(t.dark ? '#FFFFFF' : t.ink, .06), R.x, R.y, R.w, R.h, 12); x.save(); x.strokeStyle = t.accent; x.lineWidth = 3; x.setLineDash([14, 9]); x.beginPath(); x.roundRect(R.x + 12, R.y + 12, R.w - 24, R.h - 24, 8); x.stroke(); x.restore();
+    const o = onPhoto || patterned ? { ink: t.ink, acc: t.accent } : {}; H3(top, head, sub, R.y + 24, R.h - 48, o); return; }
   if (st === 'badge') { const d = Math.max(120, Math.min(R.h * 1.05, R.w * .5, 340)), bx = R.align === 'left' ? R.x + d / 2 + 10 : cx, by = R.y + R.h / 2; x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 18; x.fillStyle = t.dark ? '#FFFFFF' : t.ink; x.beginPath(); x.arc(bx, by, d / 2, 0, 7); x.fill(); x.restore();
     x.save(); x.strokeStyle = t.dark ? t.paper : '#FFFFFF'; x.lineWidth = 3; x.setLineDash([10, 8]); x.beginPath(); x.arc(bx, by, d / 2 - 14, 0, 7); x.stroke(); x.restore();
     g.text(head, bx, by - d * .04, { size: d * .13, maxW: d * .7, lines: 3, color: t.dark ? t.paper : '#FFFFFF' }); g.text(top || 'Lotus Smock Factory', bx, by + d * .3, { kind: 'sub', size: d * .075, maxW: d * .55, lines: 1, color: t.dark ? t.paper : '#FFFFFF' }); return; }
-  if (st === 'rule') { if (boxCol) g.round(boxCol, R.x, R.y, R.w, R.h, 10); g.fill(t.accent === '#FBF8F3' ? '#438D41' : t.accent, R.x + 24, R.y + R.h * .18, 10, R.h * .64);
+  if (st === 'rule') { if (boxCol) g.round(boxCol, R.x, R.y, R.w, R.h, 10); g.fill(t.accent, R.x + 24, R.y + R.h * .18, 10, R.h * .64);
     g.text(head, R.x + 58, R.y + R.h * .42, { size: Math.min(70, R.h * .26), maxW: R.w - 90, lines: 2, align: 'left', color: boxCol ? t.ink : inkOn }); g.text(sub, R.x + 58, R.y + R.h * .78, { kind: 'sub', size: Math.min(40, R.h * .15), maxW: R.w - 90, lines: 1, align: 'left', color: boxCol ? t.accent : accOn }); return; }
   if (st === 'tag') { const h = Math.min(R.h * .8, 200), w = Math.min(R.w * .9, Math.max(g.width(head, h * .26) + 170, R.w * .55)), a = cx - w / 2 + 30, y = R.y + (R.h - h) / 2;
     x.save(); x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowBlur = 14; g.poly(t.dark ? '#FFFFFF' : '#FFFFFF', [[a, y], [a + w - 40, y], [a + w - 40, y + h], [a, y + h], [a - 60, y + h / 2]]); x.restore();
-    x.save(); x.fillStyle = t.paper; x.beginPath(); x.arc(a - 22, y + h / 2, 10, 0, 7); x.fill(); x.strokeStyle = t.accent === '#FBF8F3' ? '#438D41' : t.accent; x.lineWidth = 3; x.beginPath(); x.moveTo(a - 22, y + h / 2); x.quadraticCurveTo(a - 90, y - 20, a - 140, y - 30); x.stroke(); x.restore();
-    g.text(head, a + (w - 40) / 2, y + h * .4, { size: h * .24, maxW: w - 90, lines: 2, color: t.dark ? t.paper : t.ink }); g.text(sub, a + (w - 40) / 2, y + h * .78, { kind: 'sub', size: h * .14, maxW: w - 90, lines: 1, color: t.dark ? '#438D41' : t.accent }); return; }
+    x.save(); x.fillStyle = t.paper; x.beginPath(); x.arc(a - 22, y + h / 2, 10, 0, 7); x.fill(); x.strokeStyle = t.accent; x.lineWidth = 3; x.beginPath(); x.moveTo(a - 22, y + h / 2); x.quadraticCurveTo(a - 90, y - 20, a - 140, y - 30); x.stroke(); x.restore();
+    g.text(head, a + (w - 40) / 2, y + h * .4, { size: h * .24, maxW: w - 90, lines: 2, color: t.dark ? t.paper : t.ink }); g.text(sub, a + (w - 40) / 2, y + h * .78, { kind: 'sub', size: h * .14, maxW: w - 90, lines: 1, color: t.accent }); return; }
   if (st === 'arc') { if (boxCol) g.round(boxCol, R.x, R.y, R.w, R.h, 18); const size = Math.min(64, R.h * .26), rad = Math.max(R.w * .55, 420), cy = R.y + R.h * .5 + rad - 10;
     arcText(x, g, (F.upper ? head.toUpperCase() : head), cx, cy, rad, size, boxCol ? t.ink : inkOn); g.text(sub, cx, R.y + R.h * .78, { kind: 'sub', size: Math.min(42, R.h * .16), maxW: R.w - 80, lines: 1, color: boxCol ? t.accent : accOn }); return; }
-  if (st === 'bands') { const h1 = R.h * .52, h2 = R.h * .34; g.fill(t.dark ? '#FFFFFF' : t.ink, R.x, R.y, R.w, h1); g.fill(t.accent === '#FBF8F3' ? '#438D41' : t.accent, R.x, R.y + h1, R.w, h2);
+  if (st === 'bands') { const h1 = R.h * .52, h2 = R.h * .34; g.fill(t.dark ? '#FFFFFF' : t.ink, R.x, R.y, R.w, h1); g.fill(t.accent, R.x, R.y + h1, R.w, h2);
     g.text(head, cx, R.y + h1 / 2, { size: Math.min(70, h1 * .44), maxW: R.w - 60, lines: 1, color: t.dark ? t.paper : '#FFFFFF' }); g.text(sub, cx, R.y + h1 + h2 / 2, { kind: 'sub', size: Math.min(40, h2 * .46), maxW: R.w - 60, lines: 1, color: '#FFFFFF' }); return; }
 }
 const dark2 = t => t.dark ? '#D9D9D9' : hexA(t.ink, .75);
@@ -1071,7 +1071,7 @@ async function fabricEditor(photoIndex, onDone) {
   const p = PS.photos[photoIndex], base = p.original || p, src = base.lo, w = src.width, h = src.height;
   const srcData = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
   const mask = new Uint8Array(w * h), maskC = mkCanvas(w, h);
-  const st = { tool: 'wand', add: true, tol: 8, brush: Math.round(w / 40), fabric: null, fabricName: '', color: '#243F93', scale: 1, rot: 0, offX: 0, offY: 0, shade: 1, warp: .5, gloss: .4, view: 'result' };
+  const st = { tool: 'wand', add: true, tol: 8, brush: Math.round(w / 40), fabric: null, fabricName: '', color: '#D3215C', scale: 1, rot: 0, offX: 0, offY: 0, shade: 1, warp: .5, gloss: .4, view: 'result' };
   const cv = el('canvas', { className: 'fxCanvas' }); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
   const syncMask = () => { const md = maskC.getContext('2d'), id = md.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = mask[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; } md.putImageData(id, 0, 0); };
   let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => {
