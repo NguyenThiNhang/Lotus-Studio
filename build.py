@@ -1,28 +1,46 @@
-"""Đóng gói KE Studio thành 1 file: dist/KE-Studio.html (logo nhúng sẵn, mở được trên mọi máy, không cần cài),
-và phần Tạo video thành video/index.html (gốc: video studio Vietlink, đã đổi sang K-Embroidery).
+"""Đóng gói Lotus Studio thành 1 file: dist/Lotus-Studio.html (logo 4 bản, font và biểu tượng nhúng sẵn, mở được trên mọi máy),
+bản y hệt làm index.html cho GitHub Pages, và phần Tạo video thành video/index.html (gốc: KE Studio / video studio Vietlink).
 Chạy: py build.py   (chỉ dùng thư viện có sẵn của Python)"""
 import base64, json
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
+A = ROOT / "assets"
+F = A / "fonts"
+LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+VIET = "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"
+
+
+def face(family, weight, path, unicode_range=None):
+    rng = f"unicode-range:{unicode_range};" if unicode_range else ""
+    return f"@font-face{{font-family:{family};font-style:normal;font-weight:{weight};font-display:swap;{rng}src:url({uri(path, 'font/woff2')}) format('woff2');}}"
+
+
+def fonts_css():
+    """Font nhúng (Alice, Jost, Great Vibes) + font thương mại người dùng tự chép vào assets/fonts/ (Amoresa Aged, UTM Avo), có fallback."""
+    css = face("Alice", 400, F / "alice-latin.woff2") + face("Jost", 400, F / "jost-latin.woff2")
+    css += face('"Great Vibes"', 400, F / "greatvibes-vietnamese.woff2", VIET) + face('"Great Vibes"', 400, F / "greatvibes-latin.woff2", LATIN)
+    css += '@font-face{font-family:"Amoresa Aged";src:url(assets/fonts/AmoresaAged.woff2) format("woff2"),url(assets/fonts/AmoresaAged.otf) format("opentype");font-display:swap}'
+    css += '@font-face{font-family:"UTM Avo";font-weight:400;src:url(assets/fonts/UTMAvo.ttf) format("truetype");font-display:swap}'
+    css += '@font-face{font-family:"UTM Avo";font-weight:700;src:url(assets/fonts/UTMAvoBold.ttf) format("truetype");font-display:swap}'
+    return css
 
 
 def main():
-    logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "logo-k-embroidery.png").read_bytes()).decode()
-    icon = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "icon.png").read_bytes()).decode()
+    logos = {k: uri(A / f"logo-lotus-{k}.png", "image/png") for k in ("pink", "navy", "gold", "white")}
+    icon = uri(A / "icon.png", "image/png")
     html = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
-    brand = (ROOT / "src" / "brand.js").read_text(encoding="utf-8")
-    js = (ROOT / "src" / "studio.js").read_text(encoding="utf-8")
-    gen = (ROOT / "src" / "gen.js").read_text(encoding="utf-8")
-    fabric = (ROOT / "src" / "fabric.js").read_text(encoding="utf-8")
-    keys = (ROOT / "src" / "keys.js").read_text(encoding="utf-8")
-    for m in ("/*__LOGO__*/", "/*__ICON__*/", "/*__BRAND__*/", "/*__STUDIO__*/"):
+    src = {m: (ROOT / "src" / f).read_text(encoding="utf-8") for m, f in (("/*__BRAND__*/", "brand.js"), ("/*__STUDIO__*/", "studio.js"), ("/*__GEN__*/", "gen.js"), ("/*__FABRIC__*/", "fabric.js"), ("/*__KEYS__*/", "keys.js"))}
+    for m in ("/*__LOGOS__*/", "/*__ICON__*/", "/*__FONTS__*/", *src):
         assert m in html, m
-    assert "</script" not in (brand + js + gen + fabric + keys).lower(), "mã không được chứa thẻ </script>"
-    html = html.replace("/*__BRAND__*/", brand).replace("/*__STUDIO__*/", js).replace("/*__GEN__*/", gen).replace("/*__FABRIC__*/", fabric).replace("/*__KEYS__*/", keys).replace("/*__LOGO__*/", logo).replace("/*__ICON__*/", icon)
+    assert "</script" not in "".join(src.values()).lower(), "mã không được chứa thẻ </script>"
+    for m, code in src.items():
+        html = html.replace(m, code)
+    html = html.replace("/*__LOGOS__*/", json.dumps(logos, separators=(",", ":"))).replace("/*__ICON__*/", icon).replace("/*__FONTS__*/", fonts_css())
     DIST.mkdir(exist_ok=True)
-    out = DIST / "KE-Studio.html"
+    (DIST / "KE-Studio.html").unlink(missing_ok=True)
+    out = DIST / "Lotus-Studio.html"
     out.write_text(html, encoding="utf-8", newline="\n")
     # bản cho GitHub Pages: link web mở thẳng app
     (ROOT / "index.html").write_text(html, encoding="utf-8", newline="\n")
@@ -36,14 +54,14 @@ def uri(path, mime):
 
 def build_video():
     """Trang Tạo video: video/index.html. Phần video chạy cả trên trình duyệt (WebCodecs qua Mediabunny), cần https."""
-    A = ROOT / "assets" / "video"
+    AV = ROOT / "assets" / "video"
     # vị trí logo / WhatsApp trên khung 1080x1920 (người dùng đổi được trong app); số WhatsApp không cố định: mỗi người tự nhập
     brand = {"dark": "#14203A", "accent": "#438D41", "whatsappIcon": "#25D366", "number": "",
              "logo": {"left": 80, "top": 110, "width": 380, "opacity": 0.85},
              "whatsapp": {"right": 80, "top": 110, "size": 32, "opacity": 0.8}}
-    logo_white = uri(A / "logo-white.png", "image/png")
-    assets = {"logo": logo_white, "icon": uri(A / "whatsapp.svg", "image/svg+xml")}
-    fonts = "".join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({uri(A / f'montserrat-{w}.woff2', 'font/woff2')}) format('woff2');}}"
+    logo_white = uri(AV / "logo-white.png", "image/png")
+    assets = {"logo": logo_white, "icon": uri(AV / "whatsapp.svg", "image/svg+xml")}
+    fonts = "".join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({uri(AV / f'montserrat-{w}.woff2', 'font/woff2')}) format('woff2');}}"
                     for fam, w in (("BrandHeavy", 800), ("BrandBold", 700)))
     V = ROOT / "video" / "src"
     vs = lambda n: (V / n).read_text(encoding="utf-8")

@@ -1,4 +1,4 @@
-/* KE Studio — tạo ảnh đăng bài theo nhận diện K-Embroidery (BRAND.md).
+/* Lotus Studio — tạo ảnh đăng bài cho Lotus Smock Factory theo BRAND.md (gốc: KE Studio).
    Lõi xử lý ảnh dựa trên tab Ảnh của Vietlink-App (photo.js): người dùng tải ảnh của mình lên, chọn mẫu hoặc bấm 🎲,
    chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo KE luôn có trên ảnh. */
 
@@ -193,18 +193,19 @@ add('spec-list', SPEC, g => { const w = g.W * .44; g.band(); g.fill(g.t.paper, 0
 add('spec-site', SPEC, g => { const h = 200; g.pic(0, 0, g.W, g.H - h); g.fill(g.t.paper, 0, g.H - h, g.W, h); g.text('k-embroidery.com', g.W / 2, g.H - 128, { kind: 'sub', size: 58, maxW: g.W - 140, lines: 1, color: g.t.ink }); g.text(g.b, g.W / 2, g.H - 58, { kind: 'sub', size: 32, maxW: g.W - 140, lines: 1 }); });
 const CATS = [KE, FULL, BAND, FRAME, SPLIT, SHAPE, GRID, SPEC];
 
-/* Logo (luôn có) + WhatsApp (tuỳ chọn) + che mặt bé (tuỳ chọn). Vẽ sau cùng, không tắt được logo. */
-function whiteLogo(logo) { const c = mkCanvas(logo.naturalWidth, logo.naturalHeight), x = c.getContext('2d'); x.drawImage(logo, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); return c; }
+/* Logo (luôn có, 4 bản nhúng sẵn: hồng, navy, vàng, trắng) + WhatsApp (tuỳ chọn) + che mặt bé (tuỳ chọn). Vẽ sau cùng, không tắt được logo. */
 function drawMarks(x, spec, assets, W, H, hadBand) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
-  const lw = Math.round(W * (spec.logoSize || 27) / 100), img = spec.logoWhite ? assets.logoWhite : assets.logo, lh = Math.round(lw * img.height / img.width);
+  let variant = assets.logos[spec.logo] ? spec.logo : MARKET.logo;
+  if (hadBand && t.dark && (variant === 'pink' || variant === 'navy')) variant = MARKET.logoOnDark;   // dải đầu ảnh tối → bản sáng
+  const img = assets.logos[variant], lw = Math.round(W * (spec.logoSize || 30) / 100), lh = Math.round(lw * img.height / img.width);
   const pad = Math.round(lw * .09), pos = spec.logoPos || 'top';
   let lx = (W - lw) / 2, ly = hadBand ? Math.round((SAFE - lh) / 2) : 26 + pad;
   if (pos === 'tl') { lx = 34 + pad; } else if (pos === 'br') { lx = W - lw - 34 - pad; ly = H - lh - 30 - pad; }
-  if (!hadBand && !spec.logoWhite && spec.logoBg !== false) { x.save(); x.fillStyle = 'rgba(255,255,255,.88)'; x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = 14; x.beginPath(); x.roundRect(lx - pad, ly - pad, lw + pad * 2, lh + pad * 2, (lh + pad * 2) / 2.2); x.fill(); x.restore(); }
-  if (hadBand && t.dark && !spec.logoWhite) { /* dải đầu ảnh tối → dùng bản trắng */ x.drawImage(assets.logoWhite, lx, ly, lw, lh); } else x.drawImage(img, lx, ly, lw, lh);
+  if (!hadBand && variant !== 'white' && spec.logoBg !== false) { x.save(); x.fillStyle = 'rgba(255,255,255,.88)'; x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = 14; x.beginPath(); x.roundRect(lx - pad, ly - pad, lw + pad * 2, lh + pad * 2, (lh + pad * 2) / 2.2); x.fill(); x.restore(); }
+  x.drawImage(img, lx, ly, lw, lh);
   if (spec.wa && spec.waNumber) {
-    const size = 30, text = 'WhatsApp ' + spec.waNumber; x.font = `600 ${size}px Montserrat, Arial, sans-serif`;
+    const size = 30, text = 'WhatsApp ' + spec.waNumber; x.font = `700 ${size}px "UTM Avo", Jost, Arial, sans-serif`;
     const w = x.measureText(text).width + size * 2.4, h = size * 1.9, a = pos === 'br' ? 34 : W - w - 34, b = H - h - 30;
     x.save(); x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill();
     x.fillStyle = '#25D366'; x.beginPath(); x.arc(a + size * .95, b + h / 2, size * .42, 0, 7); x.fill();
@@ -233,13 +234,13 @@ function renderSpec(spec, photos, assets, scale, hi) {
 /* ---------------- giao diện ---------------- */
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } e.append(...kids.filter(k => k !== '' && k != null)); return e; };
 const store = { get(k, d) { try { const v = localStorage.getItem('ke-studio:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ke-studio:' + k, JSON.stringify(v)); } catch (e) {} } };
-const PREF = { format: '1:1', theme: 'ke', logoPos: 'top', logoSize: 27, wa: true, waNumber: '', ...store.get('pref', {}) };
-const savePref = () => store.set('pref', { format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, wa: PREF.wa, waNumber: PREF.waNumber });
+const PREF = { format: '1:1', theme: 'ke', logoPos: 'top', logoSize: 30, logo: null, wa: true, waNumber: '', ...store.get('pref', {}) };
+const savePref = () => store.set('pref', { format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, wa: PREF.wa, waNumber: PREF.waNumber });
 const EXPLORE = '✨ Khám phá';
 const PS = { photos: [], assets: null, spec: null, cat: EXPLORE, format: PREF.format, theme: PREF.theme, season: PREF.season || 'all' };
 const newSpec = id => ({ layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
   a: id === 'ke-banner' ? 'SWISS DOT FABRIC' : LINES[T.findIndex(v => v.id === id) % LINES.length], b2: SUBS[0], top: TOPS[0], ts: 100, showText: true, main: 0,
-  logoPos: PREF.logoPos, logoSize: PREF.logoSize, logoWhite: false, wa: PREF.wa, waNumber: PREF.waNumber, covers: [],
+  logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo || MARKET.logo, wa: PREF.wa, waNumber: PREF.waNumber, covers: [],
   trans: PS.photos.map(() => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false })) });
 let view;
 // ô nhập số WhatsApp dùng chung cho thư viện mẫu và trình chỉnh: gõ một lần, mọi mẫu (kể cả khi bấm 🎲) đều in số này
@@ -259,9 +260,11 @@ const userText = (sp, k) => { const all = Object.values(SEASONS).flatMap(S => [.
 
 async function loadAssets() {
   if (PS.assets) return PS.assets;
-  try { await Promise.all(['800 40px Montserrat', 'italic 600 40px Montserrat', '600 40px "Cormorant Garamond"', 'italic 500 40px "Cormorant Garamond"', '700 40px "Playfair Display"', '700 40px Quicksand'].map(f => document.fonts.load(f))); } catch (e) {}
-  const logo = await loadImage(KE_LOGO);
-  PS.assets = { logo, logoWhite: whiteLogo(logo) };
+  // font thương mại (Amoresa Aged, UTM Avo) có thể chưa được chép vào assets/fonts/: lỗi nạp không chặn vẽ, chữ dùng font dự phòng
+  await Promise.all(['400 40px Alice', '400 40px Jost', '400 40px "Great Vibes"', '400 40px "Amoresa Aged"', '400 40px "UTM Avo"', '700 40px "UTM Avo"'].map(f => document.fonts.load(f).catch(() => null)));
+  const logos = {};
+  await Promise.all(Object.entries(LOTUS_LOGOS).map(async ([k, src]) => { logos[k] = await loadImage(src); }));
+  PS.assets = { logos };
   return PS.assets;
 }
 // Ảnh iPhone thường là HEIC: Safari mở được, Chrome/Edge trên PC thì đổi sang JPG ngay trên máy bằng heic2any (tải lần đầu từ CDN).
@@ -394,13 +397,12 @@ function editor() {
     field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.layout === 'ke-banner' || s.gen ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
     slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ là 15 chiếc/mẫu. Không tự thêm giá hay cam kết.' }));
   const look = groupBox('Khổ và tông màu', false, formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
-  const lw = el('input', { type: 'checkbox', checked: s.logoWhite }); lw.onchange = () => { s.logoWhite = lw.checked; redraw(); };
   const logoBox = groupBox('Logo và WhatsApp', false,
-    chips([['top', 'Giữa trên (như kho KE)'], ['tl', 'Góc trái trên'], ['br', 'Góc phải dưới']], s.logoPos, v => { s.logoPos = PREF.logoPos = v; savePref(); photos(); }, 'Vị trí logo'),
-    slider('Cỡ logo (% bề ngang)', 18, 40, s.logoSize, v => { s.logoSize = PREF.logoSize = v; savePref(); redraw(); }),
-    el('div', { className: 'ticks' }, el('label', {}, lw, ' Logo trắng (ảnh tối)')),
+    chips([['pink', 'Hồng', '#D3215C'], ['navy', 'Navy', '#011E46'], ['gold', 'Vàng', '#F0C485'], ['white', 'Trắng', '#FFFFFF']], s.logo, v => { s.logo = PREF.logo = v; savePref(); redraw(); }, 'Bản logo'),
+    chips([['top', 'Giữa trên (chuẩn Lotus)'], ['tl', 'Góc trái trên'], ['br', 'Góc phải dưới']], s.logoPos, v => { s.logoPos = PREF.logoPos = v; savePref(); photos(); }, 'Vị trí logo'),
+    slider('Cỡ logo (% bề ngang)', 18, 44, s.logoSize, v => { s.logoSize = PREF.logoSize = v; savePref(); redraw(); }),
     waField(() => redraw()),
-    el('p', { className: 'sub', textContent: 'Logo luôn có trên ảnh, không tắt được.' }));
+    el('p', { className: 'sub', textContent: 'Logo luôn có trên ảnh, không tắt được; chọn bản hợp nền (trắng/vàng cho nền tối).' }));
   let coverMode = s.covers.length > 0;
   const coverInfo = el('p', { className: 'sub' });
   const coverSize = slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } });
@@ -411,10 +413,10 @@ function editor() {
     coverSize, coverInfo);
   let genBox = '';
   if (s.gen) {
-    const FONT_NAMES = { social: 'Montserrat (KE)', lux: 'Cormorant sang', editorial: 'Playfair tạp chí', soft: 'Quicksand mềm' };
+    const FONT_NAMES = { serif: 'Alice serif', sans: 'UTM Avo đậm', script: 'Script (Amoresa)', editorial: 'Alice thường' };
     const AX = [['sk', 'Bố cục', SK_IDS, SK_NAMES], ['shape', 'Hình cắt ảnh', [...new Set([...SHAPES_BOX, ...SHAPES_SQ])], { rect: 'Vuông góc', round: 'Bo nhẹ', soft: 'Bo tròn', arch: 'Vòm', scallop: 'Vỏ sò', stamp: 'Tem thư', circle: 'Tròn', heart: 'Trái tim', oval: 'Bầu dục' }],
       ['tstyle', 'Kiểu chữ', TEXT_STYLES, TS_NAMES], ['decor', 'Hoạ tiết', DECORS, DC_NAMES], ['theme', 'Bảng màu', THEMES.map(t => t.id), Object.fromEntries(THEMES.map(t => [t.id, t.name]))],
-      ['font', 'Font', ['social', 'lux', 'editorial', 'soft'], FONT_NAMES], ['motif', 'Hình nhỏ', Object.keys(MOTIF), { heart: 'Tim', dot: 'Chấm', flower: 'Hoa', bow: 'Nơ', shamrock: 'Cỏ 3 lá', egg: 'Trứng', bunny: 'Thỏ', sun: 'Mặt trời', pumpkin: 'Bí ngô', star: 'Sao', snow: 'Bông tuyết' }]];
+      ['font', 'Font', Object.keys(FONTS), FONT_NAMES], ['motif', 'Hình nhỏ', Object.keys(MOTIF), { heart: 'Tim', dot: 'Chấm', flower: 'Hoa', bow: 'Nơ', shamrock: 'Cỏ 3 lá', egg: 'Trứng', bunny: 'Thỏ', sun: 'Mặt trời', pumpkin: 'Bí ngô', star: 'Sao', snow: 'Bông tuyết' }]];
     const rows = AX.map(([k, label, list, names]) => { const b = el('button', { type: 'button', className: 'btn line', textContent: `${label}: ${names[s[k]] || s[k]} ↻` });
       b.onclick = () => { const others = list.filter(v => v !== s[k]); s[k] = others[Math.floor(Math.random() * others.length)];
         if (k === 'sk' && SKELETONS[s.sk](1080, 1080, 'rect', () => .5).full && PAPER_DECOR.has(s.decor)) s.decor = 'stitch';
@@ -444,4 +446,4 @@ async function exportMany(specs, out) {
   } catch (e) { out.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Không tạo được ảnh: ' + e.message })); }
 }
 
-window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); photos(); });
+window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink; photos(); });
