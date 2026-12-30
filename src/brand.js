@@ -42,7 +42,7 @@ const US = {
 };
 
 // ---------- UK/EU – "Bright Heritage Editorial" ----------
-const UK_LINES = ['TRADITIONAL HAND-SMOCKED CHILDRENSWEAR', 'THE ART OF HAND EMBROIDERY', 'MADE BY HAND IN VIETNAM', 'FOR UK & EUROPEAN BOUTIQUES', 'NOTES FROM THE WORKSHOP', 'Q&A', 'HOW TO ORDER', 'NEW COLLECTION', 'READY TO SHIP', 'FREE 2D MOCK-UP', 'MOQ 20 PIECES PER STYLE', 'LEAD TIME 45–60 DAYS', 'SIZES NB–12Y', 'IN HER OWN WORDS', 'SOURCING ROUTES'];
+const UK_LINES = ['Traditional Hand-Smocked Childrenswear', 'The Art of Hand Embroidery', 'Made by Hand in Vietnam', 'For UK & European Boutiques', 'Notes From the Workshop', 'Q&A', 'How To Order', 'New Collection', 'Ready To Ship', 'Free 2D Mock-Up', 'MOQ 20 Pieces per Style', 'Lead Time 45–60 Days', 'Sizes NB–12Y', 'In Her Own Words', 'Sourcing Routes'];
 const UK_SUBS = ['Exclusively for UK & European boutiques', 'Hand smocked, hand embroidered, heirloom made', 'Taffeta, petticoats & Peter Pan collars', 'Diamond smocking, floral & geometric', 'lotussmock.com'];
 const UK_TOPS = ['Est. 2010 · Vietnam', 'New Collection', 'Notes', 'Q&A'];
 const UK_DAILY = ['heritage', 'white', 'ivory', 'navy', 'burgundy', 'olive', 'sage', 'powder', 'blush', 'gold', 'linen'];
@@ -61,13 +61,13 @@ const UK = {
   lines: UK_LINES, subs: UK_SUBS, tops: UK_TOPS,
   seasons: {
     all: { name: 'Hằng ngày', pals: UK_DAILY, motifs: ['lotus', 'pearl', 'lace', 'bow', 'sprig', 'dot'], heads: UK_LINES, subs: UK_SUBS, tops: UK_TOPS },
-    valentine: { name: 'Valentine', pals: ['valentine', 'blush', 'white'], motifs: ['heart', 'bow', 'pearl'], heads: ['VALENTINE COLLECTION', 'WITH LOVE, BY HAND'], subs: ['Hand smocked hearts', 'Heirloom made'], tops: ['Valentine’s', 'New Collection'] },
-    easter: { name: 'Spring & Easter', pals: ['spring', 'sage', 'blush', 'powder'], motifs: ['tulip', 'egg', 'sprig', 'bunny'], heads: ['SPRING COLLECTION', 'EASTER DRESSES', 'A SPRING NOTE'], subs: ['Taffeta, petticoats & Peter Pan collars', 'Hand smocked for spring'], tops: ['Spring', 'Easter'] },
-    mother: { name: 'Mothering Sunday', pals: ['blush', 'gold', 'heritage'], motifs: ['lotus', 'flower', 'pearl'], heads: ['MOTHERING SUNDAY', 'MAMA & ME'], subs: ['Heirloom made, by hand', 'Matching sets for the day'], tops: ['Mothering Sunday', 'New Collection'] },
-    summer: { name: 'Mùa hè', pals: ['summer', 'powder', 'white', 'sage'], motifs: ['sun', 'sprig', 'dot'], heads: ['SUMMER COLLECTION', 'LIGHT COTTON SMOCKING'], subs: ['Hand smocked for summer', 'Exclusively for UK & European boutiques'], tops: ['Summer', 'New Collection'] },
-    autumn: { name: 'Thu', pals: ['autumn', 'olive', 'gold'], motifs: ['leaf', 'sprig', 'bow'], heads: ['AUTUMN COLLECTION', 'HERITAGE CHECKS & CORDUROY'], subs: ['Hand smocked for autumn', 'Heirloom made'], tops: ['Autumn', 'New Collection'] },
-    halloween: { name: 'Halloween', pals: ['halloween', 'autumn'], motifs: ['pumpkin', 'star', 'leaf'], heads: ['HALLOWEEN COLLECTION', 'LITTLE PUMPKINS'], subs: ['Hand smocked pumpkins', 'Heirloom made'], tops: ['Halloween', 'New Collection'] },
-    christmas: { name: 'Giáng sinh', pals: ['xmas', 'xmasnavy', 'burgundy', 'olive'], motifs: ['star', 'snow', 'tree', 'bow'], heads: ['CHRISTMAS COLLECTION', 'FESTIVE SMOCKED DRESSES', 'A CHRISTMAS NOTE'], subs: ['Plan your Christmas collection early', 'Hand smocked, heirloom made'], tops: ['Christmas', 'Festive Collection'] },
+    valentine: { name: 'Valentine', pals: ['valentine', 'blush', 'white'], motifs: ['heart', 'bow', 'pearl'], heads: ['Valentine Collection', 'With Love, by Hand'], subs: ['Hand smocked hearts', 'Heirloom made'], tops: ['Valentine’s', 'New Collection'] },
+    easter: { name: 'Spring & Easter', pals: ['spring', 'sage', 'blush', 'powder'], motifs: ['tulip', 'egg', 'sprig', 'bunny'], heads: ['Spring Collection', 'Easter Dresses', 'A Spring Note'], subs: ['Taffeta, petticoats & Peter Pan collars', 'Hand smocked for spring'], tops: ['Spring', 'Easter'] },
+    mother: { name: 'Mothering Sunday', pals: ['blush', 'gold', 'heritage'], motifs: ['lotus', 'flower', 'pearl'], heads: ['Mothering Sunday', 'Mama & Me'], subs: ['Heirloom made, by hand', 'Matching sets for the day'], tops: ['Mothering Sunday', 'New Collection'] },
+    summer: { name: 'Mùa hè', pals: ['summer', 'powder', 'white', 'sage'], motifs: ['sun', 'sprig', 'dot'], heads: ['Summer Collection', 'Light Cotton Smocking'], subs: ['Hand smocked for summer', 'Exclusively for UK & European boutiques'], tops: ['Summer', 'New Collection'] },
+    autumn: { name: 'Thu', pals: ['autumn', 'olive', 'gold'], motifs: ['leaf', 'sprig', 'bow'], heads: ['Autumn Collection', 'Heritage Checks & Corduroy'], subs: ['Hand smocked for autumn', 'Heirloom made'], tops: ['Autumn', 'New Collection'] },
+    halloween: { name: 'Halloween', pals: ['halloween', 'autumn'], motifs: ['pumpkin', 'star', 'leaf'], heads: ['Halloween Collection', 'Little Pumpkins'], subs: ['Hand smocked pumpkins', 'Heirloom made'], tops: ['Halloween', 'New Collection'] },
+    christmas: { name: 'Giáng sinh', pals: ['xmas', 'xmasnavy', 'burgundy', 'olive'], motifs: ['star', 'snow', 'tree', 'bow'], heads: ['Christmas Collection', 'Festive Smocked Dresses', 'A Christmas Note'], subs: ['Plan your Christmas collection early', 'Hand smocked, heirloom made'], tops: ['Christmas', 'Festive Collection'] },
   },
 };
 

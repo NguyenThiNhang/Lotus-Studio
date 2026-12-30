@@ -179,7 +179,7 @@ const OUT_W = 1080, OUT_H = 1920, FPS = 30;
 const LINES = ['WHOLESALE SMOCKED CHILDRENSWEAR', 'HAND SMOCKED IN VIETNAM', 'FROM SKETCH TO REALITY', 'FREE 2D MOCK-UP', 'LOW MOQ · 20 PCS/STYLE', 'FOR BRANDS ONLY', 'READY TO SHIP', 'CUSTOM YOUR COLLECTION', 'TRADITIONAL HAND-SMOCKED CHILDRENSWEAR', 'CHAT ON WHATSAPP'];
 const SUBS = ['lotussmock.com', 'Let your boutique bloom', 'Handcrafted with the spirit of a mother'];
 /* Màu Lotus (BRAND.md): navy, hồng Lotus, vàng kem, hồng phấn, kem. Tên khoá giữ như gốc. */
-const PALETTE = {dark: '#011E46', red: '#D3215C', brand: '#D3215C', orange: '#F0C485', blush: '#FDE3EE', ivory: '#FDFAF0', char: '#2B2B2B', green: '#25D366'};
+const PALETTE = {dark: '#011E46', red: '#A8123F', brand: '#D3215C', orange: '#F0C485', blush: '#FDE3EE', ivory: '#FDFAF0', char: '#2B2B2B', green: '#25D366'};
 const WA_DEFAULT = '';
 /* Số WhatsApp không cố định: mỗi người tự nhập, dùng chung với phần Tạo ảnh (lotus-studio:pref). Để trống thì không in số. */
 const readLotusPref = () => { try { return JSON.parse(localStorage.getItem('lotus-studio:pref') || '{}') || {}; } catch (e) { return {}; } };
@@ -206,7 +206,7 @@ const TEXT_STYLES = {title: 'Tiêu đề sản phẩm', account: 'Tên tài kho�
 const TEXT_ANIMS = {none: 'Không', fade: 'Hiện dần', rise: 'Trồi lên', slide: 'Trượt từ trái', pop: 'Bật ra', bounce: 'Nảy', type: 'Gõ chữ', words: 'Từng chữ', wipe: 'Quét ngang', spread: 'Giãn chữ'};
 const TEXT_POS = {low: 'Dưới', mid: 'Giữa', high: 'Trên'};
 const INTROS = {dark: 'Logo nền tối', over: 'Logo trên cảnh đầu', wipe: 'Quét màu thương hiệu', stripes: 'Sọc thương hiệu', zoom: 'Logo phóng to dần'};
-const OUTROS = {cta: 'Nút WhatsApp nền tối', split: 'Cảnh cuối + thông tin', red: 'Nền xanh thương hiệu', stack: 'Chữ lớn + WhatsApp', site: 'Trang web + WhatsApp'};
+const OUTROS = {cta: 'Nút WhatsApp nền tối', split: 'Cảnh cuối + thông tin', red: 'Nền hồng đậm', stack: 'Chữ lớn + WhatsApp', site: 'Trang web + WhatsApp'};
 
 
 /* ---------- danh mục sản phẩm Lotus Smock Factory (thay cho 9 kiểu tóc của bản gốc) ----------
@@ -868,7 +868,7 @@ function buildCapcutDraft(edl, media, opts) {
   };
   /* studio body time → CapCut body time (CapCut keeps scenes end to end, the studio overlaps them by the transition) */
   const studioBody = edl.body.reduce((p, s, i) => p + s.len - (i ? s.tDur : 0), 0), ccBody = (bodyEnd - bodyStart) / 1e6, scaleT = studioBody > 0 ? ccBody / studioBody : 1;
-  const ACC = {brand: '#D3215C', orange: '#6DBA5B', dark: '#011E46', red: '#1259A2'};
+  const ACC = {brand: '#D3215C', orange: '#F0C485', dark: '#011E46', red: '#A8123F'};   // phải trùng PALETTE trong engine.js (file này chạy cả ngoài trang, không đọc PALETTE)
   edl.texts.forEach(tx => {
     if (!tx.text) return;
     const st = bodyStart + US(tx.start * scaleT), en = Math.min(bodyEnd, bodyStart + US(tx.end * scaleT)); if (en - st < 200000) return;
@@ -2150,7 +2150,7 @@ function edit() {
           el('div', {className: 'field'}, el('label', {textContent: 'Kiểu chữ'}), select(TEXT_STYLES, tx.style, v => { tx.style = v; update(false); }, 'Kiểu chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Hiệu ứng chữ'}), select(TEXT_ANIMS, tx.anim, v => { tx.anim = v; update(false); P.seek(L.bodyStart + tx.start); P.play(); }, 'Hiệu ứng chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Vị trí'}), select(TEXT_POS, tx.pos, v => { tx.pos = v; delete tx.y; update(false); }, 'Vị trí')),
-          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Đỏ cam', orange: 'Cam', red: 'Đỏ', dark: 'Đen ấm'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
+          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Hồng Lotus', orange: 'Vàng kem', red: 'Hồng đậm', dark: 'Navy'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
         range('Hiện từ', 0, Math.max(.1, body).toFixed(1), .1, Math.min(tx.start, body).toFixed(1), v => { tx.start = Math.min(v, tx.end - .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Đến', .5, Math.max(.6, body).toFixed(1), .1, Math.min(tx.end, body).toFixed(1), v => { tx.end = Math.max(v, tx.start + .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Cỡ chữ', 60, 140, 1, Math.round((tx.size || 1) * 100), v => { tx.size = v / 100; update(false); }, v => v + '%'),

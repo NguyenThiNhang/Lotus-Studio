@@ -438,7 +438,7 @@ function edit() {
           el('div', {className: 'field'}, el('label', {textContent: 'Kiểu chữ'}), select(TEXT_STYLES, tx.style, v => { tx.style = v; update(false); }, 'Kiểu chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Hiệu ứng chữ'}), select(TEXT_ANIMS, tx.anim, v => { tx.anim = v; update(false); P.seek(L.bodyStart + tx.start); P.play(); }, 'Hiệu ứng chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Vị trí'}), select(TEXT_POS, tx.pos, v => { tx.pos = v; delete tx.y; update(false); }, 'Vị trí')),
-          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Đỏ cam', orange: 'Cam', red: 'Đỏ', dark: 'Đen ấm'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
+          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Hồng Lotus', orange: 'Vàng kem', red: 'Hồng đậm', dark: 'Navy'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
         range('Hiện từ', 0, Math.max(.1, body).toFixed(1), .1, Math.min(tx.start, body).toFixed(1), v => { tx.start = Math.min(v, tx.end - .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Đến', .5, Math.max(.6, body).toFixed(1), .1, Math.min(tx.end, body).toFixed(1), v => { tx.end = Math.max(v, tx.start + .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Cỡ chữ', 60, 140, 1, Math.round((tx.size || 1) * 100), v => { tx.size = v / 100; update(false); }, v => v + '%'),

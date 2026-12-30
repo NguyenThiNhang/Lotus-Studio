@@ -125,7 +125,7 @@ const US = {
 };
 
 // ---------- UK/EU – "Bright Heritage Editorial" ----------
-const UK_LINES = ['TRADITIONAL HAND-SMOCKED CHILDRENSWEAR', 'THE ART OF HAND EMBROIDERY', 'MADE BY HAND IN VIETNAM', 'FOR UK & EUROPEAN BOUTIQUES', 'NOTES FROM THE WORKSHOP', 'Q&A', 'HOW TO ORDER', 'NEW COLLECTION', 'READY TO SHIP', 'FREE 2D MOCK-UP', 'MOQ 20 PIECES PER STYLE', 'LEAD TIME 45–60 DAYS', 'SIZES NB–12Y', 'IN HER OWN WORDS', 'SOURCING ROUTES'];
+const UK_LINES = ['Traditional Hand-Smocked Childrenswear', 'The Art of Hand Embroidery', 'Made by Hand in Vietnam', 'For UK & European Boutiques', 'Notes From the Workshop', 'Q&A', 'How To Order', 'New Collection', 'Ready To Ship', 'Free 2D Mock-Up', 'MOQ 20 Pieces per Style', 'Lead Time 45–60 Days', 'Sizes NB–12Y', 'In Her Own Words', 'Sourcing Routes'];
 const UK_SUBS = ['Exclusively for UK & European boutiques', 'Hand smocked, hand embroidered, heirloom made', 'Taffeta, petticoats & Peter Pan collars', 'Diamond smocking, floral & geometric', 'lotussmock.com'];
 const UK_TOPS = ['Est. 2010 · Vietnam', 'New Collection', 'Notes', 'Q&A'];
 const UK_DAILY = ['heritage', 'white', 'ivory', 'navy', 'burgundy', 'olive', 'sage', 'powder', 'blush', 'gold', 'linen'];
@@ -144,13 +144,13 @@ const UK = {
   lines: UK_LINES, subs: UK_SUBS, tops: UK_TOPS,
   seasons: {
     all: { name: 'Hằng ngày', pals: UK_DAILY, motifs: ['lotus', 'pearl', 'lace', 'bow', 'sprig', 'dot'], heads: UK_LINES, subs: UK_SUBS, tops: UK_TOPS },
-    valentine: { name: 'Valentine', pals: ['valentine', 'blush', 'white'], motifs: ['heart', 'bow', 'pearl'], heads: ['VALENTINE COLLECTION', 'WITH LOVE, BY HAND'], subs: ['Hand smocked hearts', 'Heirloom made'], tops: ['Valentine’s', 'New Collection'] },
-    easter: { name: 'Spring & Easter', pals: ['spring', 'sage', 'blush', 'powder'], motifs: ['tulip', 'egg', 'sprig', 'bunny'], heads: ['SPRING COLLECTION', 'EASTER DRESSES', 'A SPRING NOTE'], subs: ['Taffeta, petticoats & Peter Pan collars', 'Hand smocked for spring'], tops: ['Spring', 'Easter'] },
-    mother: { name: 'Mothering Sunday', pals: ['blush', 'gold', 'heritage'], motifs: ['lotus', 'flower', 'pearl'], heads: ['MOTHERING SUNDAY', 'MAMA & ME'], subs: ['Heirloom made, by hand', 'Matching sets for the day'], tops: ['Mothering Sunday', 'New Collection'] },
-    summer: { name: 'Mùa hè', pals: ['summer', 'powder', 'white', 'sage'], motifs: ['sun', 'sprig', 'dot'], heads: ['SUMMER COLLECTION', 'LIGHT COTTON SMOCKING'], subs: ['Hand smocked for summer', 'Exclusively for UK & European boutiques'], tops: ['Summer', 'New Collection'] },
-    autumn: { name: 'Thu', pals: ['autumn', 'olive', 'gold'], motifs: ['leaf', 'sprig', 'bow'], heads: ['AUTUMN COLLECTION', 'HERITAGE CHECKS & CORDUROY'], subs: ['Hand smocked for autumn', 'Heirloom made'], tops: ['Autumn', 'New Collection'] },
-    halloween: { name: 'Halloween', pals: ['halloween', 'autumn'], motifs: ['pumpkin', 'star', 'leaf'], heads: ['HALLOWEEN COLLECTION', 'LITTLE PUMPKINS'], subs: ['Hand smocked pumpkins', 'Heirloom made'], tops: ['Halloween', 'New Collection'] },
-    christmas: { name: 'Giáng sinh', pals: ['xmas', 'xmasnavy', 'burgundy', 'olive'], motifs: ['star', 'snow', 'tree', 'bow'], heads: ['CHRISTMAS COLLECTION', 'FESTIVE SMOCKED DRESSES', 'A CHRISTMAS NOTE'], subs: ['Plan your Christmas collection early', 'Hand smocked, heirloom made'], tops: ['Christmas', 'Festive Collection'] },
+    valentine: { name: 'Valentine', pals: ['valentine', 'blush', 'white'], motifs: ['heart', 'bow', 'pearl'], heads: ['Valentine Collection', 'With Love, by Hand'], subs: ['Hand smocked hearts', 'Heirloom made'], tops: ['Valentine’s', 'New Collection'] },
+    easter: { name: 'Spring & Easter', pals: ['spring', 'sage', 'blush', 'powder'], motifs: ['tulip', 'egg', 'sprig', 'bunny'], heads: ['Spring Collection', 'Easter Dresses', 'A Spring Note'], subs: ['Taffeta, petticoats & Peter Pan collars', 'Hand smocked for spring'], tops: ['Spring', 'Easter'] },
+    mother: { name: 'Mothering Sunday', pals: ['blush', 'gold', 'heritage'], motifs: ['lotus', 'flower', 'pearl'], heads: ['Mothering Sunday', 'Mama & Me'], subs: ['Heirloom made, by hand', 'Matching sets for the day'], tops: ['Mothering Sunday', 'New Collection'] },
+    summer: { name: 'Mùa hè', pals: ['summer', 'powder', 'white', 'sage'], motifs: ['sun', 'sprig', 'dot'], heads: ['Summer Collection', 'Light Cotton Smocking'], subs: ['Hand smocked for summer', 'Exclusively for UK & European boutiques'], tops: ['Summer', 'New Collection'] },
+    autumn: { name: 'Thu', pals: ['autumn', 'olive', 'gold'], motifs: ['leaf', 'sprig', 'bow'], heads: ['Autumn Collection', 'Heritage Checks & Corduroy'], subs: ['Hand smocked for autumn', 'Heirloom made'], tops: ['Autumn', 'New Collection'] },
+    halloween: { name: 'Halloween', pals: ['halloween', 'autumn'], motifs: ['pumpkin', 'star', 'leaf'], heads: ['Halloween Collection', 'Little Pumpkins'], subs: ['Hand smocked pumpkins', 'Heirloom made'], tops: ['Halloween', 'New Collection'] },
+    christmas: { name: 'Giáng sinh', pals: ['xmas', 'xmasnavy', 'burgundy', 'olive'], motifs: ['star', 'snow', 'tree', 'bow'], heads: ['Christmas Collection', 'Festive Smocked Dresses', 'A Christmas Note'], subs: ['Plan your Christmas collection early', 'Hand smocked, heirloom made'], tops: ['Christmas', 'Festive Collection'] },
   },
 };
 
@@ -406,7 +406,7 @@ function renderSpec(spec, photos, assets, scale, hi) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
   x.fillStyle = t.paper; x.fillRect(0, 0, W, H);
   const g = tools(x, spec, W, H, photos, hi);
-  if (spec.gen) drawGen(g, x, spec); else (T.find(v => v.id === spec.layout) || tpl()[0]).draw(g, x);
+  if (spec.gen) drawGen(g, x, spec); else (tpl().find(v => v.id === spec.layout) || tpl()[0]).draw(g, x);
   (spec.covers || []).forEach(cv => drawCover(x, cv, W, H));
   drawMarks(x, spec, assets, W, H, g.head, g.full);
   return c;
@@ -439,11 +439,15 @@ function waField(onChange) {
     el('div', { className: 'ticks' }, el('label', {}, on, ' In số này lên ảnh')),
     el('p', { className: 'sub', textContent: 'Mỗi người tự nhập số và tên của mình. App nhớ trên máy này và giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống số thì ảnh không có WhatsApp.' }));
 }
+// spec lưu/undo có thể thuộc thị trường kia: quy mẫu, mùa, bảng màu về thị trường đang chọn (mẫu sinh giữ nguyên)
+const specForMarket = sp => { if (!sp) return sp; const o = { ...sp };
+  if (!o.gen && !tpl().some(t => t.id === o.layout)) o.layout = tpl()[0].id;
+  if (!SEASONS[o.season]) o.season = 'all'; if (!THEMES.some(t => t.id === o.theme)) o.theme = THEMES[0].id; return o; };
 // nút chọn thị trường: đổi cả bảng màu, font, logo, câu chữ, mùa và kho mẫu; đang chỉnh thì về thư viện (spec cũ thuộc thị trường kia)
 function marketChips() {
   return chips(MARKET_IDS.map(id => [id, MARKETS[id].flag + ' ' + MARKETS[id].name]), PS.market, v => {
     if (v === PS.market) return;
-    PREF.market = PS.market = v; setMarket(v); PS.theme = THEMES[0].id; PS.season = 'all'; PREF.logo = null; PS.spec = null; randomBag = []; savePref(); photos();
+    PREF.market = PS.market = v; setMarket(v); PS.theme = THEMES[0].id; PS.season = 'all'; PREF.logo = null; PS.spec = null; randomBag = []; histReset(); savePref(); photos();
   }, 'Thị trường');
 }
 const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
@@ -587,7 +591,7 @@ function editor() {
     const p = el('select', { ariaLabel: 'Chọn câu có sẵn' }, el('option', { value: '', textContent: 'Chọn câu có sẵn...' }), ...list.map(l => el('option', { value: l, textContent: l }))); p.onchange = () => { if (p.value) { i.value = s[key] = p.value; redraw(); } };
     return el('div', { className: 'field' }, el('label', { htmlFor: id, textContent: label }), i, p); };
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
-    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
+    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...(SEASONS[s.season] || SEASONS.all).heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...(SEASONS[s.season] || SEASONS.all).subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? (SEASONS[s.season] || SEASONS.all).tops : TOPS, 40) : '',
     slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ 20 chiếc/mẫu, 45–60 ngày. Không ghi giá.' }));
   const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
   const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };
@@ -731,7 +735,7 @@ const SKELETONS = {
   'duo': (W, H, s) => ({ head: true, photos: [{ x: 50, y: R_TOP, w: (W - 120) / 2, h: H - R_TOP - H * .24, shape: s }, { x: W / 2 + 10, y: R_TOP, w: (W - 120) / 2, h: H - R_TOP - H * .24, shape: s }], text: { x: 60, y: H - H * .22, w: W - 120, h: H * .19, on: 'paper' } }),
   'duo-stack': (W, H, s) => ({ head: true, photos: [{ x: 40, y: R_TOP, w: W * .52, h: (H - R_TOP - 60) / 2, shape: s === 'arch' ? 'round' : s }, { x: 40, y: R_TOP + (H - R_TOP - 60) / 2 + 20, w: W * .52, h: (H - R_TOP - 60) / 2, shape: s === 'arch' ? 'round' : s }], text: { x: W * .52 + 70, y: R_TOP, w: W * .48 - 100, h: H - R_TOP - 40, on: 'paper' } }),
   'trio': (W, H) => ({ head: true, photos: [{ x: 40, y: R_TOP, w: W * .6, h: H - R_TOP - H * .23 }, { x: W * .6 + 56, y: R_TOP, w: W * .4 - 96, h: (H - R_TOP - H * .23 - 16) / 2 }, { x: W * .6 + 56, y: R_TOP + (H - R_TOP - H * .23 + 16) / 2, w: W * .4 - 96, h: (H - R_TOP - H * .23 - 16) / 2 }], text: { x: 60, y: H - H * .21, w: W - 120, h: H * .18, on: 'paper' } }),
-  'hero-three': (W, H) => ({ photos: [{ x: 0, y: 0, w: W, h: H * .66 }, ...[0, 1, 2].map(i => ({ x: 30 + i * (W - 60) / 3 + 5, y: H * .66 + 12, w: (W - 60) / 3 - 10, h: H * .34 - 42, shape: 'round' }))], text: { x: 60, y: H * .44, w: W - 120, h: H * .2, on: 'photo' }, full: true }),
+  'hero-three': (W, H) => ({ photos: [{ x: 0, y: 0, w: W, h: H * .66 }, ...[0, 1, 2].map(i => ({ x: 30 + i * (W - 60) / 3 + 5, y: H * .66 + 12, w: (W - 60) / 3 - 10, h: H * .34 - 42, shape: 'round' }))], text: { x: 60, y: H * .44, w: W - 120, h: H * .2, on: 'photo' } }),
   'grid-four': (W, H) => { const gw = (W - 110) / 2, gh = (H - R_TOP - 60) / 2; return { head: true, photos: [0, 1, 2, 3].map(i => ({ x: 45 + (i % 2) * (gw + 20), y: R_TOP + ((i / 2) | 0) * (gh + 20), w: gw, h: gh, shape: 'round' })), text: { x: W * .2, y: R_TOP + gh - H * .09 + 10, w: W * .6, h: H * .18, on: 'photo', center: true } }; },
   'circles-three': (W, H) => { if (H / W > 1.3) return tallCircles(W, H, 'circle', 'top'); const d = (W - 140) / 3; return { head: true, photos: [0, 1, 2].map(i => ({ x: 40 + i * (d + 30), y: H * .52 - d / 2 + (i === 1 ? -40 : 30), w: d, h: d, shape: 'circle' })), text: { x: 60, y: R_TOP, w: W - 120, h: H * .52 - d / 2 - R_TOP - 60, on: 'paper' } }; },
   'circles-scallop': (W, H) => { if (H / W > 1.3) return tallCircles(W, H, 'scallop', 'bottom'); const d = (W - 140) / 3; return { head: true, photos: [0, 1, 2].map(i => ({ x: 40 + i * (d + 30), y: H * .45 - d / 2 + (i === 1 ? 40 : -20), w: d, h: d, shape: 'scallop' })), text: { x: 60, y: H * .45 + d / 2 + 70, w: W - 120, h: H - (H * .45 + d / 2 + 70) - 40, on: 'paper' } }; },
@@ -1165,11 +1169,15 @@ function softBrush(mask, w, h, cx, cy, r, erase) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d2 = (x - cx) ** 2 + (y - cy) ** 2; if (d2 > r2) continue; const i = y * w + x; mask[i] = erase ? 0 : 255; }
 }
 
+// thanh "Độ mờ" tính theo px ảnh hi (2400): quy về ảnh đang vẽ theo bề ngang, để xem trước và ảnh xuất mờ như nhau
+const blurRadiusFor = (radiusHi, targetW, hiW) => radiusHi * targetW / hiW;
+// ảnh sau khi mờ không giữ "original" chưa mờ: làm mờ là việc giấu thông tin, thay vải sau đó phải dựa trên ảnh đã mờ (Ctrl+Z vẫn hoàn tác được)
+const afterBlur = (p, hi, lo) => { const np = new Photo(p.name.replace(/\.[^.]+$/, '') + '_mo.jpg', hi); np.lo = lo; return np; };
 function blurEditor(index, done) {
   const p = PS.photos[index], src = p.lo, w = src.width, h = src.height, cv = el('canvas', { className: 'fxCanvas' }); cv.width = w; cv.height = h;
   const cx = cv.getContext('2d', { willReadFrequently: true }), base = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
   const mask = new Uint8Array(w * h), st = { brush: Math.round(w / 30), radius: 12, erase: false }, past = [];
-  let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => { const id = new ImageData(base.data.slice(), w, h); blurMasked(id.data, w, h, mask, st.radius * w / p.hi.width); /* bán kính chọn theo ảnh hi, quy về ảnh xem trước */ cx.putImageData(id, 0, 0);
+  let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => { const id = new ImageData(base.data.slice(), w, h); blurMasked(id.data, w, h, mask, blurRadiusFor(st.radius, w, p.hi.width)); cx.putImageData(id, 0, 0);
     cx.save(); cx.strokeStyle = 'rgba(211,33,92,.9)'; cx.lineWidth = 2; cx.setLineDash([6, 4]); for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) if (mask[y * w + x] && (!mask[y * w + Math.max(0, x - 4)] || !mask[Math.max(0, y - 4) * w + x])) { cx.strokeRect(x, y, 2, 2); } cx.restore(); }, 40); };
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h]; };
   let painting = false; const push = () => { past.push(mask.slice()); if (past.length > 20) past.shift(); };
@@ -1193,8 +1201,8 @@ function blurEditor(index, done) {
     histCommit();
     const out = {}; for (const key of ['hi', 'lo']) { const c = p[key], W = c.width, H = c.height, k = W / w, m = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = mask[Math.min(h - 1, Math.floor(y / k)) * w + Math.min(w - 1, Math.floor(x / k))];
-      const x2 = mkCanvas(W, H).getContext('2d', { willReadFrequently: true }); x2.drawImage(c, 0, 0); const id = x2.getImageData(0, 0, W, H); blurMasked(id.data, W, H, m, st.radius * k); x2.putImageData(id, 0, 0); out[key] = x2.canvas; }
-    const np = new Photo(p.name.replace(/\.[^.]+$/, '') + '_mo.jpg', out.hi); np.lo = out.lo; np.original = p.original || p; PS.photos[index] = np; close(); histCommit(); done();
+      const x2 = mkCanvas(W, H).getContext('2d', { willReadFrequently: true }); x2.drawImage(c, 0, 0); const id = x2.getImageData(0, 0, W, H); blurMasked(id.data, W, H, m, blurRadiusFor(st.radius, W, p.hi.width)); x2.putImageData(id, 0, 0); out[key] = x2.canvas; }
+    PS.photos[index] = afterBlur(p, out.hi, out.lo); close(); histCommit(); done();
   }
   document.body.append(dlg); document.body.style.overflow = 'hidden'; draw();
 }
@@ -1202,6 +1210,7 @@ function blurEditor(index, done) {
 /* ---------- Phím tắt kiểu Office: hoàn tác, làm lại, cắt, chép, dán, lưu ----------
    Đang gõ trong ô chữ thì Ctrl+Z/Y/X/C/V/A là của ô chữ (trình duyệt tự lo). */
 const HIST = { past: [], future: [], last: null, timer: 0, lock: false };
+const histReset = () => { clearTimeout(HIST.timer); HIST.past = []; HIST.future = []; HIST.last = null; };   // đổi thị trường: lịch sử cũ thuộc thị trường kia
 const snap = () => ({ spec: PS.spec ? JSON.stringify(PS.spec) : null, photos: [...PS.photos] });
 const sameSnap = (a, b) => a.spec === b.spec && a.photos.length === b.photos.length && a.photos.every((p, i) => p === b.photos[i]);
 function histCommit() {
@@ -1216,7 +1225,7 @@ function histGo(back) {
   const from = back ? HIST.past : HIST.future, to = back ? HIST.future : HIST.past;
   if (!from.length) { toast(back ? 'Không còn gì để hoàn tác' : 'Không còn gì để làm lại'); return; }
   to.push(HIST.last); const s = from.pop(); HIST.last = s; HIST.lock = true;
-  PS.spec = s.spec ? JSON.parse(s.spec) : null; PS.photos = [...s.photos];
+  PS.spec = s.spec ? specForMarket(JSON.parse(s.spec)) : null; PS.photos = [...s.photos];
   photos().finally(() => setTimeout(() => { HIST.lock = false; }, 400));
   toast(back ? '↶ Đã hoàn tác' : '↷ Đã làm lại');
 }
@@ -1267,7 +1276,7 @@ function nudge(dx, dy, dz) {
 
 const KEY_HELP = [
   ['Ctrl + Z', 'Hoàn tác'], ['Ctrl + Y  /  Ctrl + Shift + Z', 'Làm lại'],
-  ['Ctrl + S', 'Tải ảnh đang chỉnh (JPG 1920 px)'], ['Ctrl + C', 'Chép ảnh đang chỉnh để dán vào Zalo, Messenger, Word...'],
+  ['Ctrl + S', 'Tải ảnh đang chỉnh (JPG 2160 px)'], ['Ctrl + C', 'Chép ảnh đang chỉnh để dán vào Zalo, Messenger, Word...'],
   ['Ctrl + X', 'Cắt ảnh gốc đang chọn khỏi danh sách (đã chép sẵn)'], ['Ctrl + V', 'Dán ảnh vừa chép / chụp màn hình vào danh sách'],
   ['Ctrl + O', 'Chọn ảnh từ máy'], ['Delete', 'Bỏ miếng che mặt cuối'], ['Mũi tên', 'Dời ảnh (giữ Shift để dời nhanh)'],
   ['+  /  −', 'Phóng to / thu nhỏ ảnh'], ['R', 'Đổi mẫu ngẫu nhiên 🎲'], ['Esc', 'Đóng hộp thoại / quay lại chọn mẫu'], ['F1 hoặc ?', 'Bảng phím tắt này'],

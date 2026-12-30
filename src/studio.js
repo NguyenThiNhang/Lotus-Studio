@@ -232,7 +232,7 @@ function renderSpec(spec, photos, assets, scale, hi) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
   x.fillStyle = t.paper; x.fillRect(0, 0, W, H);
   const g = tools(x, spec, W, H, photos, hi);
-  if (spec.gen) drawGen(g, x, spec); else (T.find(v => v.id === spec.layout) || tpl()[0]).draw(g, x);
+  if (spec.gen) drawGen(g, x, spec); else (tpl().find(v => v.id === spec.layout) || tpl()[0]).draw(g, x);
   (spec.covers || []).forEach(cv => drawCover(x, cv, W, H));
   drawMarks(x, spec, assets, W, H, g.head, g.full);
   return c;
@@ -265,11 +265,15 @@ function waField(onChange) {
     el('div', { className: 'ticks' }, el('label', {}, on, ' In số này lên ảnh')),
     el('p', { className: 'sub', textContent: 'Mỗi người tự nhập số và tên của mình. App nhớ trên máy này và giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống số thì ảnh không có WhatsApp.' }));
 }
+// spec lưu/undo có thể thuộc thị trường kia: quy mẫu, mùa, bảng màu về thị trường đang chọn (mẫu sinh giữ nguyên)
+const specForMarket = sp => { if (!sp) return sp; const o = { ...sp };
+  if (!o.gen && !tpl().some(t => t.id === o.layout)) o.layout = tpl()[0].id;
+  if (!SEASONS[o.season]) o.season = 'all'; if (!THEMES.some(t => t.id === o.theme)) o.theme = THEMES[0].id; return o; };
 // nút chọn thị trường: đổi cả bảng màu, font, logo, câu chữ, mùa và kho mẫu; đang chỉnh thì về thư viện (spec cũ thuộc thị trường kia)
 function marketChips() {
   return chips(MARKET_IDS.map(id => [id, MARKETS[id].flag + ' ' + MARKETS[id].name]), PS.market, v => {
     if (v === PS.market) return;
-    PREF.market = PS.market = v; setMarket(v); PS.theme = THEMES[0].id; PS.season = 'all'; PREF.logo = null; PS.spec = null; randomBag = []; savePref(); photos();
+    PREF.market = PS.market = v; setMarket(v); PS.theme = THEMES[0].id; PS.season = 'all'; PREF.logo = null; PS.spec = null; randomBag = []; histReset(); savePref(); photos();
   }, 'Thị trường');
 }
 const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
@@ -413,7 +417,7 @@ function editor() {
     const p = el('select', { ariaLabel: 'Chọn câu có sẵn' }, el('option', { value: '', textContent: 'Chọn câu có sẵn...' }), ...list.map(l => el('option', { value: l, textContent: l }))); p.onchange = () => { if (p.value) { i.value = s[key] = p.value; redraw(); } };
     return el('div', { className: 'field' }, el('label', { htmlFor: id, textContent: label }), i, p); };
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
-    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
+    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...(SEASONS[s.season] || SEASONS.all).heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...(SEASONS[s.season] || SEASONS.all).subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? (SEASONS[s.season] || SEASONS.all).tops : TOPS, 40) : '',
     slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ 20 chiếc/mẫu, 45–60 ngày. Không ghi giá.' }));
   const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
   const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };

@@ -9,7 +9,7 @@ const OUT_W = 1080, OUT_H = 1920, FPS = 30;
 const LINES = ['WHOLESALE SMOCKED CHILDRENSWEAR', 'HAND SMOCKED IN VIETNAM', 'FROM SKETCH TO REALITY', 'FREE 2D MOCK-UP', 'LOW MOQ · 20 PCS/STYLE', 'FOR BRANDS ONLY', 'READY TO SHIP', 'CUSTOM YOUR COLLECTION', 'TRADITIONAL HAND-SMOCKED CHILDRENSWEAR', 'CHAT ON WHATSAPP'];
 const SUBS = ['lotussmock.com', 'Let your boutique bloom', 'Handcrafted with the spirit of a mother'];
 /* Màu Lotus (BRAND.md): navy, hồng Lotus, vàng kem, hồng phấn, kem. Tên khoá giữ như gốc. */
-const PALETTE = {dark: '#011E46', red: '#D3215C', brand: '#D3215C', orange: '#F0C485', blush: '#FDE3EE', ivory: '#FDFAF0', char: '#2B2B2B', green: '#25D366'};
+const PALETTE = {dark: '#011E46', red: '#A8123F', brand: '#D3215C', orange: '#F0C485', blush: '#FDE3EE', ivory: '#FDFAF0', char: '#2B2B2B', green: '#25D366'};
 const WA_DEFAULT = '';
 /* Số WhatsApp không cố định: mỗi người tự nhập, dùng chung với phần Tạo ảnh (lotus-studio:pref). Để trống thì không in số. */
 const readLotusPref = () => { try { return JSON.parse(localStorage.getItem('lotus-studio:pref') || '{}') || {}; } catch (e) { return {}; } };
@@ -36,7 +36,7 @@ const TEXT_STYLES = {title: 'Tiêu đề sản phẩm', account: 'Tên tài kho�
 const TEXT_ANIMS = {none: 'Không', fade: 'Hiện dần', rise: 'Trồi lên', slide: 'Trượt từ trái', pop: 'Bật ra', bounce: 'Nảy', type: 'Gõ chữ', words: 'Từng chữ', wipe: 'Quét ngang', spread: 'Giãn chữ'};
 const TEXT_POS = {low: 'Dưới', mid: 'Giữa', high: 'Trên'};
 const INTROS = {dark: 'Logo nền tối', over: 'Logo trên cảnh đầu', wipe: 'Quét màu thương hiệu', stripes: 'Sọc thương hiệu', zoom: 'Logo phóng to dần'};
-const OUTROS = {cta: 'Nút WhatsApp nền tối', split: 'Cảnh cuối + thông tin', red: 'Nền xanh thương hiệu', stack: 'Chữ lớn + WhatsApp', site: 'Trang web + WhatsApp'};
+const OUTROS = {cta: 'Nút WhatsApp nền tối', split: 'Cảnh cuối + thông tin', red: 'Nền hồng đậm', stack: 'Chữ lớn + WhatsApp', site: 'Trang web + WhatsApp'};
 
 
 /* ---------- danh mục sản phẩm Lotus Smock Factory (thay cho 9 kiểu tóc của bản gốc) ----------

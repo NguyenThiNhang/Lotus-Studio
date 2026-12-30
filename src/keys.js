@@ -1,6 +1,7 @@
 /* ---------- Phím tắt kiểu Office: hoàn tác, làm lại, cắt, chép, dán, lưu ----------
    Đang gõ trong ô chữ thì Ctrl+Z/Y/X/C/V/A là của ô chữ (trình duyệt tự lo). */
 const HIST = { past: [], future: [], last: null, timer: 0, lock: false };
+const histReset = () => { clearTimeout(HIST.timer); HIST.past = []; HIST.future = []; HIST.last = null; };   // đổi thị trường: lịch sử cũ thuộc thị trường kia
 const snap = () => ({ spec: PS.spec ? JSON.stringify(PS.spec) : null, photos: [...PS.photos] });
 const sameSnap = (a, b) => a.spec === b.spec && a.photos.length === b.photos.length && a.photos.every((p, i) => p === b.photos[i]);
 function histCommit() {
@@ -15,7 +16,7 @@ function histGo(back) {
   const from = back ? HIST.past : HIST.future, to = back ? HIST.future : HIST.past;
   if (!from.length) { toast(back ? 'Không còn gì để hoàn tác' : 'Không còn gì để làm lại'); return; }
   to.push(HIST.last); const s = from.pop(); HIST.last = s; HIST.lock = true;
-  PS.spec = s.spec ? JSON.parse(s.spec) : null; PS.photos = [...s.photos];
+  PS.spec = s.spec ? specForMarket(JSON.parse(s.spec)) : null; PS.photos = [...s.photos];
   photos().finally(() => setTimeout(() => { HIST.lock = false; }, 400));
   toast(back ? '↶ Đã hoàn tác' : '↷ Đã làm lại');
 }
@@ -66,7 +67,7 @@ function nudge(dx, dy, dz) {
 
 const KEY_HELP = [
   ['Ctrl + Z', 'Hoàn tác'], ['Ctrl + Y  /  Ctrl + Shift + Z', 'Làm lại'],
-  ['Ctrl + S', 'Tải ảnh đang chỉnh (JPG 1920 px)'], ['Ctrl + C', 'Chép ảnh đang chỉnh để dán vào Zalo, Messenger, Word...'],
+  ['Ctrl + S', 'Tải ảnh đang chỉnh (JPG 2160 px)'], ['Ctrl + C', 'Chép ảnh đang chỉnh để dán vào Zalo, Messenger, Word...'],
   ['Ctrl + X', 'Cắt ảnh gốc đang chọn khỏi danh sách (đã chép sẵn)'], ['Ctrl + V', 'Dán ảnh vừa chép / chụp màn hình vào danh sách'],
   ['Ctrl + O', 'Chọn ảnh từ máy'], ['Delete', 'Bỏ miếng che mặt cuối'], ['Mũi tên', 'Dời ảnh (giữ Shift để dời nhanh)'],
   ['+  /  −', 'Phóng to / thu nhỏ ảnh'], ['R', 'Đổi mẫu ngẫu nhiên 🎲'], ['Esc', 'Đóng hộp thoại / quay lại chọn mẫu'], ['F1 hoặc ?', 'Bảng phím tắt này'],

@@ -63,7 +63,7 @@ Gốc từ video studio Vietlink (repo `viethoang223/Vietlink-Hair-App-Studio`, 
 - **Nhận diện:**
   - Logo trắng ở giữa trên, màu navy `#011E46` / hồng `#D3215C` / vàng `#F0C485`, chữ Alice + Jost.
   - Dòng chữ có sẵn lấy từ BRAND.md.
-  - Intro có câu "LET YOUR BOUTIQUE BLOOM", outro dẫn tới lotussmock.com và WhatsApp.
+  - Intro có câu "HAND SMOCKED · EST 2010 · VIETNAM" dưới logo, outro dẫn tới lotussmock.com và WhatsApp.
 - **Số WhatsApp:** mỗi người tự nhập, dùng chung với trang ảnh. Để trống thì video không in số.
 - **Tách khỏi app Vietlink:**
   - Khóa lưu riêng (`lotus_*`, `lotus-studio-video`).

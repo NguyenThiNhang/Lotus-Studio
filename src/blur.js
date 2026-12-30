@@ -25,11 +25,15 @@ function softBrush(mask, w, h, cx, cy, r, erase) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d2 = (x - cx) ** 2 + (y - cy) ** 2; if (d2 > r2) continue; const i = y * w + x; mask[i] = erase ? 0 : 255; }
 }
 
+// thanh "Độ mờ" tính theo px ảnh hi (2400): quy về ảnh đang vẽ theo bề ngang, để xem trước và ảnh xuất mờ như nhau
+const blurRadiusFor = (radiusHi, targetW, hiW) => radiusHi * targetW / hiW;
+// ảnh sau khi mờ không giữ "original" chưa mờ: làm mờ là việc giấu thông tin, thay vải sau đó phải dựa trên ảnh đã mờ (Ctrl+Z vẫn hoàn tác được)
+const afterBlur = (p, hi, lo) => { const np = new Photo(p.name.replace(/\.[^.]+$/, '') + '_mo.jpg', hi); np.lo = lo; return np; };
 function blurEditor(index, done) {
   const p = PS.photos[index], src = p.lo, w = src.width, h = src.height, cv = el('canvas', { className: 'fxCanvas' }); cv.width = w; cv.height = h;
   const cx = cv.getContext('2d', { willReadFrequently: true }), base = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
   const mask = new Uint8Array(w * h), st = { brush: Math.round(w / 30), radius: 12, erase: false }, past = [];
-  let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => { const id = new ImageData(base.data.slice(), w, h); blurMasked(id.data, w, h, mask, st.radius * w / p.hi.width); /* bán kính chọn theo ảnh hi, quy về ảnh xem trước */ cx.putImageData(id, 0, 0);
+  let tm; const draw = () => { clearTimeout(tm); tm = setTimeout(() => { const id = new ImageData(base.data.slice(), w, h); blurMasked(id.data, w, h, mask, blurRadiusFor(st.radius, w, p.hi.width)); cx.putImageData(id, 0, 0);
     cx.save(); cx.strokeStyle = 'rgba(211,33,92,.9)'; cx.lineWidth = 2; cx.setLineDash([6, 4]); for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) if (mask[y * w + x] && (!mask[y * w + Math.max(0, x - 4)] || !mask[Math.max(0, y - 4) * w + x])) { cx.strokeRect(x, y, 2, 2); } cx.restore(); }, 40); };
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h]; };
   let painting = false; const push = () => { past.push(mask.slice()); if (past.length > 20) past.shift(); };
@@ -53,8 +57,8 @@ function blurEditor(index, done) {
     histCommit();
     const out = {}; for (const key of ['hi', 'lo']) { const c = p[key], W = c.width, H = c.height, k = W / w, m = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = mask[Math.min(h - 1, Math.floor(y / k)) * w + Math.min(w - 1, Math.floor(x / k))];
-      const x2 = mkCanvas(W, H).getContext('2d', { willReadFrequently: true }); x2.drawImage(c, 0, 0); const id = x2.getImageData(0, 0, W, H); blurMasked(id.data, W, H, m, st.radius * k); x2.putImageData(id, 0, 0); out[key] = x2.canvas; }
-    const np = new Photo(p.name.replace(/\.[^.]+$/, '') + '_mo.jpg', out.hi); np.lo = out.lo; np.original = p.original || p; PS.photos[index] = np; close(); histCommit(); done();
+      const x2 = mkCanvas(W, H).getContext('2d', { willReadFrequently: true }); x2.drawImage(c, 0, 0); const id = x2.getImageData(0, 0, W, H); blurMasked(id.data, W, H, m, blurRadiusFor(st.radius, W, p.hi.width)); x2.putImageData(id, 0, 0); out[key] = x2.canvas; }
+    PS.photos[index] = afterBlur(p, out.hi, out.lo); close(); histCommit(); done();
   }
   document.body.append(dlg); document.body.style.overflow = 'hidden'; draw();
 }

@@ -41,5 +41,5 @@ test('setMarket gan lai bien toan cuc', () => {
 test('khong con chu KE, khong gia, MOQ 20', () => {
   const src = fs.readFileSync(new URL('../src/brand.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /K-Embroidery|k-embroidery|Montserrat|15 PCS|15 pcs|\$\d/i);
-  assert.match(src, /20 PCS\/STYLE/); assert.match(src, /20 PIECES PER STYLE/);
+  assert.match(src, /20 PCS\/STYLE/); assert.match(src, /20 PIECES PER STYLE/i);
 });

@@ -36,7 +36,7 @@ Biểu tượng app `assets/icon.png`: hoa sen trắng trên nền tròn hồng 
 | Hồng nhạt bổ trợ | `#FD87BE` |
 | Hồng đậm bổ trợ | `#DB2260` |
 | Hồng phấn nền | `#FDE3EE` |
-| Navy (ít, điểm nhấn) | `#1B2A4A` |
+| Navy (ít, điểm nhấn) | `#011E46` |
 
 Bảng màu thường ngày (nền · chữ · nhấn): Lotus kem `#FDFAF0·#D3215C·#FD87BE` · Trắng `#FFFFFF·#D3215C·#DB2260` · Hồng phấn `#FDE3EE·#D3215C·#DB2260` · Hồng kẹo `#FD87BE·#FFFFFF·#FDFAF0` (tối) · Mâm xôi `#D3215C·#FFFFFF·#FDE3EE` (tối) · Vàng bơ `#FFF4CC·#D3215C·#E39B2D` · Xanh trời `#DCEEF9·#1F4E8C·#D3215C` · Bạc hà `#DFF3E6·#2E7D4F·#D3215C` · Tím nhạt `#ECE4F7·#6B4FA0·#D3215C` · Đào `#FDE4D4·#C9552C·#D3215C` · Navy `#1B2A4A·#FFFFFF·#FD87BE` (tối).
 

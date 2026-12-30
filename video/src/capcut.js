@@ -210,7 +210,7 @@ function buildCapcutDraft(edl, media, opts) {
   };
   /* studio body time → CapCut body time (CapCut keeps scenes end to end, the studio overlaps them by the transition) */
   const studioBody = edl.body.reduce((p, s, i) => p + s.len - (i ? s.tDur : 0), 0), ccBody = (bodyEnd - bodyStart) / 1e6, scaleT = studioBody > 0 ? ccBody / studioBody : 1;
-  const ACC = {brand: '#D3215C', orange: '#6DBA5B', dark: '#011E46', red: '#1259A2'};
+  const ACC = {brand: '#D3215C', orange: '#F0C485', dark: '#011E46', red: '#A8123F'};   // phải trùng PALETTE trong engine.js (file này chạy cả ngoài trang, không đọc PALETTE)
   edl.texts.forEach(tx => {
     if (!tx.text) return;
     const st = bodyStart + US(tx.start * scaleT), en = Math.min(bodyEnd, bodyStart + US(tx.end * scaleT)); if (en - st < 200000) return;
