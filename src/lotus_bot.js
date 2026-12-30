@@ -63,10 +63,11 @@ function lotusBotFillBox(s, page, out) {
   const go = mkBtn('🪷 Nhờ Lotus Bot điền vào Canva', async () => {
     PREF.canvaLink = inp.value.trim(); savePref();
     if (!parseDesignId(inp.value)) { res.replaceChildren(botError(botErr('bad_link', ''))); return; }
-    go.disabled = true; res.replaceChildren(botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'));
+    go.disabled = true; const work = typeof botWorking === 'function' ? botWorking('Đang đóng gói mẫu, rồi cả đội sang Canva tìm trang trống…') : botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'); res.replaceChildren(work);
     try {
       const title = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '');
-      const blob = await pptxForSpec(s); const r = await fillViaBot(blob, title, inp.value);
+      const blob = await pptxForSpec(s); if (work.say) { work.say('Đã đóng gói, đang gõ cửa Canva…'); work.set(0.5); }
+      const r = await fillViaBot(blob, title, inp.value); if (work.done) work.done();
       res.replaceChildren(botResult(r));
     } catch (e) { res.replaceChildren(botError(e)); }
     finally { go.disabled = false; }

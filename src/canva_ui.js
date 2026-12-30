@@ -98,8 +98,9 @@ async function canvaGallery() {
     el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }, typeof helpButton === 'function' ? helpButton('canva-gallery') : ''),
     el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp.' }),
     catChips(), seriesBar, el('div', { className: 'bar' }, search, mkBtn('🎲 Mẫu bất kỳ', randomCanva, 'btn')), status, grid));
-  status.textContent = 'Đang nạp kho mẫu…';
-  try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { status.textContent = e.message; status.className = 'err'; return; }
+  status.textContent = 'Đang nạp kho mẫu…'; const work = typeof botWorking === 'function' ? botWorking('Cả đội đang khuân kho mẫu Canva về…') : null; if (work) status.after ? status.after(work) : status.append(work);
+  try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { if (work) work.remove(); status.textContent = e.message; status.className = 'err'; return; }
+  if (work) work.remove();
   if (run !== thumbRun) return;
   const series = [...new Set(TPL[MARKET.id].map(p => p.meta.series).filter(Boolean))];
   if (series.length) seriesBar.append(chips([['', 'Tất cả'], ...series.map(s => [s, s])], CV.series, v => { CV.series = v; photos(); }, 'Loạt bài'));

@@ -78,7 +78,35 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16p
 .help { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--pink); background:var(--white); color:var(--pink); font:700 13px/1 Jost, sans-serif; cursor:pointer; vertical-align:middle; margin-left:8px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
 .help:hover, .help:focus-visible { background:var(--pink); color:#fff; outline:none; }
 .card summary .help { font-family:Jost, sans-serif; }
-.botMascot { display:inline-flex; margin-left:6px; vertical-align:middle; }
+.botMascot { display:inline-flex; margin-left:6px; vertical-align:middle; transition:transform .15s; }
+.botMascot svg, .botFab svg, .botGhost svg { overflow:visible; } .pupil { transition:transform .12s ease; } .botBody { transform-origin:32px 58px; transition:transform .3s ease; }
+.botMascot { touch-action:none; user-select:none; cursor:grab; } .botMascot.lifted { cursor:grabbing; transition:none; filter:drop-shadow(0 6px 8px rgba(1,30,70,.3)); }
+.botGhost { position:fixed; z-index:63; pointer-events:none; will-change:transform, left, top; } .botGhost.dizzy { animation:wobble .6s ease-in-out infinite; } .botGhost.home { transition:left .6s cubic-bezier(.3,1.4,.5,1), top .6s cubic-bezier(.3,1.4,.5,1), transform .6s; }
+@keyframes wobble { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(8deg); } }
+.bonk { animation:bonk .5s ease; } @keyframes bonk { 0% { transform:none; } 25% { transform:translateY(5px) scale(1.08, .86); } 60% { transform:translateY(-3px) scale(.96, 1.06) rotate(-6deg); } 100% { transform:none; } }
+.botBubble { position:fixed; z-index:62; max-width:260px; background:var(--navy); color:#fff; border-radius:14px 14px 14px 4px; padding:10px 12px; font-size:14px; box-shadow:0 8px 24px rgba(1,30,70,.25); animation:pop .18s ease; }
+.botBubble p { margin:0 0 8px; } .botBubble .btn { min-height:32px; padding:4px 10px; font-size:13px; }
+@keyframes pop { from { transform:translateY(6px) scale(.95); opacity:0; } to { transform:none; opacity:1; } }
+/* xoa đầu: hạt hương bay lên */
+.botScent { position:fixed; z-index:64; pointer-events:none; color:var(--pink-soft); font-size:14px; animation:scent 2.4s ease-out forwards; text-shadow:0 0 6px rgba(253,135,190,.6); }
+@keyframes scent { 0% { transform:translate(0,0) scale(.6); opacity:0; } 15% { opacity:1; } 100% { transform:translate(var(--dx, 0px), -90px) scale(1.2) rotate(40deg); opacity:0; } }
+/* đang tải / tác vụ lâu: bot con kéo thanh tải, xây gạch */
+.botWorking { margin:10px 0; } .botWorkMsg { margin:0 0 6px; color:var(--navy); font-weight:500; }
+.botSite { position:relative; height:64px; }
+.botTrack { position:absolute; left:0; right:0; top:40px; height:10px; border-radius:99px; background:var(--cream-2); border:1px solid var(--line); overflow:hidden; }
+.botFill { height:100%; background:linear-gradient(90deg, var(--pink-soft), var(--pink)); border-radius:99px; transition:width .4s ease; }
+.indeterminate .botFill { width:35% !important; animation:pull 2.2s ease-in-out infinite; }
+@keyframes pull { 0% { transform:translateX(-100%); } 100% { transform:translateX(300%); } }
+.botCrew { position:absolute; left:0; right:0; top:8px; height:34px; pointer-events:none; }
+.botMini { position:absolute; top:0; left:calc(var(--i) * (100% - 26px) / max(1, var(--n) - 1)); width:22px; height:22px; animation:march 2.2s ease-in-out infinite; }
+.botMini::after { content:attr(data-say); position:absolute; left:50%; bottom:100%; transform:translateX(-50%); white-space:nowrap; background:var(--navy); color:#fff; font-size:11px; padding:3px 7px; border-radius:8px 8px 8px 2px; opacity:0; transition:opacity .2s; pointer-events:none; }
+.botMini[data-say]::after { opacity:1; }
+@keyframes march { 0%, 100% { transform:translateX(0) rotate(-6deg); } 50% { transform:translateX(14px) rotate(6deg) translateY(-3px); } }
+.botWall { position:absolute; right:0; bottom:0; display:grid; grid-template-columns:repeat(4, 10px); gap:1px; direction:rtl; }
+.botBrick { display:block; width:10px; height:5px; background:var(--gold); border-radius:1px; opacity:0; animation:brick 3.6s ease-out infinite; }
+@keyframes brick { 0% { opacity:0; transform:translateY(-14px); } 15%, 85% { opacity:1; transform:none; } 100% { opacity:0; } }
+.botWorking.done .botMini { animation:none; } .botWorking.done .botBrick { animation:none; opacity:1; } .botWorking.done .botFill { animation:none; }
+@media (prefers-reduced-motion: reduce) { .bonk, .botBubble, .botGhost.dizzy, .botScent, .botMini, .botBrick, .indeterminate .botFill { animation:none; } .pupil, .botBody, .botGhost.home { transition:none; } .botBrick { opacity:1; } }
 .botFab { position:fixed; right:16px; bottom:16px; z-index:60; display:flex; align-items:center; gap:8px; padding:6px 14px 6px 6px; border:0; border-radius:99px; background:var(--navy); color:#fff; font:600 14px Jost, sans-serif; cursor:pointer; box-shadow:0 6px 20px rgba(1,30,70,.25); }
 .botFab svg { background:var(--cream); border-radius:50%; }
 .botFab:hover { transform:translateY(-1px); }
@@ -772,8 +800,8 @@ async function photos() {
   input.onchange = async () => {
     const list = [...input.files]; if (!list.length) return;
     if (PS.photos.length + list.length > 12) { msg.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Tối đa 12 ảnh mỗi lần.' })); return; }
-    msg.replaceChildren(el('p', { textContent: 'Đang đọc ảnh...' }));
-    try { for (const f of list) { if (isHeic(f)) msg.replaceChildren(el('p', { textContent: 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' })); PS.photos.push(new Photo(f.name, await readPhoto(f))); } PS.spec = null; photos(); }
+    const work = typeof botWorking === 'function' ? botWorking('Đang đọc ảnh...') : el('p', { textContent: 'Đang đọc ảnh...' }); msg.replaceChildren(work);
+    try { for (let i = 0; i < list.length; i++) { const f = list[i]; if (work.say) { work.say(isHeic(f) ? 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' : `Đang đọc ảnh ${i + 1}/${list.length}...`); work.set(i / list.length); } else if (isHeic(f)) msg.replaceChildren(el('p', { textContent: 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' })); PS.photos.push(new Photo(f.name, await readPhoto(f))); } PS.spec = null; photos(); }
     catch (e) { msg.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: e.message })); }
   };
   const upload = el('label', { className: 'drop', htmlFor: 'files' }, el('b', { textContent: PS.photos.length ? '+ Thêm ảnh' : 'Bước 1: chọn ảnh sản phẩm của bạn' }, typeof helpButton === 'function' ? helpButton('photos') : ''), el('span', { textContent: 'JPG, PNG hoặc HEIC · tối đa 12 ảnh · ảnh xử lý ngay trên máy, không gửi đi đâu (trừ khi bạn nhờ Lotus Bot gửi vào Canva)' }), input);
@@ -912,10 +940,11 @@ function editor() {
   draw();
 }
 async function exportMany(specs, out) {
-  out.replaceChildren(el('p', { textContent: 'Đang tạo ảnh...' }));
+  const work = typeof botWorking === 'function' ? botWorking(specs.length > 1 ? `Đang tạo ${specs.length} ảnh...` : 'Đang tạo ảnh...') : el('p', { textContent: 'Đang tạo ảnh...' }); out.replaceChildren(work);
   const items = [];
   try {
     for (const s of specs) {
+      if (work.set) { work.set(items.length / specs.length); if (specs.length > 1) work.say(`Đang tạo ảnh ${items.length + 1}/${specs.length}...`); await new Promise(r => setTimeout(r, 0)); }
       const c = renderSpec(s, PS.photos, PS.assets, EXPORT_W / FORMATS[s.format][0], true);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93)); c.width = c.height = 0;
       const name = exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name), url = URL.createObjectURL(blob);
@@ -927,7 +956,7 @@ async function exportMany(specs, out) {
 }
 
 window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink;
-  if (typeof botSvg === 'function') { const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Lotus Bot'; m.style.cursor = 'pointer'; m.onclick = () => openBot(''); } document.body.append(botFab()); }
+  if (typeof botSvg === 'function') { const fab = botFab(); document.body.append(fab); const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Gõ đầu Lotus Bot thử xem'; m.style.cursor = 'pointer'; botInteractive(m, fab); } }
   photos(); });
 
 /* Bộ sinh mẫu Lotus Studio (gốc: KE Studio): mỗi mẫu = bố cục × hình cắt ảnh × kiểu chữ × hoạ tiết × bảng màu × font × mùa.
@@ -1495,30 +1524,37 @@ function blurEditor(index, done) {
    title, quip (câu trêu nhẹ mở đầu, vui vẻ, không bao giờ chê sale/khách/sản phẩm, không nhắc giá) và steps (từng bước, một câu một).
    helpButton(topic) là nút "?" đặt cạnh từng mục; botPanel(topic) là hộp hướng dẫn; botFab() là nút nổi "Hỏi Lotus Bot". */
 
-const BOT_MOODS = ['happy', 'wink', 'tease', 'think'];
+const BOT_MOODS = ['happy', 'wink', 'tease', 'think', 'dizzy', 'scared', 'sleepy'];
 /** Linh vật: hoa sen hồng 5 cánh, mặt navy, má hồng. mood đổi mắt/miệng: happy (cười), wink (nháy), tease (nhướn mày), think (nhìn lên, tay cằm). */
 function botSvg(size = 48, mood = 'happy') {
   const m = BOT_MOODS.includes(mood) ? mood : 'happy';
-  const label = { happy: 'Lotus Bot đang cười', wink: 'Lotus Bot nháy mắt', tease: 'Lotus Bot trêu', think: 'Lotus Bot đang nghĩ' }[m];
+  const label = { happy: 'Lotus Bot đang cười', wink: 'Lotus Bot nháy mắt', tease: 'Lotus Bot trêu', think: 'Lotus Bot đang nghĩ', dizzy: 'Lotus Bot choáng váng', scared: 'Lotus Bot sợ', sleepy: 'Lotus Bot lim dim' }[m];
   const petal = (rot, c) => `<ellipse cx="32" cy="18" rx="7.5" ry="15" fill="${c}" transform="rotate(${rot} 32 36)"/>`;
   const petals = [-56, -28, 0, 28, 56].map((r, i) => petal(r, i % 2 ? '#FD87BE' : '#DB2260')).join('');
   const eyes = {
-    happy: '<circle cx="25" cy="39" r="2.6" fill="#011E46"/><circle cx="39" cy="39" r="2.6" fill="#011E46"/>',
-    wink: '<circle cx="25" cy="39" r="2.6" fill="#011E46"/><path d="M35.5 39.5q3.5-3 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    tease: '<circle cx="25" cy="40" r="2.6" fill="#011E46"/><circle cx="39" cy="40" r="2.6" fill="#011E46"/><path d="M21 33.5l7 1.5M43 33.5l-7 1.5" stroke="#011E46" stroke-width="2" stroke-linecap="round"/>',
-    think: '<circle cx="25" cy="37.5" r="2.6" fill="#011E46"/><circle cx="39" cy="37.5" r="2.6" fill="#011E46"/><circle cx="47" cy="28" r="1.6" fill="#011E46" opacity=".6"/><circle cx="51" cy="23" r="1.1" fill="#011E46" opacity=".4"/>',
+    happy: '<circle class="pupil" cx="25" cy="39" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="39" r="2.6" fill="#011E46"/>',
+    wink: '<circle class="pupil" cx="25" cy="39" r="2.6" fill="#011E46"/><path d="M35.5 39.5q3.5-3 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    tease: '<circle class="pupil" cx="25" cy="40" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="40" r="2.6" fill="#011E46"/><path d="M21 33.5l7 1.5M43 33.5l-7 1.5" stroke="#011E46" stroke-width="2" stroke-linecap="round"/>',
+    think: '<circle class="pupil" cx="25" cy="37.5" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="37.5" r="2.6" fill="#011E46"/><circle cx="47" cy="28" r="1.6" fill="#011E46" opacity=".6"/><circle cx="51" cy="23" r="1.1" fill="#011E46" opacity=".4"/>',
+    // mắt xoáy ốc (choáng), mắt tròn xoe (sợ), mắt lim dim (được xoa đầu)
+    dizzy: '<path class="pupil" d="M25 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="#011E46" stroke-width="1.2" fill="none"/><path class="pupil" d="M39 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="#011E46" stroke-width="1.2" fill="none"/>',
+    scared: '<circle cx="25" cy="39" r="4" fill="#fff" stroke="#011E46" stroke-width="1.2"/><circle cx="39" cy="39" r="4" fill="#fff" stroke="#011E46" stroke-width="1.2"/><circle class="pupil" cx="25" cy="39" r="1.6" fill="#011E46"/><circle class="pupil" cx="39" cy="39" r="1.6" fill="#011E46"/>',
+    sleepy: '<path d="M21.5 39.5q3.5 2.5 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M35.5 39.5q3.5 2.5 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/><circle cx="42.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/>',
   }[m];
   const mouth = {
     happy: '<path d="M26 45q6 5 12 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
     wink: '<path d="M25 45q7 6 14 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
     tease: '<path d="M26 46q5 3 11-1" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
     think: '<path d="M28 46h8" stroke="#011E46" stroke-width="2" stroke-linecap="round"/>',
+    dizzy: '<path d="M26 47q3-3 6 0t6 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    scared: '<ellipse cx="32" cy="47" rx="3" ry="3.6" fill="#011E46"/>',
+    sleepy: '<path d="M27 46q5 3.5 10 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
   }[m];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${label}">` +
-    `<circle cx="32" cy="34" r="30" fill="#FDFAF0"/>${petals}` +
+    `<circle cx="32" cy="34" r="30" fill="#FDFAF0"/><g class="botBody">${petals}` +
     `<circle cx="32" cy="42" r="14" fill="#FFF6EA" stroke="#D3215C" stroke-width="1.5"/>` +
     `<circle cx="21.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/><circle cx="42.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/>` +
-    `${eyes}${mouth}<path d="M26 60q6 -5 12 0" stroke="#4C4D3B" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+    `${eyes}${mouth}</g><path d="M26 60q6 -5 12 0" stroke="#4C4D3B" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 }
 
 const BOT_HELP = {
@@ -1588,6 +1624,214 @@ function botFab() {
   b.innerHTML = botSvg(36, 'happy') + '<span>Hỏi Lotus Bot</span>';
   b.onclick = () => (botPanelEl ? closeBot() : openBot(''));
   return b;
+}
+
+/* ---- Tương tác với linh vật: liếc theo chuột và né khi lại gần, gõ đầu thì cà khịa, bấm giữ ném thì bay văng nảy rồi choáng,
+   bị ném nhiều thì sợ, xoa đầu thì lim dim toả hương và dịu lại; khi đang tải / tác vụ lâu thì sinh ra các bot con đi làm việc ---- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+/** Lời khi bị gõ đầu, 3 mức theo số lần gõ (1–2, 3–5, 6+). Trêu người gõ cho vui, không chê ai, không nhắc giá. */
+const BOT_TAPS = [
+  ['Ơ, gõ đầu hoa sen là có chuyện đấy nhé.', 'Nhẹ tay, tôi mới nở sáng nay.', 'Cần gì cứ bấm dấu "?", không cần gõ đâu.', 'Ái. Đó là cánh hoa, không phải chuông cửa.'],
+  ['Gõ lần ba rồi, bạn rảnh hơn tôi tưởng.', 'Tôi bắt đầu nghi bạn trốn việc đấy nhé.', 'Càng gõ tôi càng khôn ra, nhưng bạn thì chưa chắc.', 'Thôi được, gõ tiếp đi, tôi đếm hộ.'],
+  ['Kỷ lục mới. Giờ quay lại làm ảnh cho khách được chưa?', 'Tôi mách sếp là bạn ngồi gõ đầu bot cả buổi đấy.', 'Hoa sen còn bền hơn kiên nhẫn của bạn, cứ thử.', 'Nếu gõ đầu tôi ra đơn hàng thì Lotus giàu từ lâu rồi.'],
+];
+/** Câu trêu "thâm" khi rê chuột quanh: nói kháy nhẹ, chơi chữ, nhắm vào tình huống; không chê sale, khách, sản phẩm; không giá. */
+const BOT_HOVER = [
+  'Rê chuột quanh tôi mãi, hay là rê sang nút Tải ảnh cho khách mừng?',
+  'Tôi là hoa sen: gần bùn mà chẳng hôi, gần chuột mà chẳng… nhúc nhích được.',
+  'Nhìn gì mà nhìn, trang Canva của bạn vẫn đang trống kia kìa.',
+  'Bạn nhìn tôi, tôi nhìn bạn, còn khách thì nhìn… đồng hồ.',
+  'Cứ rê thế này, tôi thành hoa hướng dương mất, lúc nào cũng quay theo bạn.',
+  'Con trỏ bạn đi lòng vòng y như kế hoạch đăng bài tuần này.',
+  'Tôi né là vì lịch sự thôi, chứ cánh hoa này không sợ chuột.',
+  'Bạn mà chăm khách bằng nửa cái chăm rê chuột quanh tôi thì doanh số lên như diều.',
+  'Hoa nở sớm nhất vườn mà vẫn phải đứng đây chờ bạn chọn mẫu.',
+  'Chuột đi nhiều mà không bấm, giống như xem mẫu cả buổi mà không chốt.',
+];
+/** Bị ném ≥ 3 lần thì sợ: van xin thay vì trêu. Choáng sau khi bay. Xoa đầu thì dịu dàng động viên sale đang áp lực. */
+const BOT_SCARED = ['Đừng ném nữa mà, cánh hoa rụng hết rồi.', 'Tôi xin, tôi chỉ là hoa sen thôi, không phải quả bóng.', 'Lại gần làm gì nữa, tôi còn chóng mặt đây.', 'Hứa không ném nữa thì tôi mới chỉ hướng dẫn tiếp.', 'Mỗi lần bạn giơ tay là tôi rụt một tí, thấy chưa.', 'Hoa sen này cần một ngày nghỉ phép.'];
+const BOT_DIZZY = ['Hoa… sen… quay… tít…', 'Chóng mặt quá, trần nhà ở đâu ấy nhỉ.', 'Ném xa thật đấy, lần sau ném thẳng vào nút Tải ảnh giúp tôi.', 'Cho tôi ba giây, cánh hoa còn đang xoay.'];
+const BOT_CALM = [
+  'Thở một nhịp đã. Khách chờ được, bạn thì cần thở.',
+  'Hôm nay bạn đã làm tốt hơn bạn nghĩ rồi đấy.',
+  'Một đơn chưa chốt không nói gì về bạn cả. Nghỉ tay một phút nhé.',
+  'Hương sen đây, cho đầu óc nhẹ bớt rồi mình làm tiếp.',
+  'Bạn không phải làm hết trong hôm nay. Từng ảnh một thôi.',
+  'Ai cũng có ngày khó. Bạn vẫn ở đây là đủ giỏi rồi.',
+  'Uống ngụm nước đi, tôi canh màn hình cho.',
+  'Áp lực là dấu hiệu bạn đang cố gắng. Nhưng cố gắng xong thì nghỉ nhé.',
+];
+/** Lời của các bot con khi đang làm việc (tải, đóng gói, xuất ảnh). */
+const BOT_WORK = ['Hò dô, kéo thanh tải nào!', 'Xây từng viên một, không vội.', 'Bên này xong rồi, bên kia nhanh lên!', 'Ai lấy mất cái bay của tôi?', 'Sắp xong, đừng tắt máy nhé.', 'Ảnh nặng ghê, gọi thêm người!', 'Gạch này nặng hơn cả cánh hoa.'];
+
+/* ---- Sợ ---- */
+let throwCount = 0;
+const setThrows = n => { throwCount = n; };
+const isScared = () => throwCount >= 3;
+function tapQuip(n) { if (isScared()) return pick(BOT_SCARED); return pick(BOT_TAPS[n >= 6 ? 2 : n >= 3 ? 1 : 0]); }
+const hoverQuip = () => pick(isScared() ? BOT_SCARED : BOT_HOVER);
+
+/* ---- Mắt và thân ---- */
+/** Độ lệch đồng tử (px trong hệ SVG) hướng về con trỏ: xa thì lệch hết max, gần thì lệch ít. */
+function pupilOffset(cx, cy, px, py, max = 3) {
+  const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy); if (!d) return [0, 0];
+  const k = Math.min(1, d / 120) * max / d; return [dx * k, dy * k];
+}
+const GAZE_MS = 700;
+/** Chuột lại gần (≤ 240 px, sợ thì ≤ 320 px): thân trên (.botBody) nghiêng né khỏi phía con trỏ (sợ: né mạnh hơn, rụt lại); mắt luân phiên
+    mỗi 0,7 s nhìn con trỏ rồi nhìn thẳng ra màn hình (người dùng). Chuột đi xa: đứng thẳng, nhìn thẳng. Trả update(px, py, t) có .near. */
+function botFollow(host) {
+  const update = (px, py, t = Date.now()) => {
+    const r = host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const scared = isScared(), near = Math.hypot(px - cx, py - cy) <= (scared ? 320 : 240), lookAtCursor = near && Math.floor(t / GAZE_MS) % 2 === 0;
+    const [dx, dy] = lookAtCursor ? pupilOffset(cx, cy, px, py, 3) : [0, 0];
+    for (const p of host.querySelectorAll('.pupil')) p.style.transform = `translate(${+dx.toFixed(2)}px, ${+dy.toFixed(2)}px)`;
+    const body = host.querySelector && host.querySelector('.botBody');
+    if (body) { const side = px < cx ? 1 : -1; body.style.transform = near ? `rotate(${side * (scared ? 16 : 9)}deg) translate(${side * (scared ? 5 : 3)}px, 0)` + (scared ? ' scale(.85)' : '') : 'none'; }
+    update.near = near;
+  };
+  update.near = false;
+  return update;
+}
+
+/* ---- Bong bóng thoại, gõ đầu ---- */
+let tapCount = 0, bubbleTimer = 0, bubbleEl = null;
+/** Bong bóng thoại cạnh host (tự tắt sau 4,5 s), kèm nút mở hướng dẫn. */
+function botBubble(host, text) {
+  if (bubbleEl) bubbleEl.remove();
+  const r = host.getBoundingClientRect();
+  const b = el('div', { className: 'botBubble', role: 'status', style: `left:${Math.round(r.left)}px;top:${Math.round(r.top + r.height + 8)}px` });
+  const open = el('button', { type: 'button', className: 'btn line', textContent: 'Mở hướng dẫn' }); open.onclick = () => { b.remove(); openBot(''); };
+  b.append(el('p', { textContent: text }), open);
+  bubbleEl = b; clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { if (bubbleEl === b) b.remove(); }, 4500);
+  return b;
+}
+/** Gõ đầu: host rụt lại (class bonk), bong bóng cà khịa theo số lần gõ. */
+function botTap(host, n) {
+  host.classList.remove('bonk'); host.classList.add('bonk'); setTimeout(() => host.classList.remove('bonk'), 500);
+  return botBubble(host, tapQuip(n));
+}
+
+/* ---- Xoa đầu: rê qua lại trên đầu (không bấm) ---- */
+/** Bộ nhận "xoa": feed(x, t) trả true khi hướng ngang đổi chiều ≥ 4 lần trong 2 s, rồi tự reset. */
+function petDetector() {
+  let lastX = null, dir = 0, flips = [];
+  return { feed(x, t) {
+    if (lastX != null) { const d = Math.sign(x - lastX); if (d && dir && d !== dir) flips.push(t); if (d) dir = d; }
+    lastX = x; flips = flips.filter(f => t - f <= 2000);
+    if (flips.length >= 4) { flips = []; dir = 0; return true; }
+    return false;
+  } };
+}
+/** Được xoa: lim dim, má hồng, toả 6–8 hạt hương bay lên, một câu dịu dàng; bớt sợ một bậc. Sau 2,5 s về nét mặt thường. */
+function botPet(host) {
+  throwCount = Math.max(0, throwCount - 1);
+  const size = host.getBoundingClientRect().width || 30;
+  host.innerHTML = botSvg(size, 'sleepy');
+  const r = host.getBoundingClientRect(), n = 6 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) {
+    const p = el('span', { className: 'botScent', textContent: i % 3 === 0 ? '✿' : i % 3 === 1 ? '❀' : '·', style: `left:${Math.round(r.left + Math.random() * r.width)}px;top:${Math.round(r.top + r.height * 0.3)}px;animation-delay:${(i * 120)}ms;--dx:${Math.round((Math.random() - 0.5) * 60)}px` });
+    document.body.append(p); setTimeout(() => p.remove(), 2600);
+  }
+  setTimeout(() => { if (/lim dim/.test(host.innerHTML)) host.innerHTML = botSvg(size, isScared() ? 'scared' : 'happy'); }, 2500);
+  return botBubble(host, pick(BOT_CALM));
+}
+
+/* ---- Bấm giữ rồi ném: bay theo hướng ném, nảy trong cửa sổ, xoay như chong chóng, rồi choáng ---- */
+const THROW_MAX = 4;   // px/ms
+/** Vận tốc ném từ các mẫu [x, y, t] cuối (≈ 120 ms gần nhất), kẹp độ lớn ≤ THROW_MAX. */
+function throwVelocity(samples) {
+  if (!samples || samples.length < 2) return [0, 0];
+  const last = samples[samples.length - 1], from = samples.find(s => last[2] - s[2] <= 120) || samples[0];
+  const dt = last[2] - from[2]; if (dt <= 0) return [0, 0];
+  let vx = (last[0] - from[0]) / dt, vy = (last[1] - from[1]) / dt; const v = Math.hypot(vx, vy);
+  if (v > THROW_MAX) { vx *= THROW_MAX / v; vy *= THROW_MAX / v; }
+  return [vx, vy];
+}
+/** Một bước vật lý (dt ms) trong khung {w, h, size}: trôi, nảy ở mép (mất 20 % tốc), giảm tốc, xoay theo tốc độ; chậm là dừng. */
+function stepThrow(s, dt, B) {
+  const o = { ...s }; if (o.done) return o;
+  o.x += o.vx * dt; o.y += o.vy * dt;
+  const maxX = B.w - B.size, maxY = B.h - B.size;
+  if (o.x < 0) { o.x = 0; o.vx = -o.vx * 0.8; o.bounces++; } else if (o.x > maxX) { o.x = maxX; o.vx = -o.vx * 0.8; o.bounces++; }
+  if (o.y < 0) { o.y = 0; o.vy = -o.vy * 0.8; o.bounces++; } else if (o.y > maxY) { o.y = maxY; o.vy = -o.vy * 0.8; o.bounces++; }
+  const k = Math.pow(0.985, dt / 16); o.vx *= k; o.vy *= k;
+  const speed = Math.hypot(o.vx, o.vy); o.rot += speed * dt * 4;   // càng nhanh càng quay tít
+  if (speed < 0.05) o.done = true;
+  return o;
+}
+/** Bay: bản sao cố định của linh vật bay theo vật lý, gốc tạm ẩn; dừng → choáng (mắt xoáy) rồi bay về chỗ cũ. */
+function botFly(host, vx, vy, start) {
+  const size = host.getBoundingClientRect().width || 30;
+  const ghost = el('div', { className: 'botGhost', style: `left:${start[0]}px;top:${start[1]}px;width:${size}px;height:${size}px` });
+  ghost.innerHTML = botSvg(size, 'wink'); document.body.append(ghost); host.style.visibility = 'hidden';
+  let s = { x: start[0], y: start[1], vx, vy, rot: 0, bounces: 0, done: false }, last = performance.now();
+  const frame = now => {
+    s = stepThrow(s, Math.min(40, now - last), { w: innerWidth, h: innerHeight, size }); last = now;
+    ghost.style.left = s.x + 'px'; ghost.style.top = s.y + 'px'; ghost.style.transform = `rotate(${s.rot}deg)`;
+    if (!s.done) return requestAnimationFrame(frame);
+    ghost.innerHTML = botSvg(size, 'dizzy'); ghost.classList.add('dizzy');
+    document.body.append(botBubble(ghost, pick(BOT_DIZZY)));
+    setTimeout(() => {   // bay về chỗ cũ
+      const r = host.getBoundingClientRect(); ghost.classList.remove('dizzy'); ghost.classList.add('home');
+      ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px'; ghost.style.transform = 'rotate(0deg)';
+      setTimeout(() => { ghost.remove(); host.style.visibility = ''; host.innerHTML = botSvg(size, isScared() ? 'scared' : 'happy'); if (isScared() && throwCount === 3) document.body.append(botBubble(host, 'Thôi, từ giờ tôi sợ bạn thật rồi đấy. Xoa đầu tôi thì may ra.')); }, 650);
+    }, 1800);
+  };
+  requestAnimationFrame(frame);
+}
+
+/** Gắn tương tác lên linh vật ở header (và liếc/né cho cả nút nổi): theo chuột, nhịp liếc, thỉnh thoảng trêu thâm, xoa đầu, gõ đầu, bấm giữ kéo ném. */
+function botInteractive(host, fab) {
+  const follows = [botFollow(host), fab ? botFollow(fab) : null].filter(Boolean), pet = petDetector();
+  let last = null, raf = 0, lastQuip = 0, lastPet = 0, drag = null, over = false;
+  host.addEventListener('pointerenter', () => { over = true; }); host.addEventListener('pointerleave', () => { over = false; });
+  document.addEventListener('pointermove', e => {
+    last = [e.clientX, e.clientY];
+    if (drag) { drag.samples.push([e.clientX, e.clientY, performance.now()]); if (drag.samples.length > 8) drag.samples.shift();
+      if (!drag.lifted && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.lifted = true; host.classList.add('lifted'); }
+      if (drag.lifted) host.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) rotate(${(e.clientX - drag.x0) / 4}deg)`; return; }
+    if (over && pet.feed(e.clientX, performance.now()) && Date.now() - lastPet > 8000) { lastPet = Date.now(); document.body.append(botPet(host)); }
+    if (raf) return; raf = requestAnimationFrame(() => { raf = 0; follows.forEach(f => f(last[0], last[1])); });
+  });
+  setInterval(() => {
+    if (!last || drag) return;
+    follows.forEach(f => f(last[0], last[1]));   // đổi nhịp liếc cả khi chuột đứng yên
+    // thỉnh thoảng (≈2 % mỗi nhịp, cách nhau ≥ 20 s) buông một câu trêu thâm (sợ thì van xin) khi chuột quanh linh vật
+    if (follows[0].near && !bubbleEl && Date.now() - lastQuip > 20000 && Math.random() < 0.02) { lastQuip = Date.now(); document.body.append(botBubble(host, hoverQuip())); }
+  }, 350);
+  host.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); drag = { x0: e.clientX, y0: e.clientY, samples: [[e.clientX, e.clientY, performance.now()]], lifted: false }; try { host.setPointerCapture(e.pointerId); } catch (err) {} });
+  const release = e => {
+    if (!drag) return; const d = drag; drag = null; host.classList.remove('lifted'); host.style.transform = '';
+    if (!d.lifted) { tapCount++; document.body.append(botTap(host, tapCount)); if (tapCount >= 6 && !isScared()) host.innerHTML = botSvg(30, 'tease'); return; }
+    const [vx, vy] = throwVelocity(d.samples), r = host.getBoundingClientRect();
+    if (Math.hypot(vx, vy) < 0.15) return;   // thả nhẹ: về chỗ
+    throwCount++; botFly(host, vx, vy, [r.left + (e.clientX - d.x0), r.top + (e.clientY - d.y0)]);
+  };
+  host.addEventListener('pointerup', release); host.addEventListener('pointercancel', release);
+  host.addEventListener('click', e => e.preventDefault());
+}
+
+/* ---- Đang tải / tác vụ lâu: Lotus Bot sinh sôi thành 3–5 bot con kéo thanh tải và xây gạch từng viên ---- */
+/** botWorking(text) → khối hiển thị tiến trình: .set(0..1) đổi độ đầy (bỏ trống → chạy không xác định), .say(text) đổi lời, .done() cho bot con nghỉ. */
+function botWorking(text) {
+  const n = 3 + Math.floor(Math.random() * 3);
+  const w = el('div', { className: 'botWorking', role: 'status', ariaLive: 'polite' });
+  const msg = el('p', { className: 'botWorkMsg', textContent: text });
+  const fill = el('div', { className: 'botFill', style: 'width:0%' }), track = el('div', { className: 'botTrack' }, fill);
+  const crew = el('div', { className: 'botCrew' }, ...Array.from({ length: n }, (_, i) => { const b = el('span', { className: 'botMini', style: `--i:${i};--n:${n};animation-delay:${-i * 0.37}s` }); b.innerHTML = botSvg(22, i % 2 ? 'think' : 'happy'); return b; }));
+  const wall = el('div', { className: 'botWall' }, ...Array.from({ length: 8 }, (_, i) => el('i', { className: 'botBrick', style: `animation-delay:${i * 0.45}s` })));
+  w.append(msg, el('div', { className: 'botSite' }, track, crew, wall));
+  w.classList.add('indeterminate');
+  w.set = f => { const v = Math.max(0, Math.min(1, Number(f) || 0)); fill.style.width = Math.round(v * 100) + '%'; w.classList.remove('indeterminate'); };
+  w.say = t => { msg.textContent = t; };
+  // bot con thỉnh thoảng nói một câu (data-say → CSS hiện bong bóng); dừng khi done() hoặc khi khối đã rời khỏi trang
+  const chat = setInterval(() => {
+    if (w.isConnected === false) { clearInterval(chat); return; }
+    if (Math.random() < 0.5) { const b = crew.children[Math.floor(Math.random() * n)]; if (b && b.setAttribute) { b.setAttribute('data-say', pick(BOT_WORK)); setTimeout(() => b.removeAttribute && b.removeAttribute('data-say'), 2200); } }
+  }, 3000);
+  w.done = () => { clearInterval(chat); w.classList.add('done'); fill.style.width = '100%'; };
+  return w;
 }
 
 /* Lotus Studio — kho "Mẫu Canva": nạp tpl/<thị trường>.json, thư viện mẫu, trình sửa phái sinh.
@@ -1690,8 +1934,9 @@ async function canvaGallery() {
     el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }, typeof helpButton === 'function' ? helpButton('canva-gallery') : ''),
     el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp.' }),
     catChips(), seriesBar, el('div', { className: 'bar' }, search, mkBtn('🎲 Mẫu bất kỳ', randomCanva, 'btn')), status, grid));
-  status.textContent = 'Đang nạp kho mẫu…';
-  try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { status.textContent = e.message; status.className = 'err'; return; }
+  status.textContent = 'Đang nạp kho mẫu…'; const work = typeof botWorking === 'function' ? botWorking('Cả đội đang khuân kho mẫu Canva về…') : null; if (work) status.after ? status.after(work) : status.append(work);
+  try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { if (work) work.remove(); status.textContent = e.message; status.className = 'err'; return; }
+  if (work) work.remove();
   if (run !== thumbRun) return;
   const series = [...new Set(TPL[MARKET.id].map(p => p.meta.series).filter(Boolean))];
   if (series.length) seriesBar.append(chips([['', 'Tất cả'], ...series.map(s => [s, s])], CV.series, v => { CV.series = v; photos(); }, 'Loạt bài'));
@@ -1913,7 +2158,7 @@ async function pptxForSpec(s) {
 }
 function canvaExportButtons(s, page, out) {
   const b = mkBtn('⬇ Tải PPTX nhiều lớp', async () => {
-    out.replaceChildren(el('p', { textContent: 'Đang đóng gói PPTX...' }));
+    out.replaceChildren(typeof botWorking === 'function' ? botWorking('Đang đóng gói PPTX nhiều lớp...') : el('p', { textContent: 'Đang đóng gói PPTX...' }));
     try {
       const blob = await pptxForSpec(s), name = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '.pptx');
       const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -1988,10 +2233,11 @@ function lotusBotFillBox(s, page, out) {
   const go = mkBtn('🪷 Nhờ Lotus Bot điền vào Canva', async () => {
     PREF.canvaLink = inp.value.trim(); savePref();
     if (!parseDesignId(inp.value)) { res.replaceChildren(botError(botErr('bad_link', ''))); return; }
-    go.disabled = true; res.replaceChildren(botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'));
+    go.disabled = true; const work = typeof botWorking === 'function' ? botWorking('Đang đóng gói mẫu, rồi cả đội sang Canva tìm trang trống…') : botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'); res.replaceChildren(work);
     try {
       const title = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '');
-      const blob = await pptxForSpec(s); const r = await fillViaBot(blob, title, inp.value);
+      const blob = await pptxForSpec(s); if (work.say) { work.say('Đã đóng gói, đang gõ cửa Canva…'); work.set(0.5); }
+      const r = await fillViaBot(blob, title, inp.value); if (work.done) work.done();
       res.replaceChildren(botResult(r));
     } catch (e) { res.replaceChildren(botError(e)); }
     finally { go.disabled = false; }

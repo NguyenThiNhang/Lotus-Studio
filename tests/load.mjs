@@ -32,7 +32,7 @@ function stubEl(tag) {
   const e = { tagName: tag, style: { cssText: '' }, children: kids, textContent: '', innerHTML: '', className: '', ariaLabel: '', title: '', id: '', htmlFor: '', value: '', checked: false, files: [],
     append: (...k) => kids.push(...k), appendChild: k => kids.push(k), replaceChildren: (...k) => kids.splice(0, kids.length, ...k), remove: noop,
     setAttribute: noop, getAttribute: () => null, addEventListener: noop, removeEventListener: noop, querySelector: () => null, querySelectorAll: () => [],
-    focus: noop, click: noop, getBoundingClientRect: () => ({ width: 100, height: 100, left: 0, top: 0 }), setPointerCapture: noop, scrollIntoView: noop, classList: { add: noop, remove: noop, toggle: noop } };
+    focus: noop, click: noop, getBoundingClientRect: () => ({ width: 100, height: 100, left: 0, top: 0 }), setPointerCapture: noop, scrollIntoView: noop, classList: { added: [], add(...c) { this.added.push(...c); }, remove: noop, toggle: noop, contains: () => false } };
   return e;
 }
 

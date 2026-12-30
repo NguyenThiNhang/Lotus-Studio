@@ -55,6 +55,12 @@ Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới v
 - **Hướng dẫn tại chỗ**: nút **?** cạnh mỗi mục (chọn ảnh, WhatsApp, nhóm mẫu, ô ảnh, chữ, logo, che mặt, tải, PPTX, Canva, bật
   chia sẻ link, video) mở hộp hướng dẫn từng bước cho đúng mục đó; nút nổi **Hỏi Lotus Bot** mở hộp chung có ô tìm. Lời của bot vui,
   trêu nhẹ tình huống, không bao giờ chê người dùng hay sản phẩm, không nhắc giá. Toàn bộ lời nằm trong `src/bot.js` (`BOT_HELP`).
+- **Linh vật sống**: chuột lại gần thì thân trên nghiêng né, mắt luân phiên liếc con trỏ rồi nhìn thẳng ra màn hình; thỉnh thoảng
+  buông một câu trêu thâm (`BOT_HOVER`). Gõ đầu (bấm) thì rụt lại và cà khịa, gõ nhiều càng đậm (`BOT_TAPS`). Bấm giữ rồi ném thì bay
+  theo hướng ném, nảy trong cửa sổ, xoay tít rồi choáng (mắt xoáy) và bay về chỗ; bị ném ≥ 3 lần thì **sợ**: né xa hơn, rụt lại, van
+  xin thay vì trêu (`BOT_SCARED`). Rê qua lại trên đầu (xoa) thì lim dim, má hồng, toả hạt hương và nói một câu dịu dàng động viên
+  sale (`BOT_CALM`), xoa cũng làm bot bớt sợ. Khi đang đọc ảnh, tạo ảnh, đóng gói PPTX, nạp kho mẫu hay gọi Lotus Bot, nó sinh ra
+  3–5 bot con kéo thanh tải và xây gạch (`botWorking`). Tôn trọng `prefers-reduced-motion`.
 - **Điền mẫu vào Canva của sale**: trong trình sửa mẫu Canva, sale dán link thiết kế Canva của mình (đã bật *Chia sẻ → Bất kỳ ai có
   liên kết → Có thể chỉnh sửa*) rồi bấm **🪷 Nhờ Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot
   (`worker/`); Worker dùng một tài khoản Canva cố định của Lotus, tìm **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo

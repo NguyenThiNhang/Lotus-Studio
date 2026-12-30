@@ -140,7 +140,7 @@ async function pptxForSpec(s) {
 }
 function canvaExportButtons(s, page, out) {
   const b = mkBtn('⬇ Tải PPTX nhiều lớp', async () => {
-    out.replaceChildren(el('p', { textContent: 'Đang đóng gói PPTX...' }));
+    out.replaceChildren(typeof botWorking === 'function' ? botWorking('Đang đóng gói PPTX nhiều lớp...') : el('p', { textContent: 'Đang đóng gói PPTX...' }));
     try {
       const blob = await pptxForSpec(s), name = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '.pptx');
       const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

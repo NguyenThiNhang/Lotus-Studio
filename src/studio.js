@@ -331,8 +331,8 @@ async function photos() {
   input.onchange = async () => {
     const list = [...input.files]; if (!list.length) return;
     if (PS.photos.length + list.length > 12) { msg.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Tối đa 12 ảnh mỗi lần.' })); return; }
-    msg.replaceChildren(el('p', { textContent: 'Đang đọc ảnh...' }));
-    try { for (const f of list) { if (isHeic(f)) msg.replaceChildren(el('p', { textContent: 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' })); PS.photos.push(new Photo(f.name, await readPhoto(f))); } PS.spec = null; photos(); }
+    const work = typeof botWorking === 'function' ? botWorking('Đang đọc ảnh...') : el('p', { textContent: 'Đang đọc ảnh...' }); msg.replaceChildren(work);
+    try { for (let i = 0; i < list.length; i++) { const f = list[i]; if (work.say) { work.say(isHeic(f) ? 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' : `Đang đọc ảnh ${i + 1}/${list.length}...`); work.set(i / list.length); } else if (isHeic(f)) msg.replaceChildren(el('p', { textContent: 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' })); PS.photos.push(new Photo(f.name, await readPhoto(f))); } PS.spec = null; photos(); }
     catch (e) { msg.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: e.message })); }
   };
   const upload = el('label', { className: 'drop', htmlFor: 'files' }, el('b', { textContent: PS.photos.length ? '+ Thêm ảnh' : 'Bước 1: chọn ảnh sản phẩm của bạn' }, typeof helpButton === 'function' ? helpButton('photos') : ''), el('span', { textContent: 'JPG, PNG hoặc HEIC · tối đa 12 ảnh · ảnh xử lý ngay trên máy, không gửi đi đâu (trừ khi bạn nhờ Lotus Bot gửi vào Canva)' }), input);
@@ -471,10 +471,11 @@ function editor() {
   draw();
 }
 async function exportMany(specs, out) {
-  out.replaceChildren(el('p', { textContent: 'Đang tạo ảnh...' }));
+  const work = typeof botWorking === 'function' ? botWorking(specs.length > 1 ? `Đang tạo ${specs.length} ảnh...` : 'Đang tạo ảnh...') : el('p', { textContent: 'Đang tạo ảnh...' }); out.replaceChildren(work);
   const items = [];
   try {
     for (const s of specs) {
+      if (work.set) { work.set(items.length / specs.length); if (specs.length > 1) work.say(`Đang tạo ảnh ${items.length + 1}/${specs.length}...`); await new Promise(r => setTimeout(r, 0)); }
       const c = renderSpec(s, PS.photos, PS.assets, EXPORT_W / FORMATS[s.format][0], true);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93)); c.width = c.height = 0;
       const name = exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name), url = URL.createObjectURL(blob);
@@ -486,5 +487,5 @@ async function exportMany(specs, out) {
 }
 
 window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink;
-  if (typeof botSvg === 'function') { const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Lotus Bot'; m.style.cursor = 'pointer'; m.onclick = () => openBot(''); } document.body.append(botFab()); }
+  if (typeof botSvg === 'function') { const fab = botFab(); document.body.append(fab); const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Gõ đầu Lotus Bot thử xem'; m.style.cursor = 'pointer'; botInteractive(m, fab); } }
   photos(); });
