@@ -1,10 +1,10 @@
-/* KE Studio video studio, CapCut check-and-fix. Runs in the browser on the CapCut project folder the user granted
+/* Lotus Studio video studio, CapCut check-and-fix. Runs in the browser on the CapCut project folder the user granted
    (File System Access), no server. checkCapcut() lists what it finds; with fix = true it also repairs what it safely
-   can. It only edits projects whose name starts with "KE Studio" and CapCut's project list (root_meta_info.json),
+   can. It only edits projects whose name starts with "Lotus Studio" and CapCut's project list (root_meta_info.json),
    which it backs up first. Things outside the browser (CapCut settings, closing CapCut) come back as steps to follow.
 
    Each finding: {level: 'ok' | 'warn' | 'err' | 'fixed', text, fixable}. */
-const VL_PREFIX = /^KE Studio /;   // chỉ đụng dự án do KE Studio tạo (khác tiền tố "KE Studio " của app gốc)
+const VL_PREFIX = /^Lotus Studio /;   // chỉ đụng dự án do Lotus Studio tạo (khác tiền tố "Lotus Studio " của app gốc)
 async function readText(dir, rel) {
   const parts = rel.split('/'), name = parts.pop();
   for (const p of parts) dir = await dir.getDirectoryHandle(p);
@@ -76,7 +76,7 @@ async function machineLibrary(dirs, maxVersion) {
   for (const d of dirs) {
     if (!d || VL_PREFIX.test(d.name)) continue;
     /* timelines this page added are not CapCut's own: never learn from them */
-    let ours = new Set(); try { ours = new Set((JSON.parse(await readText(d, 'ke-studio.json')).timelines || []).map(t => t.id)); } catch (e) {}
+    let ours = new Set(); try { ours = new Set((JSON.parse(await readText(d, 'lotus-studio.json')).timelines || []).map(t => t.id)); } catch (e) {}
     for (const [h, name] of await contentFiles(d)) {
       if (ours.has(h.name)) continue;
       if (n++ > 120) break;
@@ -104,7 +104,7 @@ function stripLibrary(c, allowed) {
   c.tracks = (c.tracks || []).filter(t => t.segments && t.segments.length || t.type === 'video');
   return count;
 }
-const libraryMode = () => { try { return localStorage.getItem('ke_cclib') === '0' ? 'none' : 'known'; } catch (e) { return 'known'; } };
+const libraryMode = () => { try { return localStorage.getItem('lotus_cclib') === '0' ? 'none' : 'known'; } catch (e) { return 'known'; } };
 const profileText = p => p.sample ? 'Dự án mẫu do CapCut tạo: "' + p.sample + '" · file nội dung ' + p.contentName + ' · bản CapCut ' + (p.app_version || '?') + ' (định dạng ' + (p.newVersion || '?') + ') · ' + p.os + (p.encrypted ? ' · ĐÃ MÃ HÓA' : '') + ' · các file: ' + p.files.join(', ')
   : 'Chưa thấy dự án nào do CapCut tạo trong thư mục này (nên mở CapCut tạo 1 dự án trống rồi tắt).';
 
@@ -154,11 +154,11 @@ async function checkCapcut(dir, {fix = false, clips = [], confirmDelete = () => 
   if (norm(root.root_path).replace(/\/+$/, '') !== real) say('warn', 'CapCut còn ghi đường dẫn gốc cũ (' + root.root_path + '). Trang dùng đường dẫn thật: ' + real + '.');
   else say('ok', 'Đường dẫn thư mục: ' + real + '.');
 
-  /* 3. every KE Studio project in the folder */
+  /* 3. every Lotus Studio project in the folder */
   let rootChanged = false, lib = null;
   const entries = root.all_draft_store = root.all_draft_store || [];
   const names = (await listDirs(dir)).filter(n => VL_PREFIX.test(n));
-  if (!names.length) say('ok', 'Chưa có dự án KE Studio nào trong thư mục này.');
+  if (!names.length) say('ok', 'Chưa có dự án Lotus Studio nào trong thư mục này.');
   for (const name of names) {
     const draft = await dir.getDirectoryHandle(name), fold = real + '/' + name;
     if (!(await exists(draft, 'draft_content.json')) && (await exists(draft, 'draft_info.json'))) await writeFile(draft, 'draft_content.json', await readText(draft, 'draft_info.json'));
@@ -204,7 +204,7 @@ async function checkCapcut(dir, {fix = false, clips = [], confirmDelete = () => 
     for (const v of vids) { const f = norm(v.path).split('/materials/').pop(); if (f && !(await exists(draft, 'materials/' + f)) && !missing.includes(f)) missing.push(f); }
     if (missing.length) {
       const back = [];
-      let sources = {}; try { sources = JSON.parse(await readText(draft, 'ke-studio.json')).sources || {}; } catch (e) {}
+      let sources = {}; try { sources = JSON.parse(await readText(draft, 'lotus-studio.json')).sources || {}; } catch (e) {}
       for (const f of missing) {
         const src = sources[f], c = src ? clips.find(x => x.name === src.name && (!src.size || x.file.size === src.size)) : clips.find(x => (x.name || '').toLowerCase() === f.toLowerCase());
         if (fix && c) { await writeFile(draft, 'materials/' + f, c.file); back.push(f); }
@@ -268,11 +268,11 @@ async function checkCapcut(dir, {fix = false, clips = [], confirmDelete = () => 
     }
     if (!out.some(r => r.text.startsWith('"' + name + '"'))) say('ok', '"' + name + '": ổn.');
   }
-  /* KE Studio timelines added to an existing project (mode 2): same format check against that project's own version */
+  /* Lotus Studio timelines added to an existing project (mode 2): same format check against that project's own version */
   try {
     const t = await idb('readonly', st => st.get('capcutTarget'));
-    if (t && await t.queryPermission({mode: fix ? 'readwrite' : 'read'}) === 'granted' && await exists(t, 'ke-studio.json')) {
-      const note = JSON.parse(await readText(t, 'ke-studio.json')), main = JSON.parse(await readText(t, (await exists(t, 'draft_content.json')) ? 'draft_content.json' : 'draft_info.json'));
+    if (t && await t.queryPermission({mode: fix ? 'readwrite' : 'read'}) === 'granted' && await exists(t, 'lotus-studio.json')) {
+      const note = JSON.parse(await readText(t, 'lotus-studio.json')), main = JSON.parse(await readText(t, (await exists(t, 'draft_content.json')) ? 'draft_content.json' : 'draft_info.json'));
       const nv = main.new_version, av = (main.last_modified_platform || main.platform || {}).app_version;
       let newer = 0;
       const own = (await exists(t, 'draft_content.json')) ? 'draft_content.json' : 'draft_info.json';
@@ -283,26 +283,26 @@ async function checkCapcut(dir, {fix = false, clips = [], confirmDelete = () => 
       }
       { const allowed = libraryMode() === 'known' ? (await machineLibrary([t], nv)).known : new Set(); let k = 0;
         for (const tl of note.timelines || []) for (const n of ['draft_content.json', 'draft_info.json']) { const rel = 'Timelines/' + tl.id + '/' + n; if (!(await exists(t, rel))) continue; const c = JSON.parse(await readText(t, rel)), r = stripLibrary(c, allowed); if (r) { k += r; if (fix) await writeFile(t, rel, JSON.stringify(c)); } }
-        if (k) say(fix ? 'fixed' : 'err', 'Dự án đích "' + t.name + '": ' + (fix ? 'đã gỡ ' + k + ' mục thư viện CapCut khỏi các dòng thời gian KE Studio (hết đòi cập nhật).' : 'dòng thời gian KE Studio có ' + k + ' mục thư viện CapCut có thể làm CapCut đòi cập nhật.'), !fix); }
-      if (newer) say(fix ? 'fixed' : 'err', 'Dự án đích "' + t.name + '": ' + (fix ? 'đã hạ định dạng các dòng thời gian KE Studio về ' + nv + '.' : 'dòng thời gian KE Studio ghi định dạng mới hơn CapCut của dự án này (' + av + '), nên CapCut đòi cập nhật.'), !fix);
+        if (k) say(fix ? 'fixed' : 'err', 'Dự án đích "' + t.name + '": ' + (fix ? 'đã gỡ ' + k + ' mục thư viện CapCut khỏi các dòng thời gian Lotus Studio (hết đòi cập nhật).' : 'dòng thời gian Lotus Studio có ' + k + ' mục thư viện CapCut có thể làm CapCut đòi cập nhật.'), !fix); }
+      if (newer) say(fix ? 'fixed' : 'err', 'Dự án đích "' + t.name + '": ' + (fix ? 'đã hạ định dạng các dòng thời gian Lotus Studio về ' + nv + '.' : 'dòng thời gian Lotus Studio ghi định dạng mới hơn CapCut của dự án này (' + av + '), nên CapCut đòi cập nhật.'), !fix);
 
-      else say('ok', 'Dự án đích "' + t.name + '": các dòng thời gian KE Studio ổn.');
+      else say('ok', 'Dự án đích "' + t.name + '": các dòng thời gian Lotus Studio ổn.');
       /* our timelines shown in a panel of their own (split view) → move them to the main panel */
       try {
         const proj = JSON.parse(await readText(t, 'Timelines/project.json')), lay = await readLayout(t), ids = (note.timelines || []).map(x => x.id).filter(id => (proj.timelines || []).some(p => p.id === id));
         const fixed = dockWith(lay, proj, ids, ids);
         if (JSON.stringify(fixed) !== JSON.stringify(lay)) {
-          if (fix) { if (lay) await writeFile(t, 'timeline_layout.json.bak-kestudio', JSON.stringify(lay)); await writeFile(t, 'timeline_layout.json', JSON.stringify(fixed)); say('fixed', 'Dự án đích "' + t.name + '": đã đưa các dòng thời gian KE Studio về thành tab trong khung chính (hết chẻ đôi).'); }
-          else say('err', 'Dự án đích "' + t.name + '": dòng thời gian KE Studio đang mở ở khung riêng (màn hình bị chẻ đôi).', true);
+          if (fix) { if (lay) await writeFile(t, 'timeline_layout.json.bak-kestudio', JSON.stringify(lay)); await writeFile(t, 'timeline_layout.json', JSON.stringify(fixed)); say('fixed', 'Dự án đích "' + t.name + '": đã đưa các dòng thời gian Lotus Studio về thành tab trong khung chính (hết chẻ đôi).'); }
+          else say('err', 'Dự án đích "' + t.name + '": dòng thời gian Lotus Studio đang mở ở khung riêng (màn hình bị chẻ đôi).', true);
         }
       } catch (e) {}
     }
   } catch (e) {}
-  /* entries for KE Studio projects whose folder is gone */
+  /* entries for Lotus Studio projects whose folder is gone */
   const gone = entries.filter(e => VL_PREFIX.test(e.draft_name || '') && norm(e.draft_fold_path).startsWith(real + '/') && !names.includes(e.draft_name));
   if (gone.length) {
-    if (fix) { root.all_draft_store = entries.filter(e => !gone.includes(e)); rootChanged = true; say('fixed', 'Đã bỏ ' + gone.length + ' dự án KE Studio không còn thư mục khỏi danh sách CapCut.'); }
-    else say('warn', gone.length + ' dự án KE Studio trong danh sách CapCut không còn thư mục.', true);
+    if (fix) { root.all_draft_store = entries.filter(e => !gone.includes(e)); rootChanged = true; say('fixed', 'Đã bỏ ' + gone.length + ' dự án Lotus Studio không còn thư mục khỏi danh sách CapCut.'); }
+    else say('warn', gone.length + ' dự án Lotus Studio trong danh sách CapCut không còn thư mục.', true);
   }
   if (rootChanged) {
     await writeFile(dir, 'root_meta_info.json.bak-kestudio-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, ''), rootText);
@@ -315,7 +315,7 @@ async function checkCapcut(dir, {fix = false, clips = [], confirmDelete = () => 
 /** Plain-text report to paste in a message when something is still wrong. */
 function checkReport(list) {
   const icon = {ok: '✅', warn: '⚠️', err: '❌', fixed: '🔧'};
-  return ['Báo cáo kiểm tra KE Studio → CapCut', new Date().toLocaleString('vi-VN'), navigator.userAgent, '', ...list.map(r => icon[r.level] + ' ' + r.text)].join('\n');
+  return ['Báo cáo kiểm tra Lotus Studio → CapCut', new Date().toLocaleString('vi-VN'), navigator.userAgent, '', ...list.map(r => icon[r.level] + ' ' + r.text)].join('\n');
 }
 
 /** The CapCut folder chosen earlier (asks for permission again if the browser dropped it), or null. */

@@ -1,4 +1,4 @@
-/* KE video studio, media: opening clips, the live preview player, thumbnails and MP4 export (Mediabunny). */
+/* Lotus video studio, media: opening clips, the live preview player, thumbnails and MP4 export (Mediabunny). */
 let MB = null;
 const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.65.2/dist/bundles/mediabunny.min.mjs';
 async function loadMB() { if (!MB) MB = await import(MB_URL); return MB; }
@@ -9,7 +9,7 @@ async function loadAssets() {
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Không tải được logo')); i.src = src; });
   await Promise.all([document.fonts.load('800 76px BrandHeavy'), document.fonts.load('700 32px BrandBold')]);
   ASSET_IMG.brandLogo = await load(ASSETS.logo); ASSET_IMG.icon = await load(ASSETS.icon);
-  let custom = null; try { custom = localStorage.getItem('ke_logo'); } catch (e) {}
+  let custom = null; try { custom = localStorage.getItem('lotus_logo'); } catch (e) {}
   ASSET_IMG.logo = custom ? await load(custom).catch(() => ASSET_IMG.brandLogo) : ASSET_IMG.brandLogo;
   const c = document.createElement('canvas'), s = 96; c.width = c.height = s; const x = c.getContext('2d');
   x.drawImage(ASSET_IMG.icon, 0, 0, s, s); x.globalCompositeOperation = 'source-in'; x.fillStyle = BRAND.whatsappIcon; x.fillRect(0, 0, s, s);
@@ -177,12 +177,12 @@ async function renderThumb(canvas, edl, clips, t) {
 const VCFGS = [{bitrate: 12e6, bitrateMode: 'constant'}, {bitrate: 12e6, bitrateMode: 'variable'}, {bitrate: 10e6}, {bitrate: 6e6}, {quality: 'medium'}];
 const EXPORT_LOG = [];
 async function exportMp4(edl, clips, onProgress, isCancelled, range) {
-  let start = 0; try { start = Math.max(0, VCFGS.findIndex(c => JSON.stringify(c) === localStorage.getItem('ke_vcfg'))); } catch (e) {}
+  let start = 0; try { start = Math.max(0, VCFGS.findIndex(c => JSON.stringify(c) === localStorage.getItem('lotus_vcfg'))); } catch (e) {}
   const order = [...VCFGS.slice(start), ...VCFGS.slice(0, start)], errors = [];
   for (const cfg of order) {
     try {
       const blob = await exportMp4Once(edl, clips, onProgress, isCancelled, range, cfg);
-      try { localStorage.setItem('ke_vcfg', JSON.stringify(cfg)); } catch (e) {}
+      try { localStorage.setItem('lotus_vcfg', JSON.stringify(cfg)); } catch (e) {}
       if (errors.length) EXPORT_LOG.push('Dùng được cấu hình ' + JSON.stringify(cfg) + ' sau khi thử: ' + errors.join(' | '));
       return blob;
     } catch (e) {
@@ -270,7 +270,7 @@ async function mixAudio(edl, L, clipOf) {
    materials/, the draft files built by capcut.js, and an entry added to root_meta_info.json (backed up first). */
 const canCapcut = () => 'showDirectoryPicker' in window;
 const idb = (mode, fn) => new Promise((ok, no) => {
-  const r = indexedDB.open('ke-studio-video', 1);
+  const r = indexedDB.open('lotus-studio-video', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('kv');
   r.onerror = () => no(r.error);
   r.onsuccess = () => { const tx = r.result.transaction('kv', mode), st = tx.objectStore('kv'), q = fn(st); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); };
@@ -301,7 +301,7 @@ async function realRootPath(dir, root) {
   const list = [...(root.all_draft_store || [])].sort((a, b) => (b.tm_draft_modified || 0) - (a.tm_draft_modified || 0));
   for (const e of list) {
     const p = String(e.draft_fold_path || '').replace(/\\/g, '/'), i = p.lastIndexOf('/');
-    if (i < 1 || /^KE Studio /.test(p.slice(i + 1))) continue;
+    if (i < 1 || /^Lotus Studio /.test(p.slice(i + 1))) continue;
     try { await dir.getDirectoryHandle(p.slice(i + 1)); return p.slice(0, i); } catch (x) {}
   }
   const rp = String(root.root_path || '').replace(/\\/g, '/').replace(/\/+$/, '');
@@ -376,7 +376,7 @@ async function sendToCapcutTimeline(edl, clips, onProgress, forcePick) {
   if (!tp.content) { const e = new Error('Thư mục "' + d.name + '" không phải một dự án CapCut (không có draft_content.json / draft_info.json). Hãy chọn đúng thư mục của dự án, nằm bên trong com.lveditor.draft.'); e.code = 'notproject'; throw e; }
   if (tp.encrypted) throw new Error('Dự án "' + d.name + '" do CapCut bản mã hóa file tạo ra, trang chưa ghi được.');
   if (!tp.timelines) { const e = new Error('CapCut ' + (tp.version || '') + ' của dự án "' + d.name + '" chưa có tính năng nhiều dòng thời gian.'); e.code = 'notimelines'; throw e; }
-  const name = 'KE Studio ' + stampName(), sub = 'ke-studio-' + stampName().replace(' ', '-');
+  const name = 'Lotus Studio ' + stampName(), sub = 'lotus-studio-' + stampName().replace(' ', '-');
   const {media, sources} = await copyMedia(d, sub, edl, clips, onProgress);
   /* media paths are absolute under the project folder (as CapCut writes them) */
   const fold = tp.fold && tp.fold.split('/').pop() === d.name ? tp.fold : null;
@@ -395,9 +395,9 @@ async function sendToCapcutTimeline(edl, clips, onProgress, forcePick) {
   const lay = await readLayout(d);
   if (lay) await writeFile(d, 'timeline_layout.json.bak-kestudio', JSON.stringify(lay));
   await writeFile(d, 'timeline_layout.json', JSON.stringify(dockWith(lay, project, [out.contentId])));
-  let note = {}; try { note = JSON.parse(await (await (await d.getFileHandle('ke-studio.json')).getFile()).text()); } catch (e) {}
+  let note = {}; try { note = JSON.parse(await (await (await d.getFileHandle('lotus-studio.json')).getFile()).text()); } catch (e) {}
   note.timelines = [...(note.timelines || []), {name, id: out.contentId, made: new Date().toISOString(), sources}];
-  await writeFile(d, 'ke-studio.json', JSON.stringify(note));
+  await writeFile(d, 'lotus-studio.json', JSON.stringify(note));
   onProgress(1, 'Xong');
   return {project: d.name, timeline: name, version: tp.version};
 }
@@ -415,7 +415,7 @@ async function sendToCapcut(edl, clips, onProgress, forcePick) {
   const dir = await capcutFolder(forcePick);
   const rootFile = await (await dir.getFileHandle('root_meta_info.json')).getFile(), rootText = await rootFile.text(), root = JSON.parse(rootText);
   const stamp = new Date(), pad = n => String(n).padStart(2, '0');
-  const base = 'KE Studio ' + stamp.getFullYear() + pad(stamp.getMonth() + 1) + pad(stamp.getDate()) + ' ' + pad(stamp.getHours()) + pad(stamp.getMinutes());
+  const base = 'Lotus Studio ' + stamp.getFullYear() + pad(stamp.getMonth() + 1) + pad(stamp.getDate()) + ' ' + pad(stamp.getHours()) + pad(stamp.getMinutes());
   let folder = base;
   for (let k = 2; ; k++) { try { await dir.getDirectoryHandle(folder); folder = base + ' (' + k + ')'; } catch (e) { break; } }
   const rootPath = await realRootPath(dir, root), prof = await capcutProfile(dir, root);
@@ -426,7 +426,7 @@ async function sendToCapcut(edl, clips, onProgress, forcePick) {
     ...(await libraryOpts([...(await projectDirs(dir))], prof.newVersion))});
   for (const [rel, text] of Object.entries(out.files)) await writeFile(draft, rel, text);
   /* lets the check-and-fix tool copy a clip back if materials/ loses it */
-  await writeFile(draft, 'ke-studio.json', JSON.stringify({made: new Date().toISOString(), seed: edl.seed, sources}));
+  await writeFile(draft, 'lotus-studio.json', JSON.stringify({made: new Date().toISOString(), seed: edl.seed, sources}));
   await writeFile(dir, 'root_meta_info.json.bak-kestudio', rootText);
   root.all_draft_store = [out.entry, ...(root.all_draft_store || [])]; root.draft_ids = (root.draft_ids || 0) + 1;
   await writeFile(dir, 'root_meta_info.json', JSON.stringify(root));
@@ -436,7 +436,7 @@ async function sendToCapcut(edl, clips, onProgress, forcePick) {
 
 /** Text for support when an export fails: browser, what its encoders accept, and each attempt. */
 async function exportReport(err) {
-  const lines = ['Báo lỗi xuất video KE Studio', new Date().toLocaleString('vi-VN'), navigator.userAgent, 'Lỗi: ' + (err && err.message)];
+  const lines = ['Báo lỗi xuất video Lotus Studio', new Date().toLocaleString('vi-VN'), navigator.userAgent, 'Lỗi: ' + (err && err.message)];
   for (const d of (err && err.details) || []) lines.push('  ' + d);
   const test = async (codec, extra = {}) => { try { return (await VideoEncoder.isConfigSupported({codec, width: 1080, height: 1920, framerate: 30, bitrate: 8e6, ...extra})).supported; } catch (e) { return 'lỗi'; } };
   if (typeof VideoEncoder === 'function') {

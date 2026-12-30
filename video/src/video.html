@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KE Studio · Tạo video</title>
+<title>Lotus Studio · Tạo video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 /*__STYLE__*/
 <style>
@@ -21,7 +21,7 @@ main { max-width:1180px; }
 .pickwrap { display:grid; grid-template-columns:minmax(260px,380px) 1fr; gap:18px; align-items:start; }
 .variants { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; }
 .variant { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
-.variant canvas { width:100%; aspect-ratio:9/16; border-radius:10px; cursor:pointer; border:3px solid transparent; background:#14203A; }
+.variant canvas { width:100%; aspect-ratio:9/16; border-radius:10px; cursor:pointer; border:3px solid transparent; background:#011E46; }
 .variant.on canvas { border-color:var(--brand); }
 .btn.small { min-height:34px; padding:4px 12px; font-size:14px; }
 .editwrap { display:grid; grid-template-columns:minmax(260px,380px) 1fr; gap:18px; align-items:start; }
@@ -44,10 +44,10 @@ progress { width:100%; max-width:420px; height:14px; }
 .tlrow { position:relative; height:100px; cursor:pointer; }
 .tlrow.texts { height:40px; }
 .tlb { position:absolute; top:2px; bottom:2px; border-radius:8px; overflow:hidden; display:flex; align-items:center; font-size:12px; font-weight:700; color:#fff; box-sizing:border-box; border:2px solid transparent; user-select:none; touch-action:none; }
-.tlb.on { border-color:#D9BD86; box-shadow:0 0 0 2px #14203A inset; }
-.tlb.seg { background:#5a3a30; } .tlb.seg.tC { background:#7a3b5c; } .tlb.seg.tB { background:#243F93; } .tlb.seg.tA { background:#2f5a46; } .tlb.seg.tD { background:#5c4a2a; }
-.tlb.card { background:#14203A; justify-content:center; }
-.tlb.txt { background:#243F93; padding:0 14px; white-space:nowrap; cursor:grab; }
+.tlb.on { border-color:#D9BD86; box-shadow:0 0 0 2px #011E46 inset; }
+.tlb.seg { background:#5a3a30; } .tlb.seg.tC { background:#7a3b5c; } .tlb.seg.tB { background:#D3215C; } .tlb.seg.tA { background:#2f5a46; } .tlb.seg.tD { background:#5c4a2a; }
+.tlb.card { background:#011E46; justify-content:center; }
+.tlb.txt { background:#D3215C; padding:0 14px; white-space:nowrap; cursor:grab; }
 .tllab { display:flex; align-items:center; gap:6px; padding-left:4px; white-space:nowrap; }
 .tthumb { width:40px; height:72px; border-radius:4px; background:#000; flex:none; }
 .tlh { position:absolute; top:0; bottom:0; right:0; width:14px; cursor:ew-resize; background:rgba(255,255,255,.35); touch-action:none; z-index:3; }
@@ -60,7 +60,7 @@ progress { width:100%; max-width:420px; height:14px; }
 </style>
 </head>
 <body>
-<header><h1><img src="/*__LOGO_SMALL__*/" alt="K-Embroidery" style="height:30px;vertical-align:middle"> <span style="font-weight:500">Studio</span></h1><nav><a href="../" target="_self">Tạo ảnh</a><a href="./" target="_self" aria-current="page">Tạo video</a></nav></header>
+<header><h1><img src="/*__LOGO_SMALL__*/" alt="Lotus Smock Factory" style="height:30px;vertical-align:middle"> <span style="font-weight:500">Studio</span></h1><nav><a href="../" target="_self">Tạo ảnh</a><a href="./" target="_self" aria-current="page">Tạo video</a></nav></header>
 <main id="view" tabindex="-1"><p>Đang tải...</p></main>
 <script>
 /*__ASSETS__*/

@@ -1,4 +1,4 @@
-/* KE video studio, interface: 1. clips and options, 2. pick one of the generated versions, 3. edit and export. */
+/* Lotus video studio, interface: 1. clips and options, 2. pick one of the generated versions, 3. edit and export. */
 const VS = {clips: [], opts: {count: 4, intensity: 20, intro: true, outro: true, audio: false}, variants: [], edl: null, step: 'setup', player: null, busy: false};
 const view = document.getElementById('view');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined && k !== false)); return e; };
@@ -31,23 +31,23 @@ function waField() {
 /* ---------- product line, account line, watermark (remembered in this browser) ---------- */
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const kept = (k, d = '') => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
-Object.assign(VS.opts, {hair: kept('ke_hair'), inches: kept('ke_inches'), account: kept('ke_account'), watermark: kept('ke_wm', '1') !== '0'});
+Object.assign(VS.opts, {hair: kept('lotus_hair'), inches: kept('lotus_inches'), account: kept('lotus_account'), watermark: kept('lotus_wm', '1') !== '0'});
 const HAIR_OPTS = {'': 'Không ghi dòng sản phẩm', ...Object.fromEntries(Object.entries(HAIR).map(([k, h]) => [k, h.name]))};
 /** Fields for hair style, length, account name and watermark. onChange(o) runs after each change. */
 function hairFields(o, onChange) {
   const inches = el('input', {type: 'text', className: 'txt', value: o.inches, maxLength: 24, placeholder: 'vd Style 2401 hoặc 12M-6Y', style: 'max-width:260px'});
-  inches.oninput = () => { o.inches = inches.value.slice(0, 24); keep('ke_inches', o.inches); onChange(o); };
-  const acc = el('input', {type: 'text', className: 'txt', value: o.account, maxLength: 40, placeholder: 'vd Lily · K-Embroidery'});
-  acc.oninput = () => { o.account = acc.value; keep('ke_account', o.account); onChange(o); };
+  inches.oninput = () => { o.inches = inches.value.slice(0, 24); keep('lotus_inches', o.inches); onChange(o); };
+  const acc = el('input', {type: 'text', className: 'txt', value: o.account, maxLength: 40, placeholder: 'vd Ariana · Lotus Smock'});
+  acc.oninput = () => { o.account = acc.value; keep('lotus_account', o.account); onChange(o); };
   const desc = el('p', {className: 'sub', textContent: HAIR[o.hair] ? 'Mô tả tự thêm: ' + HAIR[o.hair].desc : 'Chọn dòng sản phẩm để video có tiêu đề (như "Smocked Bishop Dress") và dòng mô tả đúng dòng sản phẩm.'});
   return el('div', {},
     el('div', {className: 'grid2'},
-      el('div', {className: 'field'}, el('label', {textContent: 'Dòng sản phẩm trong video'}), select(HAIR_OPTS, o.hair, v => { o.hair = v; keep('ke_hair', v); desc.textContent = HAIR[v] ? 'Mô tả tự thêm: ' + HAIR[v].desc : ''; onChange(o); }, 'Dòng sản phẩm')),
+      el('div', {className: 'field'}, el('label', {textContent: 'Dòng sản phẩm trong video'}), select(HAIR_OPTS, o.hair, v => { o.hair = v; keep('lotus_hair', v); desc.textContent = HAIR[v] ? 'Mô tả tự thêm: ' + HAIR[v].desc : ''; onChange(o); }, 'Dòng sản phẩm')),
       el('div', {className: 'field'}, el('label', {textContent: 'Ghi thêm sau tiêu đề (mã mẫu, size; không bắt buộc)'}), inches)),
     desc,
     el('div', {className: 'field'}, el('label', {textContent: 'Tên tài khoản (dòng nhỏ dưới tiêu đề)'}), acc,
       el('p', {className: 'sub', textContent: 'Gõ đúng tên tài khoản bạn đang làm content. Máy nhớ tên gõ lần trước.'})),
-    toggle('Chữ chìm "' + WATERMARK + '"', o.watermark, v => { o.watermark = v; keep('ke_wm', v ? '1' : '0'); onChange(o); }));
+    toggle('Chữ chìm "' + WATERMARK + '"', o.watermark, v => { o.watermark = v; keep('lotus_wm', v ? '1' : '0'); onChange(o); }));
 }
 /** Keeps the hair title, account line and watermark of an edit list in step with the fields. */
 function applyHairTexts(e, o) {
@@ -70,11 +70,11 @@ function marksBox(onChange) {
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
     const k = Math.min(1, 800 / img.naturalWidth), c = el('canvas', {width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k)});
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const url = c.toDataURL('image/png'); keep('ke_logo', url);
+    const url = c.toDataURL('image/png'); keep('lotus_logo', url);
     ASSET_IMG.logo = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = url; });
     note.textContent = 'Đã dùng logo của bạn (máy này nhớ).'; onChange(true);
   };
-  const reset = el('button', {type: 'button', className: 'btn line small', textContent: 'Dùng lại logo K-Embroidery', onclick: () => { try { localStorage.removeItem('ke_logo'); } catch (e) {} ASSET_IMG.logo = ASSET_IMG.brandLogo; onChange(true); }});
+  const reset = el('button', {type: 'button', className: 'btn line small', textContent: 'Dùng lại logo Lotus', onclick: () => { try { localStorage.removeItem('lotus_logo'); } catch (e) {} ASSET_IMG.logo = ASSET_IMG.brandLogo; onChange(true); }});
   const back = el('button', {type: 'button', className: 'btn line small', textContent: 'Về vị trí chuẩn', onclick: () => { MARKS = JSON.parse(JSON.stringify(MARKS_DEFAULT)); saveMarks(); onChange(true); }});
   const ch = (fn, redraw) => v => { fn(v); saveMarks(); onChange(redraw); };
   return card('Logo & WhatsApp',
@@ -102,7 +102,7 @@ function captionBox(e) {
 function aiBox(msg) {
   return null;   // AI học trên clip tóc của bản gốc, sai với hàng smock: tắt, người dùng tự chọn loại clip
   return el('div', {className: 'field'}, toggle('Nhận loại bằng AI (chính xác hơn; lần đầu tải khoảng 85 MB, sau đó máy nhớ)', AI.on, async v => {
-    AI.on = v; try { localStorage.setItem('ke_ai', v ? '1' : '0'); } catch (e) {}
+    AI.on = v; try { localStorage.setItem('lotus_ai', v ? '1' : '0'); } catch (e) {}
     if (!v) return;
     try {
       await loadAI((p, all) => msg.replaceChildren(el('p', {textContent: 'Đang tải AI (' + Math.round(all / 1048576) + ' MB): ' + Math.round(p * 100) + '%'})));
@@ -193,7 +193,7 @@ async function pick() {
     const bar = el('progress', {max: 1, value: 0}), lab = el('span', {className: 'sub'}), links = el('div', {className: 'bar'});
     manyOut.replaceChildren(bar, lab, links);
     for (let k = 0; k < list.length && !cancelMany; k++) {
-      const [sd, i] = list[k], e = edlFor(sd), name = 'KE_ban' + (i + 1) + '_' + e.seed + '.mp4';
+      const [sd, i] = list[k], e = edlFor(sd), name = 'Lotus_ban' + (i + 1) + '_' + e.seed + '.mp4';
       try {
         const blob = await exportMp4(e, VS.clips, (p, m) => { bar.value = (k + p) / list.length; lab.textContent = ' Bản ' + (i + 1) + ' (' + (k + 1) + '/' + list.length + '): ' + m + ' ' + Math.round(p * 100) + '%'; }, () => cancelMany);
         const url = URL.createObjectURL(blob), a = el('a', {className: 'btn small', href: url, download: name, textContent: '⬇ Bản ' + (i + 1)});
@@ -470,7 +470,7 @@ function edit() {
       const t0 = performance.now(), lock = await keepAwake();
       try {
         const blob = await exportMp4(e, VS.clips, (p, m) => { bar.value = p; lab.textContent = ' ' + m + ' ' + Math.round(p * 100) + '%'; }, () => cancel);
-        out.replaceChildren(...savePanel(blob, 'KE_' + e.seed + '.mp4', Math.round((performance.now() - t0) / 1000)));
+        out.replaceChildren(...savePanel(blob, 'Lotus_' + e.seed + '.mp4', Math.round((performance.now() - t0) / 1000)));
       } catch (err) {
         if (err.message === 'cancelled') out.replaceChildren(el('p', {className: 'sub', textContent: 'Đã hủy.'}));
         else {
@@ -510,9 +510,9 @@ function edit() {
       cc.disabled = false;
     };
     cc.onclick = () => runCapcut(false);
-    const ccMode = () => kept('ke_ccmode', 'new'), keepMode = m => keep('ke_ccmode', m);
+    const ccMode = () => kept('lotus_ccmode', 'new'), keepMode = m => keep('lotus_ccmode', m);
     const modeBox = el('div', {className: 'field'}), targetBox = el('div', {className: 'field'});
-    const libBox = el('div', {className: 'field'}, toggle('Chuyển cảnh, hiệu ứng, bộ lọc, hoạt ảnh chữ của CapCut (loại máy này đã có)', libraryMode() === 'known', v => keep('ke_cclib', v ? '1' : '0')),
+    const libBox = el('div', {className: 'field'}, toggle('Chuyển cảnh, hiệu ứng, bộ lọc, hoạt ảnh chữ của CapCut (loại máy này đã có)', libraryMode() === 'known', v => keep('lotus_cclib', v ? '1' : '0')),
       el('p', {className: 'sub', textContent: 'Mặc định bật: chỉ dùng loại CapCut trên máy này đã tải về (đã từng dùng trong một dự án), nên mở ra không đòi cập nhật. Loại máy chưa có sẽ được bỏ qua, bạn thêm trong CapCut. Mọi chữ, đoạn cắt, logo, WhatsApp vẫn sửa được bình thường. Tắt = không dùng mục thư viện nào.'}));
     /* Shows the remembered project and whether its CapCut version has timelines; turns mode 2 on or off accordingly. */
     async function paintTarget() {
@@ -528,8 +528,8 @@ function edit() {
         el('label', {className: 'tog' + (off ? ' off' : '')}, r2, 'Dòng thời gian mới trong một dự án có sẵn' + (off ? ' (dự án đã chọn dùng CapCut chưa có tính năng này)' : '')));
       cc.textContent = ccMode() === 'timeline' ? '🎬 Thêm vào dự án ' + (tp ? '"' + tp.name + '"' : 'có sẵn') : '🎬 Mở trong CapCut';
       if (ccMode() !== 'timeline' && !off) { targetBox.replaceChildren(); return; }
-      const addr = el('input', {type: 'text', className: 'txt', value: kept('ke_cctarget_path'), placeholder: 'vd /Users/mac/Movies/CapCut/User Data/Projects/com.lveditor.draft/0319'});
-      addr.oninput = () => keep('ke_cctarget_path', addr.value.trim());
+      const addr = el('input', {type: 'text', className: 'txt', value: kept('lotus_cctarget_path'), placeholder: 'vd /Users/mac/Movies/CapCut/User Data/Projects/com.lveditor.draft/0319'});
+      addr.oninput = () => keep('lotus_cctarget_path', addr.value.trim());
       const copyAddr = el('button', {type: 'button', className: 'btn line small', textContent: '📋 Chép địa chỉ', onclick: async () => { try { await navigator.clipboard.writeText(addr.value); copyAddr.textContent = '✅ Đã chép'; } catch (x) {} }});
       const pickT = el('button', {type: 'button', className: 'btn line small', textContent: tp ? 'Đổi dự án đích' : 'Chọn dự án đích', onclick: async () => {
         try { await navigator.clipboard.writeText(addr.value); } catch (x) {}

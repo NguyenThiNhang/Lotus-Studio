@@ -39,7 +39,6 @@ def main():
         html = html.replace(m, code)
     html = html.replace("/*__LOGOS__*/", json.dumps(logos, separators=(",", ":"))).replace("/*__ICON__*/", icon).replace("/*__FONTS__*/", fonts_css())
     DIST.mkdir(exist_ok=True)
-    (DIST / "KE-Studio.html").unlink(missing_ok=True)
     out = DIST / "Lotus-Studio.html"
     out.write_text(html, encoding="utf-8", newline="\n")
     # bản cho GitHub Pages: link web mở thẳng app
@@ -56,13 +55,13 @@ def build_video():
     """Trang Tạo video: video/index.html. Phần video chạy cả trên trình duyệt (WebCodecs qua Mediabunny), cần https."""
     AV = ROOT / "assets" / "video"
     # vị trí logo / WhatsApp trên khung 1080x1920 (người dùng đổi được trong app); số WhatsApp không cố định: mỗi người tự nhập
-    brand = {"dark": "#14203A", "accent": "#438D41", "whatsappIcon": "#25D366", "number": "",
+    brand = {"dark": "#011E46", "accent": "#D3215C", "whatsappIcon": "#25D366", "number": "",
              "logo": {"left": 80, "top": 110, "width": 380, "opacity": 0.85},
              "whatsapp": {"right": 80, "top": 110, "size": 32, "opacity": 0.8}}
     logo_white = uri(AV / "logo-white.png", "image/png")
     assets = {"logo": logo_white, "icon": uri(AV / "whatsapp.svg", "image/svg+xml")}
-    fonts = "".join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({uri(AV / f'montserrat-{w}.woff2', 'font/woff2')}) format('woff2');}}"
-                    for fam, w in (("BrandHeavy", 800), ("BrandBold", 700)))
+    fonts = "".join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({uri(F / fn, 'font/woff2')}) format('woff2');}}"
+                    for fam, w, fn in (("BrandHeavy", 800, "alice-latin.woff2"), ("BrandBold", 700, "jost-latin.woff2")))
     V = ROOT / "video" / "src"
     vs = lambda n: (V / n).read_text(encoding="utf-8")
     html = vs("video.html")

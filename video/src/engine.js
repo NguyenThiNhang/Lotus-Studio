@@ -1,4 +1,4 @@
-/* KE video studio (gốc: video studio Vietlink), engine. Everything runs on the viewer's device; videos are never uploaded.
+/* Lotus video studio (gốc: video studio Vietlink), engine. Everything runs on the viewer's device; videos are never uploaded.
    A video is described by an edit list (EDL): ordered segments of the user's clips, each with its trim, speed, camera
    move and incoming transition, plus texts, a colour look, overlays and optional intro/outro cards. The preview plays the
    EDL live on a canvas; only Export encodes it to MP4. The same draw code serves both, so what you see is what you get.
@@ -6,15 +6,15 @@
    frame at the places locked in brand.json, the WhatsApp number is the user's own (shared with the photo app). */
 
 const OUT_W = 1080, OUT_H = 1920, FPS = 30;
-const LINES = ['NEW UPDATE', '100% HAND SMOCKING', 'HAND SMOCKING & EMBROIDERY', 'FREE 2D MOCK-UP', 'LOW MOQ · 15 PCS/STYLE', 'DIRECT FROM OUR FACTORY', 'SAMPLE & BULK PRODUCTION', 'CUSTOM YOUR COLLECTION', 'WHOLESALE SMOCKED CLOTHING', 'CHAT ON WHATSAPP'];
-const SUBS = ['k-embroidery.com', 'You dream it - We smock it', 'Worldwide shipping via FedEx/UPS'];
-/* Màu K-Embroidery (BRAND.md): navy, xanh dương logo, xanh tiêu đề, xanh lá (bản sáng hơn để đọc được trên nền tối). Tên khoá giữ như gốc. */
-const PALETTE = {dark: '#14203A', red: '#1259A2', brand: '#243F93', orange: '#6DBA5B', blush: '#F4EEE4', ivory: '#FBF8F3', char: '#2B2B2B', green: '#25D366'};
+const LINES = ['WHOLESALE SMOCKED CHILDRENSWEAR', 'HAND SMOCKED IN VIETNAM', 'FROM SKETCH TO REALITY', 'FREE 2D MOCK-UP', 'LOW MOQ · 20 PCS/STYLE', 'FOR BRANDS ONLY', 'READY TO SHIP', 'CUSTOM YOUR COLLECTION', 'TRADITIONAL HAND-SMOCKED CHILDRENSWEAR', 'CHAT ON WHATSAPP'];
+const SUBS = ['lotussmock.com', 'Let your boutique bloom', 'Handcrafted with the spirit of a mother'];
+/* Màu Lotus (BRAND.md): navy, hồng Lotus, vàng kem, hồng phấn, kem. Tên khoá giữ như gốc. */
+const PALETTE = {dark: '#011E46', red: '#D3215C', brand: '#D3215C', orange: '#F0C485', blush: '#FDE3EE', ivory: '#FDFAF0', char: '#2B2B2B', green: '#25D366'};
 const WA_DEFAULT = '';
-/* Số WhatsApp không cố định: mỗi người tự nhập, dùng chung với phần Tạo ảnh (ke-studio:pref). Để trống thì không in số. */
-const readKePref = () => { try { return JSON.parse(localStorage.getItem('ke-studio:pref') || '{}') || {}; } catch (e) { return {}; } };
-const saveWa = v => { try { const p = readKePref(); p.waNumber = v; if (v) p.wa = true; localStorage.setItem('ke-studio:pref', JSON.stringify(p)); } catch (e) {} };
-BRAND.number = (readKePref().waNumber || '').trim();
+/* Số WhatsApp không cố định: mỗi người tự nhập, dùng chung với phần Tạo ảnh (lotus-studio:pref). Để trống thì không in số. */
+const readLotusPref = () => { try { return JSON.parse(localStorage.getItem('lotus-studio:pref') || '{}') || {}; } catch (e) { return {}; } };
+const saveWa = v => { try { const p = readLotusPref(); p.waNumber = v; if (v) p.wa = true; localStorage.setItem('lotus-studio:pref', JSON.stringify(p)); } catch (e) {} };
+BRAND.number = (readLotusPref().waNumber || '').trim();
 
 /* Each clip type has its own template family: segment lengths, slow-motion chance, camera moves, transitions and
    per-segment effects it favours. The generator mixes these with intensity, so a twirl video and a factory video
@@ -39,27 +39,27 @@ const INTROS = {dark: 'Logo nền tối', over: 'Logo trên cảnh đầu', wipe
 const OUTROS = {cta: 'Nút WhatsApp nền tối', split: 'Cảnh cuối + thông tin', red: 'Nền xanh thương hiệu', stack: 'Chữ lớn + WhatsApp', site: 'Trang web + WhatsApp'};
 
 
-/* ---------- danh mục sản phẩm K-Embroidery (thay cho 9 kiểu tóc của bản gốc) ----------
+/* ---------- danh mục sản phẩm Lotus Smock Factory (thay cho 9 kiểu tóc của bản gốc) ----------
    Tên hằng HAIR và các hàm hair* giữ như bản gốc để ít sửa mã; nội dung là hàng smock. title: dòng tiêu đề lớn
    (+ ghi thêm tuỳ ý, vd mã mẫu); desc: chỉ điều nhìn thấy được, không giá, không cam kết; mood: dòng đầu caption. */
 const HAIR = {
   bishop: {name: 'Bishop', title: 'Smocked Bishop Dress', desc: 'Hand smocked neckline, soft and roomy fit', mood: 'Classic, Sweet & Timeless', tag: '#bishopdress'},
   dress: {name: 'Đầm smock', title: 'Hand Smocked Dress', desc: 'Hand smocked bodice with a full twirl skirt', mood: 'Pretty, Twirly & Made by Hand', tag: '#smockeddress'},
-  romper: {name: 'Romper, bubble', title: 'Smocked Bubble & Romper', desc: 'Hand smocked chest with snaps for easy changes', mood: 'Cute, Comfy & Easy to Wear', tag: '#smockedbubble'},
-  boys: {name: 'Set bé trai', title: 'Smocked Boys Set', desc: 'Hand smocked shirt or shortall for little boys', mood: 'Smart, Sweet & Ready to Play', tag: '#smockedboys'},
-  holiday: {name: 'Đồ lễ (Christmas, Easter, Valentine…)', title: 'Holiday Smocked Collection', desc: 'Hand smocked and embroidered holiday designs', mood: 'Festive, Handmade & Photo Ready', tag: '#holidaysmocked'},
-  baptism: {name: 'Đồ rửa tội', title: 'Christening & Baptism Gown', desc: 'Delicate hand smocking on soft white fabric', mood: 'Pure, Gentle & Heirloom Worthy', tag: '#baptismgown'},
-  custom: {name: 'Thêu tay custom', title: 'Custom Hand Embroidery', desc: 'Your design, hand smocked and embroidered', mood: 'You Dream It, We Smock It', tag: '#customsmocking'},
+  bubble: {name: 'Bubble, skirted bubble', title: 'Smocked Bubble & Skirted Bubble', desc: 'Hand smocked chest with snaps for easy changes', mood: 'Cute, Comfy & Easy to Wear', tag: '#smockedbubble'},
+  sets: {name: 'Set, sibling set', title: 'Smocked Sets & Sibling Sets', desc: 'Matching hand smocked pieces for brothers and sisters', mood: 'Sweet, Matching & Made by Hand', tag: '#siblingset'},
+  babygrow: {name: 'Babygrow', title: 'Smocked Babygrow', desc: 'Hand smocked yoke on soft cotton, snaps for easy changes', mood: 'Soft, Gentle & Newborn Ready', tag: '#smockedbabygrow'},
+  pyjamas: {name: 'Pyjamas', title: 'Smocked Pyjamas', desc: 'Hand smocked top with a cosy matching bottom', mood: 'Cosy, Classic & Made by Hand', tag: '#smockedpyjamas'},
+  custom: {name: 'Mẫu riêng của khách', title: 'Your Design, Hand Smocked', desc: 'Your sketch, hand smocked and embroidered by our team', mood: 'From Sketch to Reality', tag: '#customsmocking'},
 };
-const HASHTAGS = ['#smockedclothing', '#handsmocked', '#smockingfactory', '#wholesalesmocked', '#kembroidery'];
-const WATERMARK = 'Hand Smocked by K-Embroidery';
+const HASHTAGS = ['#LotusSmocked', '#WholesaleKidswear', '#HandSmocked', '#lotussmockfactory', '#smockedclothing'];
+const WATERMARK = 'Hand Smocked by Lotus Smock Factory';
 /** Tiêu đề: tên dòng sản phẩm + phần ghi thêm (mã mẫu, size…) nếu có. */
 const hairTitle = (key, extra) => { const h = HAIR[key]; return h ? h.title + (extra ? ' \u00B7 ' + extra : '') : ''; };
-/** Caption gợi ý: dòng sản phẩm, mô tả, thông tin đúng theo Sale (MOQ 15/mẫu, mock-up 2D miễn phí), WhatsApp, hashtag. */
+/** Caption gợi ý: dòng sản phẩm, mô tả, thông tin đúng (MOQ 20/mẫu, mock-up 2D miễn phí, 45–60 ngày), WhatsApp, hashtag. */
 function hairCaption(key, extra, account) {
   const h = HAIR[key], tags = [...HASHTAGS, h ? h.tag : '#smockeddress'];
   const head = h ? h.title.toUpperCase() + (extra ? ' \u00B7 ' + extra : '') + ' \u2013 ' + h.mood + ' \u2728' : 'HAND SMOCKED CLOTHING \u2013 Direct From Our Factory \u2728';
-  const body = (h ? h.desc + '. ' : '') + 'Hand smocked in our factory in Vietnam. MOQ 15 pcs/style, free 2D mock-up.';
+  const body = (h ? h.desc + '. ' : '') + 'Hand smocked in our factory in Vietnam. MOQ 20 pcs/style, free 2D mock-up, 45–60 day lead time.';
   const wa = BRAND.number ? 'Chat on WhatsApp: ' + BRAND.number : 'Chat with us on WhatsApp';
   return [head, '', body, wa + (account ? ' \u00B7 ' + account : ''), '', tags.join(' ')].join('\n');
 }
@@ -69,8 +69,8 @@ function hairCaption(key, extra, account) {
    and upload their own logo. Saved in this browser; the video and the CapCut project both use marksLayout(). */
 const MARKS_DEFAULT = {logo: {on: true, corner: 'tc', width: BRAND.logo.width, opacity: BRAND.logo.opacity}, wa: {on: true, corner: 'bc', size: BRAND.whatsapp.size, opacity: BRAND.whatsapp.opacity}};
 let MARKS = JSON.parse(JSON.stringify(MARKS_DEFAULT));
-try { const m = JSON.parse(localStorage.getItem('ke_marks') || 'null'); if (m && m.logo && m.wa) MARKS = {logo: {...MARKS.logo, ...m.logo}, wa: {...MARKS.wa, ...m.wa}}; } catch (e) {}
-const saveMarks = () => { try { localStorage.setItem('ke_marks', JSON.stringify(MARKS)); } catch (e) {} };
+try { const m = JSON.parse(localStorage.getItem('lotus_marks') || 'null'); if (m && m.logo && m.wa) MARKS = {logo: {...MARKS.logo, ...m.logo}, wa: {...MARKS.wa, ...m.wa}}; } catch (e) {}
+const saveMarks = () => { try { localStorage.setItem('lotus_marks', JSON.stringify(MARKS)); } catch (e) {} };
 const CORNERS = {tl: 'Trên trái', tc: 'Trên giữa', tr: 'Trên phải', bl: 'Dưới trái', bc: 'Dưới giữa', br: 'Dưới phải'};
 /** Pixel boxes of the logo and the WhatsApp line on the 1080x1920 frame. */
 function marksLayout(measure) {
@@ -148,7 +148,7 @@ async function analyseClip(clip) {
   /* Motion per half second, used to pick the liveliest or steadiest moments for each template. */
   const motion = [];
   for (let k = 0; k < perStep.length; k += 2.5) motion.push(perStep[Math.floor(k)] || 0);
-  /* Bản KE: cách đoán theo chuyển động học trên clip tóc, chỉ là gợi ý → luôn báo "đoán, bạn kiểm tra lại". */
+  /* Bản Lotus: cách đoán theo chuyển động học trên clip tóc, chỉ là gợi ý → luôn báo "đoán, bạn kiểm tra lại". */
   return {type, sure: false, motion, feats: f, ai};
 }
 
@@ -303,7 +303,7 @@ function drawLook(x, look, amt) {
   else if (look === 'faded') { f('screen', '#3A2A20', .35); f('soft-light', '#E8D8C0', .35); f('saturation', '#909090', .25); }
   else if (look === 'cinema') { f('soft-light', '#1E5B66', .45); f('soft-light', '#FB923B', .3); }
   else if (look === 'teal') { f('soft-light', '#008C95', .4); f('soft-light', '#FF9A4A', .3); }
-  else if (look === 'mono') { f('saturation', '#808080', .75); f('soft-light', '#243F93', .25); }
+  else if (look === 'mono') { f('saturation', '#808080', .75); f('soft-light', '#D3215C', .25); }
 }
 function drawFx(x, edl, t, L, frame) {
   const fx = edl.fx;
@@ -320,7 +320,7 @@ const FX_NAMES = {vignette: 'Tối viền', grain: 'Hạt phim', progress: 'Than
 const font = (size, bold) => `${bold ? 700 : 800} ${size}px ${bold ? 'BrandBold' : 'BrandHeavy'}, Arial, sans-serif`;
 const SERIF = new Set(['title', 'account', 'watermark']);
 const fontFor = (style, size) => SERIF.has(style) ? `${style === 'title' ? 900 : 700} ${size}px Georgia, 'Times New Roman', serif` : font(size, false);
-const TITLE_YELLOW = '#F3DDA8';   // vàng kem KE (gold-soft sáng hơn) cho tiêu đề sản phẩm
+const TITLE_YELLOW = '#F3DDA8';   // vàng kem Lotus (gold-soft sáng hơn) cho tiêu đề sản phẩm
 function wrap(x, text, size, maxW, maxLines, bold, style) {
   for (let s = size; ; s -= 2) {
     x.font = style ? fontFor(style, s) : font(s, bold); const rows = []; let row = '';
@@ -407,7 +407,7 @@ function drawIntro(x, edl, t, firstImg) {
   } else { x.fillStyle = PALETTE.dark; x.fillRect(0, 0, OUT_W, OUT_H); }
   if (st === 'zoom') { logoW = lerp(1500, 600, ease(clamp(p * 1.3, 0, 1))); logoA = clamp(p * 3, 0, 1); }
   drawLogoCenter(x, OUT_H / 2 - 40, logoW, logoA);
-  x.save(); x.globalAlpha = clamp((p - .35) * 3, 0, 1); x.font = font(44, true); x.textAlign = 'center'; x.fillStyle = tagColor; x.fillText('YOU DREAM IT - WE SMOCK IT', OUT_W / 2, OUT_H / 2 + 170); x.restore();
+  x.save(); x.globalAlpha = clamp((p - .35) * 3, 0, 1); x.font = font(44, true); x.textAlign = 'center'; x.fillStyle = tagColor; x.fillText('HAND SMOCKED · EST 2010 · VIETNAM', OUT_W / 2, OUT_H / 2 + 170); x.restore();
 }
 function waButton(x, y, w = 760, h = 130) {
   x.fillStyle = PALETTE.green; x.beginPath(); x.roundRect((OUT_W - w) / 2, y, w, h, h / 2); x.fill();
@@ -420,18 +420,18 @@ function drawOutro(x, edl, t0, lastImg) {
   else { x.fillStyle = st === 'red' ? PALETTE.red : PALETTE.dark; x.fillRect(0, 0, OUT_W, OUT_H); }
   x.save(); x.globalAlpha = e; x.textAlign = 'center'; x.textBaseline = 'middle';
   if (st === 'stack') {
-    ['HAND', 'SMOCKING', 'FACTORY'].forEach((w, i) => { const q = ease(clamp(p * 3 - i * .25, 0, 1)); x.globalAlpha = q; x.font = font(150, false); x.fillStyle = i === 1 ? PALETTE.orange : '#fff'; x.fillText(w, OUT_W / 2 - (1 - q) * 200, 560 + i * 170); });
+    ['LOTUS', 'SMOCK', 'FACTORY'].forEach((w, i) => { const q = ease(clamp(p * 3 - i * .25, 0, 1)); x.globalAlpha = q; x.font = font(150, false); x.fillStyle = i === 1 ? PALETTE.orange : '#fff'; x.fillText(w, OUT_W / 2 - (1 - q) * 200, 560 + i * 170); });
     x.globalAlpha = e; waButton(x, 1120); x.font = font(64, true); x.fillStyle = '#fff'; if (BRAND.number) x.fillText(BRAND.number, OUT_W / 2, 1360);
   } else if (st === 'site') {
     drawLogoCenter(x, 620, 420, 1);
-    x.font = font(86, false); x.fillStyle = '#fff'; x.fillText('k-embroidery.com', OUT_W / 2, 900);
+    x.font = font(86, false); x.fillStyle = '#fff'; x.fillText('lotussmock.com', OUT_W / 2, 900);
     waButton(x, 1060); x.font = font(64, true); x.fillStyle = PALETTE.orange; if (BRAND.number) x.fillText(BRAND.number, OUT_W / 2, 1300);
   } else {
     const base = st === 'split' ? OUT_H * .5 + 120 : OUT_H * .36;
     drawLogoCenter(x, base, 460, 1);
     const py = base + 260; waButton(x, py);
     x.font = font(64, true); x.fillStyle = '#fff'; if (BRAND.number) x.fillText(BRAND.number, OUT_W / 2, py + 130 + 110);
-    x.font = font(40, true); x.fillStyle = st === 'red' ? '#FFF3EF' : PALETTE.orange; x.fillText('k-embroidery.com', OUT_W / 2, py + 130 + 200);
+    x.font = font(40, true); x.fillStyle = st === 'red' ? '#FFF3EF' : PALETTE.orange; x.fillText('lotussmock.com', OUT_W / 2, py + 130 + 200);
   }
   x.restore();
 }

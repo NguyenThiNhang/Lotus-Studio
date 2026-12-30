@@ -1,4 +1,4 @@
-/* KE video studio → CapCut desktop draft. Pure functions (no DOM), so the same code runs in the page and in
+/* Lotus video studio → CapCut desktop draft. Pure functions (no DOM), so the same code runs in the page and in
    Node tests. CAPCUT_T holds example objects scrubbed from real CapCut 9.6 drafts (video/tools/extract_capcut_templates.py);
    buildCapcutDraft() fills copies of them from an edit list.
 
@@ -187,7 +187,7 @@ function buildCapcutDraft(edl, media, opts) {
     if (opt.stroke) style.strokes = [{content: {render_type: 'solid', solid: {color: hexRgb(opt.stroke)}}, width: .08}];
     Object.assign(m, {id: ccUuid(), name: '', type: 'text', content: JSON.stringify({text, styles: [style]}), font_size: size, text_color: color.toLowerCase() + 'ff', alignment: opt.left ? 0 : 1,
       font_path: '', font_id: '', font_resource_id: '', font_name: '', font_title: 'none', fonts: [], words: {start_time: [], end_time: [], text: []}, current_words: {start_time: [], end_time: [], text: []},
-      border_color: opt.stroke || '', border_width: opt.stroke ? .08 : 0, border_alpha: opt.stroke ? 1 : 0, has_shadow: !!opt.shadow, shadow_color: opt.shadow ? '#14203A' : '', shadow_alpha: opt.shadow ? .6 : 0,
+      border_color: opt.stroke || '', border_width: opt.stroke ? .08 : 0, border_alpha: opt.stroke ? 1 : 0, has_shadow: !!opt.shadow, shadow_color: opt.shadow ? '#011E46' : '', shadow_alpha: opt.shadow ? .6 : 0,
       background_color: opt.bg || '', background_alpha: opt.bg ? (opt.bgAlpha || 1) : 1, background_style: opt.bg ? 1 : 0, background_round_radius: opt.round || 0,
       line_max_width: .82, group_id: '', bold_width: .008, text_alpha: opt.alpha || 1, global_alpha: opt.alpha || 1});
     return add('texts', m);
@@ -210,20 +210,20 @@ function buildCapcutDraft(edl, media, opts) {
   };
   /* studio body time → CapCut body time (CapCut keeps scenes end to end, the studio overlaps them by the transition) */
   const studioBody = edl.body.reduce((p, s, i) => p + s.len - (i ? s.tDur : 0), 0), ccBody = (bodyEnd - bodyStart) / 1e6, scaleT = studioBody > 0 ? ccBody / studioBody : 1;
-  const ACC = {brand: '#243F93', orange: '#6DBA5B', dark: '#14203A', red: '#1259A2'};
+  const ACC = {brand: '#D3215C', orange: '#6DBA5B', dark: '#011E46', red: '#1259A2'};
   edl.texts.forEach(tx => {
     if (!tx.text) return;
     const st = bodyStart + US(tx.start * scaleT), en = Math.min(bodyEnd, bodyStart + US(tx.end * scaleT)); if (en - st < 200000) return;
     const px = ({stack: 118, pill: 64, tag: 64, title: 96, account: 50, desc: 50, watermark: 46}[tx.style] || 84) * (tx.size || 1), acc = ACC[tx.color] || ACC.brand, plate = acc === ACC.dark ? ACC.brand : acc;
-    const look = {plain: {stroke: '#14203A', shadow: true}, outline: {stroke: '#14203A'}, stack: {stroke: '#14203A'}, box: {stroke: '#14203A'}, duo: {stroke: '#14203A'},
-      title: {stroke: '#14203A', shadow: true, color: '#F3DDA8'}, account: {stroke: '#14203A'}, desc: {shadow: true}, watermark: {alpha: .32},
-      bar: {bg: '#14203A', bgAlpha: .72}, band: {bg: plate}, pill: {bg: plate, round: .5}, marker: {bg: plate}, tag: {bg: '#14203A', bgAlpha: .78, left: true}}[tx.style] || {stroke: '#14203A'};
+    const look = {plain: {stroke: '#011E46', shadow: true}, outline: {stroke: '#011E46'}, stack: {stroke: '#011E46'}, box: {stroke: '#011E46'}, duo: {stroke: '#011E46'},
+      title: {stroke: '#011E46', shadow: true, color: '#F3DDA8'}, account: {stroke: '#011E46'}, desc: {shadow: true}, watermark: {alpha: .32},
+      bar: {bg: '#011E46', bgAlpha: .72}, band: {bg: plate}, pill: {bg: plate, round: .5}, marker: {bg: plate}, tag: {bg: '#011E46', bgAlpha: .78, left: true}}[tx.style] || {stroke: '#011E46'};
     const id = textMaterial(tx.text, px, look.color || '#FFFFFF', look);
     const y = tx.y != null ? -(tx.y * H - H / 2) / (H / 2) : tx.pos === 'high' ? .52 : tx.pos === 'mid' ? 0 : -.44, x = look.left ? -.45 : 0;
     place(textSeg(id, st, en - st, x, y, textAnim(tx.anim, en - st)));
   });
   if (opts.waNumber && ML.wa && bodyEnd > bodyStart) {
-    const id = textMaterial(opts.waNumber, ML.wa.size * 1.25, '#FFFFFF', {stroke: '#14203A'});
+    const id = textMaterial(opts.waNumber, ML.wa.size * 1.25, '#FFFFFF', {stroke: '#011E46'});
     const textW = opts.waNumber.length * ML.wa.size * .56, cx = ML.wa.x + ML.wa.size + ML.wa.gap + textW / 2;
     place(textSeg(id, bodyStart, bodyEnd - bodyStart, (cx - W / 2) / (W / 2), -(ML.wa.y + ML.wa.size / 2 - H / 2) / (H / 2), null));
   }
