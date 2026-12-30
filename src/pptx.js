@@ -132,6 +132,7 @@ function rasterEl(env) {
 }
 async function pptxForSpec(s) {
   const page = findPage(s.tpl); if (!page) throw new Error('Mẫu chưa nạp');
+  if (typeof ensureCanvaAssets === 'function') await ensureCanvaAssets(page);   // hoạ tiết nạp theo trang: chờ đủ rồi mới đóng gói
   const env = canvaEnv(s, PS.photos, PS.assets, true), d = derive(page, { ...s, waNumber: s.wa === false ? '' : s.waNumber }, env);
   env.raster = rasterEl(env);
   const bytes = await buildPptx(d, env, exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, ''));

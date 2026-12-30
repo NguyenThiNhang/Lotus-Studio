@@ -10,14 +10,28 @@ const FONT_REFS = {
   'YALBszUSD-E': { family: F_ALICE }, 'YAHWvG0rN-U': { family: F_AVO }, 'YAGL3kvWvaU': { family: F_SCRIPT }, 'YAGL3qRU9qw': { family: F_SCRIPT },
   'YAFdJvSyp_k': { family: F_SANS }, 'YAFdJjbTu24': { family: F_SANS }, 'YAF8uV0E3xY': { family: '"Great Vibes", cursive' },
   'YACgEX27qLg': { family: '"Great Vibes", cursive' }, 'YACgEZ1cb1Q': { family: 'Arimo, Arial, sans-serif' },
-  // chưa rõ tên: chọn theo cỡ/ngữ cảnh trong thiết kế gốc
-  'YAFcfknkruY': { family: F_SCRIPT }, 'YAEnTI0o408': { family: F_SCRIPT }, 'YAGLy38gVoc': { family: F_SCRIPT }, 'YAFdJporQ7M': { family: F_AVO },
-  'YAFyL0Ap4GM': { family: F_SANS }, 'YAEnS5PguRQ': { family: F_ALICE }, 'YAFcf7zkXN0': { family: F_SANS }, 'YAHNdWPxd6Q': { family: F_SCRIPT },
-  'YACkoGNq-XY': { family: F_ALICE }, 'YAHWvLYGepE': { family: F_AVO }, 'YADrnbQE49o': { family: F_SANS },
+  // tên thật đọc từ PPTX Canva xuất ra (assets/canva/manifest.json → fonts): thay bằng font cùng nhóm có sẵn
+  'YAFcfknkruY': { family: F_SCRIPT },   // ITC Edwardian Script Bold
+  'YAGLy38gVoc': { family: F_SCRIPT },   // New Icon Script
+  'YAHNdWPxd6Q': { family: F_SCRIPT },   // Brodille (chữ viết tay)
+  'YAFdJporQ7M': { family: F_SANS },     // Alta (sans mảnh, QC "01 -")
+  'YAEnS5PguRQ': { family: '"TT Interphases Mono", Consolas, "Courier New", monospace' },   // TT Interphases Mono
+  'YAFcf7zkXN0': { family: 'Helvetica, Arial, sans-serif' },   // Helvetica (menu iOS)
+  'YAHWvLYGepE': { family: F_AVO },      // UTM Avo 1 Bold
+  'YAEnTI0o408': { family: F_SANS },     // TT Commons Pro Bold
+  'YAFyL0Ap4GM': { family: F_SANS },     // Rubik Glitch (display)
+  'YADrnbQE49o': { family: F_SANS },     // Sunday
   'YACgEcnJpjs': { family: F_AVO },      // League Spartan (chữ không chân đậm)
   'YAGXhLyeE6I': { family: F_SCRIPT },   // Birthstone (script)
-  'YAFdJpCEKCQ': { family: F_ALICE }, 'YAFcfxXiw7c': { family: F_SCRIPT }, 'YAFdJnEgsb0': { family: F_ALICE }, 'YAEl5FtA9yE': { family: F_SANS }, 'YAFdtZAC0Mk': { family: F_SANS },
-  'YACkoC_IHiw': { family: F_AVO }, 'YALBs0T_l10': { family: F_ALICE }, 'YADcrjlWrN0': { family: F_SCRIPT }, 'YAEtfq3j4CA': { family: F_SCRIPT }, 'YADipL2pHdc': { family: F_SCRIPT },
+  'YADcrjlWrN0': { family: F_SCRIPT },   // The Breaks Script
+  'YADipL2pHdc': { family: F_SCRIPT },   // GoodTime Script
+  'YALBs0T_l10': { family: F_SCRIPT },   // Pecita (viết tay)
+  'YAFdJpCEKCQ': { family: F_ALICE },    // Hatton Bold (serif display)
+  'YAEl5FtA9yE': { family: F_ALICE },    // Le Jour Serif
+  'YACkoC_IHiw': { family: F_ALICE },    // DejaVu Serif Bold
+  'YAFcfxXiw7c': { family: F_SANS },     // Frankfurter Highlight (display tròn đậm)
+  // chưa rõ tên (không xuất hiện trong PPTX): chọn theo cỡ/ngữ cảnh trong thiết kế gốc
+  'YACkoGNq-XY': { family: F_ALICE }, 'YAFdJnEgsb0': { family: F_ALICE }, 'YAFdtZAC0Mk': { family: F_SANS }, 'YAEtfq3j4CA': { family: F_SCRIPT },
 };
 const fontFamily = ref => (FONT_REFS[String(ref || '').split(',')[0]] || { family: F_ALICE }).family;
 function fontFor(run) {

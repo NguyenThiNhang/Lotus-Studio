@@ -35,11 +35,14 @@ Chữ có giá trong mẫu gốc bị bỏ trống; số WhatsApp của page ch�
 - `tools/build_tpl.py ../canva tpl` sinh lại dữ liệu từ JSON trích xuất (`canva/<uk|us2|us1>/pNNN.json`, ngoài repo), gán vai trò
   từng lớp (ảnh / logo / hoạ tiết / WhatsApp / giá) theo luật + `tpl/catalog.overrides.json`; `tpl/catalog.json` liệt kê mọi trang
   và lý do trang bị bỏ (trang nhận diện, trang trống, ghi chú tiếng Việt nội bộ, tem in, trùng).
-- **Hoạ tiết** (icon, khung, giấy, băng dính… của thư viện Canva) không lấy được qua API ở độ phân giải thật. Khi chưa có bitmap, app
-  vẽ ô nét đứt mờ lúc xem trước và **bỏ qua khi xuất**. Để có đủ hoạ tiết: trong Canva xuất thiết kế ra **PPTX** (Chia sẻ → Tải
-  xuống → PPTX), rồi chạy `py tools/pptx_assets.py <file.pptx> tpl/uk.json uk` (và `tpl/us.json us2` / `us1`); bitmap vào
-  `assets/canva/`, app tự nạp qua `assets/canva/manifest.json`. Lưu ý: phần tử thư viện Canva có giấy phép nội dung của Canva,
-  chỉ dùng để dựng mẫu của Lotus; cân nhắc trước khi đưa thư mục này lên kho công khai.
+- **Hoạ tiết** (icon, khung, giấy, băng dính… của thư viện Canva) không lấy được qua API ở độ phân giải thật, nên được lấy từ bản
+  **PPTX** Canva xuất ra và lưu trong `assets/canva/` (app nạp qua `assets/canva/manifest.json`: `files` elKey → file, `fonts`
+  mã font → tên thật). Chỉ lấy lớp *hoạ tiết* và *ảnh nền*; ô ảnh / logo do sale thay nên không lấy. Bitmap thu về ≤ 1350 px cạnh
+  dài, ảnh không trong suốt lưu JPEG. Thiếu bitmap thì app vẽ ô nét đứt mờ lúc xem trước và **bỏ qua khi xuất**.
+  Làm lại khi mẫu gốc đổi: trong Canva xuất thiết kế ra PPTX (Chia sẻ → Tải xuống → PPTX; thiết kế dài nên xuất theo đợt 60 trang),
+  rồi `py tools/pptx_assets.py <file.pptx> tpl/uk.json uk` (US: `tpl/us.json us2` / `us1`; đợt 61–120 thêm tham số `60`…). Cần
+  Pillow (`py -m pip install pillow`). Khớp theo vị trí/kích thước ±4 px; hình đổ ảnh được dựng lại đủ khung `img.box` từ phần
+  Canva đã cắt. Lưu ý: phần tử thư viện Canva có giấy phép nội dung của Canva, chỉ dùng để dựng mẫu của Lotus.
 - Font: Alice nhúng sẵn; UTM Avo, Amoresa Aged là font thương mại, chép vào `assets/fonts/` (BRAND.md mục 4). Vài font Canva ít dùng
   được thay bằng font cùng nhóm (bảng `FONT_REFS` trong `src/canvas_tpl.js`; tên thật đọc được từ PPTX xuất ra, ghi trong manifest).
 - Kho này chỉ chạy trên bản web (GitHub Pages) vì nạp `tpl/*.json` bằng `fetch`; bản một file `dist/Lotus-Studio.html` báo rõ và vẫn
@@ -137,7 +140,7 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 | `tpl/` | Dữ liệu mẫu Canva (`uk.json`, `us.json`, `catalog.json`, `catalog.overrides.json`) |
 | `tools/` | `build_tpl.py` (sinh `tpl/`), `pptx_assets.py` (lấy hoạ tiết từ PPTX), test Python |
 | `worker/` | Cloudflare Worker cầu nối Canva (OAuth PKCE, `/import`) + README cài đặt |
-| `assets/canva/` | Bitmap hoạ tiết lấy từ PPTX xuất của Canva (tạo bằng `tools/pptx_assets.py`, chưa có trong repo) |
+| `assets/canva/` | Bitmap hoạ tiết + ảnh nền lấy từ PPTX xuất của Canva, `manifest.json` (tạo bằng `tools/pptx_assets.py`) |
 | `src/series.js` | Mẫu cố định theo series page, gắn thị trường |
 | `src/gen.js` | Bộ sinh mẫu: bố cục, hình cắt ảnh, kiểu chữ, hoạ tiết, hình nhỏ. Cùng một số `seed` luôn ra cùng một mẫu |
 | `src/blur.js` | Nút làm mờ |

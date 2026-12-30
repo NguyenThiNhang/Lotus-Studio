@@ -108,3 +108,16 @@ test('elKey: id + recolor', () => {
   assert.equal(g.elKey({ id: 'MAHa', box: [] }), 'MAHa');
   assert.equal(g.elKey({ id: 'MAHa', box: [], rc: { '#000000': '#ffc266' } }), 'MAHa_000000-ffc266');
 });
+
+test('FONT_REFS: ten font doc tu PPTX Canva -> nhom font dung (mono, Helvetica, Alta)', () => {
+  const fam = ref => g.fontFor({ f: ref, sz: 10 });
+  assert.match(fam('YAEnS5PguRQ'), /monospace/);          // TT Interphases Mono
+  assert.match(fam('YAFcf7zkXN0'), /Helvetica/);          // Helvetica (menu iOS)
+  assert.match(fam('YAFdJporQ7M'), /Jost/);               // Alta (sans mảnh) → Jost, không phải UTM Avo
+  assert.match(fam('YAHNdWPxd6Q'), /Amoresa|cursive/);    // Brodille (script)
+  assert.match(fam('YAEnTI0o408'), /Jost/);               // TT Commons Pro Bold (sans)
+  assert.match(fam('YAEl5FtA9yE'), /Alice/);              // Le Jour Serif
+  assert.match(fam('YACkoC_IHiw'), /Alice/);              // DejaVu Serif Bold
+  assert.match(fam('YALBs0T_l10'), /Amoresa|cursive/);    // Pecita (viết tay)
+  assert.match(fam('YAFcfxXiw7c'), /Jost/);               // Frankfurter Highlight (display, không phải script)
+});

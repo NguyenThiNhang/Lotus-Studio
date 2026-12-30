@@ -17,13 +17,31 @@ async function loadTplMarket(id) {
   })().catch(e => { TPL.loading[id] = null; throw e; });
   return TPL.loading[id];
 }
+const CANVA_FILES = { m: null, loading: null, pending: {} };   // manifest.json: elKey -> tên file; nạp bitmap theo trang (ensureCanvaAssets), không nạp cả kho
 async function loadCanvaAssets() {
-  if (CANVA_ASSETS._done) return; CANVA_ASSETS._done = true;
-  try {
-    const r = await fetch('assets/canva/manifest.json'); if (!r.ok) return;
-    const m = await r.json();
-    await Promise.all(Object.entries(m.files || {}).map(async ([k, f]) => { try { CANVA_ASSETS[k] = await loadImage('assets/canva/' + f); } catch (e) {} }));
-  } catch (e) {}
+  if (CANVA_FILES.m) return CANVA_FILES.m;
+  if (!CANVA_FILES.loading) CANVA_FILES.loading = (async () => {
+    try { const r = await fetch('assets/canva/manifest.json', { cache: 'force-cache' }); if (!r.ok) return {}; const m = await r.json(); CANVA_FILES.m = m.files || {}; return CANVA_FILES.m; }
+    catch (e) { return {}; } finally { CANVA_FILES.loading = null; }
+  })();
+  return CANVA_FILES.loading;
+}
+/** elKey của mọi ảnh một trang tham chiếu (ô ảnh, hoạ tiết, nền), không trùng. */
+function pageAssetKeys(page) {
+  const keys = new Set();
+  const visit = el => { if (!el) return; if (el.t === 'group') (el.kids || []).forEach(visit); else { if (el.img && el.img.id) keys.add(elKey(el.img)); for (const p of el.paths || []) if (p.img && p.img.id) keys.add(elKey(p.img)); } };
+  (page.els || []).forEach(visit);
+  if (page.bg && page.bg.img && page.bg.img.id) keys.add(elKey(page.bg.img));
+  return [...keys];
+}
+/** Nạp bitmap hoạ tiết mà trang này cần (có trong manifest, chưa nạp) rồi mới vẽ; lỗi từng ảnh thì bỏ qua (vẽ ghost). */
+async function ensureCanvaAssets(page) {
+  const files = (await loadCanvaAssets()) || {};
+  await Promise.all(pageAssetKeys(page).map(k => {
+    if (CANVA_ASSETS[k] || !files[k]) return null;
+    if (!CANVA_FILES.pending[k]) CANVA_FILES.pending[k] = loadImage('assets/canva/' + files[k]).then(i => { CANVA_ASSETS[k] = i; }).catch(() => {}).finally(() => { delete CANVA_FILES.pending[k]; });
+    return CANVA_FILES.pending[k];
+  }));
 }
 const canvaCount = () => TPL[MARKET.id] ? TPL[MARKET.id].length : '…';
 function canvaPages(market, series, q) {
@@ -86,7 +104,7 @@ async function canvaGallery() {
   const series = [...new Set(TPL[MARKET.id].map(p => p.meta.series).filter(Boolean))];
   if (series.length) seriesBar.append(chips([['', 'Tất cả'], ...series.map(s => [s, s])], CV.series, v => { CV.series = v; photos(); }, 'Loạt bài'));
   const scale = 240 / 1080;
-  const render = (b, p) => { try { const c = renderSpec(newCanvaSpec(p.src), PS.photos, PS.assets, scale, false); b.prepend(c); } catch (e) { console.error(p.src, e); } };
+  const render = async (b, p) => { try { await ensureCanvaAssets(p); if (run !== thumbRun) return; const c = renderSpec(newCanvaSpec(p.src), PS.photos, PS.assets, scale, false); b.prepend(c); } catch (e) { console.error(p.src, e); } };
   let io = null;
   if ('IntersectionObserver' in window) io = new IntersectionObserver(es => { if (run !== thumbRun) { io.disconnect(); return; } es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); render(e.target, e.target._page); } }); }, { rootMargin: '500px' });
   const refill = () => {
@@ -113,6 +131,7 @@ function canvaEditor() {
   const tr = () => curTrans(s);
   const draw = () => { histSoon(); const c = renderSpec(s, PS.photos, PS.assets, .5, false); preview.width = c.width; preview.height = c.height; preview.getContext('2d').drawImage(c, 0, 0); };
   let timer; const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 40); };
+  const ready = ensureCanvaAssets(page).then(() => { if (PS.spec === s) redraw(); });   // hoạ tiết về sau thì vẽ lại
   let drag = null, coverMode = s.covers.length > 0;
   preview.onpointerdown = e => { const cv = s.covers[s.covers.length - 1]; drag = coverMode && cv ? ['cover', e.clientX, e.clientY, cv.x, cv.y] : ['pic', e.clientX, e.clientY, tr().px, tr().py]; preview.setPointerCapture(e.pointerId); };
   preview.onpointermove = e => { if (!drag) return; const r = preview.getBoundingClientRect(), dx = (e.clientX - drag[1]) / r.width, dy = (e.clientY - drag[2]) / r.height;
@@ -150,8 +169,8 @@ function canvaEditor() {
       mkBtn('Bỏ miếng cuối', () => { s.covers.pop(); coverMode = s.covers.length > 0; redraw(); coverInfo.textContent = ''; }),
       mkBtn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),
     slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } }), coverInfo);
-  const save = mkBtn('Tải ảnh này', () => exportMany([s], out), 'btn');
-  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => exportMany(PS.photos.map((_, i) => { const ph = {}; for (let k = 0; k < n; k++) ph[k] = (i + k) % PS.photos.length; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; }), out)) : '';
+  const save = mkBtn('Tải ảnh này', () => ready.then(() => exportMany([s], out)), 'btn');
+  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(PS.photos.map((_, i) => { const ph = {}; for (let k = 0; k < n; k++) ph[k] = (i + k) % PS.photos.length; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; }), out))) : '';
   const extra = typeof canvaExportButtons === 'function' ? canvaExportButtons(s, page, out) : [];
   view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
     el('div', { className: 'previewBox' }, preview),
