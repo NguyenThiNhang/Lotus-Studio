@@ -5,10 +5,10 @@
    Không phụ thuộc studio.js: ảnh/logo/asset được đưa vào qua env. */
 
 // fontRef Canva → font CSS. Chưa rõ tên thật (xem docs/superpowers/specs/2026-12-30-canva-templates-design.md §3) thì dùng font cùng nhóm.
-const F_ALICE = 'Alice, Georgia, serif', F_AVO = '"UTM Avo", Jost, Arial, sans-serif', F_SCRIPT = '"Amoresa Aged", "Great Vibes", cursive', F_SANS = 'Inter, Jost, Arial, sans-serif';
+const F_ALICE = 'Alice, Georgia, serif', F_AVO = '"UTM Avo", Jost, Arial, sans-serif', F_SCRIPT = '"Amoresa Aged", "Great Vibes", cursive', F_SANS = 'Jost, Arial, sans-serif';   // không nạp Google Fonts: Inter/Poppins → Jost
 const FONT_REFS = {
   'YALBszUSD-E': { family: F_ALICE }, 'YAHWvG0rN-U': { family: F_AVO }, 'YAGL3kvWvaU': { family: F_SCRIPT }, 'YAGL3qRU9qw': { family: F_SCRIPT },
-  'YAFdJvSyp_k': { family: F_SANS }, 'YAFdJjbTu24': { family: 'Poppins, Jost, Arial, sans-serif' }, 'YAF8uV0E3xY': { family: '"Meow Script", "Great Vibes", cursive' },
+  'YAFdJvSyp_k': { family: F_SANS }, 'YAFdJjbTu24': { family: F_SANS }, 'YAF8uV0E3xY': { family: '"Great Vibes", cursive' },
   'YACgEX27qLg': { family: '"Great Vibes", cursive' }, 'YACgEZ1cb1Q': { family: 'Arimo, Arial, sans-serif' },
   // chưa rõ tên: chọn theo cỡ/ngữ cảnh trong thiết kế gốc
   'YAFcfknkruY': { family: F_SCRIPT }, 'YAEnTI0o408': { family: F_SCRIPT }, 'YAGLy38gVoc': { family: F_SCRIPT }, 'YAFdJporQ7M': { family: F_AVO },

@@ -38,9 +38,10 @@ async function copyImage(canvas, msg) {
 }
 async function saveNow() {
   if (!inEditor()) { toast('Mở một mẫu rồi mới lưu được ảnh'); return; }
+  if (PS.spec.layout === 'canva' && !PS.photos.length) { toast('Chưa có ảnh: vẫn xuất được mẫu, nhưng nên tải ảnh trước'); }
   toast('Đang tạo ảnh...');
   const s = PS.spec, c = finalCanvas(), blob = await toBlob(c, 'image/jpeg', .93); c.width = c.height = 0;
-  const src = PS.photos[s.main].name, a = el('a', { href: URL.createObjectURL(blob), download: `Lotus_${MARKET.id.toUpperCase()}_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg` });
+  const a = el('a', { href: URL.createObjectURL(blob), download: exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name) });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('💾 Đã tải ảnh (' + EXPORT_W + ' px)');
 }
@@ -49,7 +50,7 @@ async function cutPhoto() {
   const i = PS.spec ? PS.spec.main : PS.photos.length - 1, p = PS.photos[i];
   await copyImage(p.hi, '');
   histCommit(); PS.photos.splice(i, 1);
-  if (PS.spec) { if (!PS.photos.length) PS.spec = null; else { PS.spec.main = Math.min(i, PS.photos.length - 1); PS.spec.covers = []; } }
+  if (PS.spec) { if (!PS.photos.length) PS.spec = null; else if (PS.spec.layout === 'canva') remapPhotos(PS.spec, i); else { PS.spec.main = Math.min(i, PS.photos.length - 1); PS.spec.covers = []; } }
   await photos(); histCommit(); toast(`✂ Đã cắt ảnh ${i + 1} (Ctrl+V để dán lại, Ctrl+Z để hoàn tác)`);
 }
 async function pasteFiles(files) {
@@ -60,7 +61,7 @@ async function pasteFiles(files) {
   await photos(); toast(`📋 Đã dán ${imgs.length} ảnh`); return true;
 }
 function nudge(dx, dy, dz) {
-  const s = PS.spec, t = s.trans[s.main];
+  const s = PS.spec, t = curTrans(s);
   if (dz) t.zoom = clamp(t.zoom + dz, 1, 3); else { t.px = clamp(t.px + dx, -1, 1); t.py = clamp(t.py + dy, -1, 1); }
   photos();
 }

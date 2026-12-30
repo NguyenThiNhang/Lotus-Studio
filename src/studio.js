@@ -227,6 +227,7 @@ function drawCover(x, c, W, H) {
   x.bezierCurveTo(cx - s * 1.2, cy - s * .05, cx - s * .6, cy - s * .95, cx, cy - s * .35); x.bezierCurveTo(cx + s * .6, cy - s * .95, cx + s * 1.2, cy - s * .05, cx, cy + s * .75); x.fill(); x.restore();
 }
 function renderSpec(spec, photos, assets, scale, hi) {
+  if (spec.layout === 'canva') return renderCanva(spec, photos, assets, scale, hi);
   const [W, H] = FORMATS[spec.format], c = mkCanvas(W * scale, H * scale), x = c.getContext('2d', { willReadFrequently: true });
   x.scale(scale, scale);
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
@@ -245,8 +246,9 @@ const PREF = { market: 'us', format: '4:5', theme: null, logoPos: 'top', logoSiz
 setMarket(PREF.market);
 const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName });
 const EXPLORE = '✨ Khám phá';
+const CANVA = '🎨 Mẫu Canva';   // kho mẫu lấy từ layer Canva (canva_ui.js), nhóm mặc định
 // theme lưu từ lần trước có thể thuộc thị trường kia (hoặc app cũ): không có thì lấy theme đầu của thị trường
-const PS = { photos: [], assets: null, spec: null, cat: EXPLORE, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
+const PS = { photos: [], assets: null, spec: null, cat: CANVA, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
 if (!SEASONS[PS.season]) PS.season = 'all';
 const newSpec = id => { const t = T.find(v => v.id === id) || {}; return { layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
   a: t.a || LINES[Math.max(0, tpl().findIndex(v => v.id === id)) % LINES.length], b2: t.b2 || SUBS[0], top: t.top || TOPS[0], ts: 100, showText: true, main: 0,
@@ -267,6 +269,7 @@ function waField(onChange) {
 }
 // spec lưu/undo có thể thuộc thị trường kia: quy mẫu, mùa, bảng màu về thị trường đang chọn (mẫu sinh giữ nguyên)
 const specForMarket = sp => { if (!sp) return sp; const o = { ...sp };
+  if (o.layout === 'canva') return o.tpl && o.tpl.split(':')[0].replace(/\d+$/, '') === MARKET.id ? o : null;
   if (!o.gen && !tpl().some(t => t.id === o.layout)) o.layout = tpl()[0].id;
   if (!SEASONS[o.season]) o.season = 'all'; if (!THEMES.some(t => t.id === o.theme)) o.theme = THEMES[0].id; return o; };
 // nút chọn thị trường: đổi cả bảng màu, font, logo, câu chữ, mùa và kho mẫu; đang chỉnh thì về thư viện (spec cũ thuộc thị trường kia)
@@ -345,6 +348,7 @@ function nextRandom(current) {
   return randomBag.splice(at, 1)[0];
 }
 function randomize() {
+  if (PS.spec ? PS.spec.layout === 'canva' : PS.cat === CANVA) return randomCanva();
   if (PS.cat === EXPLORE || PS.spec?.gen) {   // mẫu sinh: vô tận
     const old = PS.spec, g = newGen(newSeed(), {}, old);
     if (old) { for (const k of ['a', 'b2', 'top']) if (userText(old, k)) g[k] = old[k]; }
@@ -356,7 +360,12 @@ function randomize() {
 }
 const randomButton = label => { const b = el('button', { type: 'button', className: 'btn', textContent: label }); b.onclick = randomize; return b; };
 const fmtN = n => n.toLocaleString('vi-VN');
-const catChips = () => chips([[EXPLORE, `${EXPLORE} (vô tận)`], ...CATS.map(c => [c, `${c} (${tpl().filter(t => t.cat === c).length})`])], PS.cat, v => { PS.cat = v; photos(); }, 'Nhóm mẫu');
+// tên file xuất: Lotus_<US|UK>_<ảnh>_<mẫu>_<tông>.jpg; mẫu Canva: c<trang> (us1: cb<trang>)
+const tplTag = src => 'c' + src.replace('us1:', 'b').replace(/^\w+:/, '');
+const exportName = (s, photoName) => `Lotus_${MARKET.id.toUpperCase()}_${photoName.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout === 'canva' ? tplTag(s.tpl) : s.layout}_${s.theme}.jpg`;
+// khung ảnh đang chỉnh: mẫu Canva theo ô ảnh (slot), mẫu cũ theo ảnh chính
+const curTrans = s => s.layout === 'canva' ? (s.trans[s.slot] || (s.trans[s.slot] = { zoom: 1, px: 0, py: 0, rot: 0, flip: false })) : s.trans[s.main];
+const catChips = () => chips([[CANVA, `${CANVA} (${canvaCount()})`], [EXPLORE, `${EXPLORE} (vô tận)`], ...CATS.map(c => [c, `${c} (${tpl().filter(t => t.cat === c).length})`])], PS.cat, v => { PS.cat = v; photos(); }, 'Nhóm mẫu');
 // Khám phá: mỗi lần cuộn tới cuối lại sinh thêm mẫu mới, không bao giờ hết
 function explore() {
   const run = ++thumbRun, grid = el('div', { className: 'tpl' }), more = el('button', { type: 'button', className: 'btn line', style: 'width:100%;margin:14px 0', textContent: 'Xem thêm mẫu' });
@@ -377,6 +386,7 @@ function explore() {
   batch();
 }
 function gallery() {
+  if (PS.cat === CANVA) return canvaGallery();
   if (PS.cat === EXPLORE) return explore();
   const run = ++thumbRun, grid = el('div', { className: 'tpl' }), ids = tpl().filter(t => t.cat === PS.cat);
   view.append(el('div', {},
@@ -392,6 +402,7 @@ function gallery() {
   next();
 }
 function editor() {
+  if (PS.spec.layout === 'canva') return canvaEditor();
   thumbRun++;
   const s = PS.spec, preview = el('canvas', { className: 'preview' }), out = el('div');
   const draw = () => { histSoon(); const c = renderSpec(s, PS.photos, PS.assets, .5, false); preview.width = c.width; preview.height = c.height; preview.getContext('2d').drawImage(c, 0, 0); };
@@ -463,7 +474,7 @@ async function exportMany(specs, out) {
     for (const s of specs) {
       const c = renderSpec(s, PS.photos, PS.assets, EXPORT_W / FORMATS[s.format][0], true);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93)); c.width = c.height = 0;
-      const src = PS.photos[s.main].name, name = `Lotus_${MARKET.id.toUpperCase()}_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg`, url = URL.createObjectURL(blob);
+      const name = exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name), url = URL.createObjectURL(blob);
       items.push(el('div', {}, el('img', { src: url, alt: 'Ảnh đã tạo theo mẫu ' + s.layout }), el('a', { className: 'btn line', style: 'margin-top:6px', href: url, download: name, textContent: 'Tải về' })));
       await new Promise(r => setTimeout(r));
     }

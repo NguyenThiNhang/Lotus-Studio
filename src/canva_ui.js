@@ -1,0 +1,156 @@
+/* Lotus Studio — kho "Mẫu Canva": nạp tpl/<thị trường>.json, thư viện mẫu, trình sửa phái sinh.
+   Dựa trên canvas_tpl.js (vẽ, derive) và các hàm giao diện của studio.js (el, chips, slider, groupBox, waField, exportMany...). */
+
+const TPL = { uk: null, us: null, loading: {} };
+const CV = { series: '', q: '' };   // bộ lọc đang chọn trong kho Canva
+const CANVA_ASSETS = {};             // bitmap hoạ tiết theo elKey (assets/canva/manifest.json), rỗng thì vẽ ghost khi xem trước
+
+const tplMarket = src => src.split(':')[0].replace(/\d+$/, '');
+const findPage = src => (TPL[tplMarket(src)] || []).find(p => p.src === src);
+async function loadTplMarket(id) {
+  if (TPL[id]) return TPL[id];
+  if (!TPL.loading[id]) TPL.loading[id] = (async () => {
+    if (typeof fetch !== 'function' || String(location.protocol).startsWith('file')) throw new Error('Kho mẫu Canva chỉ chạy trên bản web (mở link GitHub Pages); bản một file không nạp được kho này.');
+    const r = await fetch('tpl/' + id + '.json', { cache: 'force-cache' });
+    if (!r.ok) throw new Error('Không tải được kho mẫu Canva (' + r.status + ').');
+    TPL[id] = await r.json(); return TPL[id];
+  })().catch(e => { TPL.loading[id] = null; throw e; });
+  return TPL.loading[id];
+}
+async function loadCanvaAssets() {
+  if (CANVA_ASSETS._done) return; CANVA_ASSETS._done = true;
+  try {
+    const r = await fetch('assets/canva/manifest.json'); if (!r.ok) return;
+    const m = await r.json();
+    await Promise.all(Object.entries(m.files || {}).map(async ([k, f]) => { try { CANVA_ASSETS[k] = await loadImage('assets/canva/' + f); } catch (e) {} }));
+  } catch (e) {}
+}
+const canvaCount = () => TPL[MARKET.id] ? TPL[MARKET.id].length : '…';
+function canvaPages(market, series, q) {
+  q = (q || '').trim().toLowerCase();
+  return (TPL[market] || []).filter(p => (!series || p.meta.series === series) && (!q || (p.meta.title + ' ' + textFields(p).map(f => f.text).join(' ')).toLowerCase().includes(q)));
+}
+const TR0 = () => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false });
+const syncMain = s => { const v = Object.values(s.photos); s.main = v.length ? v[0] : 0; };
+function newCanvaSpec(src) {
+  const page = findPage(src), n = page ? photoSlots(page) : 0, photos = {}, trans = {};
+  for (let i = 0; i < n; i++) { trans[i] = TR0(); if (i < PS.photos.length) photos[i] = i; }
+  const s = { layout: 'canva', tpl: src, format: '4:5', theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0, photos, trans, slot: 0, texts: {}, covers: [],
+    logo: PREF.logo || MARKET.logo, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, main: 0 };
+  syncMain(s); return s;
+}
+/** Bỏ ảnh i khỏi danh sách: ô trỏ tới i thành trống, ô trỏ tới ảnh sau i lùi một. */
+function remapPhotos(s, i) {
+  const out = {};
+  for (const [slot, idx] of Object.entries(s.photos)) { if (idx === i) continue; out[slot] = idx > i ? idx - 1 : idx; }
+  s.photos = out; syncMain(s);
+}
+function renderCanva(spec, photos, assets, scale, hi) {
+  const page = findPage(spec.tpl), c = mkCanvas(1080 * scale, 1350 * scale), x = c.getContext('2d', { willReadFrequently: true });
+  x.scale(scale, scale);
+  if (!page) { x.fillStyle = '#FDFAF0'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#011E46'; x.font = '500 40px Jost, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Mẫu ' + spec.tpl + ' chưa nạp', 540, 675); return c; }
+  const edited = [];
+  for (const [slot, idx] of Object.entries(spec.photos || {})) { const p = photos[idx]; if (p && !edited[idx]) { const t = spec.trans[slot] || TR0(); edited[idx] = p.edited(spec, { rot: t.rot || 0, flip: false }, hi); } }
+  const th = THEMES[0], logos = (assets && assets.logos) || {};
+  const env = { photos: edited, logoImg: logos[spec.logo] || logos[MARKET.logo] || null, assets: CANVA_ASSETS, ghost: hi ? null : '#011E46', paper: th.paper, ink: th.ink, market: MARKET };
+  const d = derive(page, { ...spec, waNumber: spec.wa === false ? '' : spec.waNumber }, env);
+  drawPage(x, d, 1, env);
+  (spec.covers || []).forEach(cv => drawCover(x, cv, 1080, 1350));
+  return c;
+}
+function randomCanva() {
+  const list = canvaPages(MARKET.id, CV.series, '') .filter(p => !PS.spec || p.src !== PS.spec.tpl);
+  if (!list.length) return;
+  const pick = list[Math.floor(Math.random() * list.length)], old = PS.spec, fresh = newCanvaSpec(pick.src);
+  PS.spec = old && old.layout === 'canva' ? { ...fresh, filter: old.filter, b: old.b, c: old.c, s: old.s, w: old.w, sh: old.sh, logo: old.logo } : fresh;
+  photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); });
+}
+const mkBtn = (t, f, cls = 'btn line') => { const b = el('button', { type: 'button', className: cls, textContent: t }); b.onclick = f; return b; };
+
+async function canvaGallery() {
+  const run = ++thumbRun, grid = el('div', { className: 'tpl' }), status = el('p', { className: 'sub' }), seriesBar = el('div');
+  const search = el('input', { type: 'search', className: 'txt', placeholder: 'Tìm chữ trong mẫu (vd q&a, order, collection)…', value: CV.q, ariaLabel: 'Tìm mẫu' });
+  view.append(el('div', {},
+    marketChips(), waField(() => photos()),
+    el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }),
+    el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp.' }),
+    catChips(), seriesBar, el('div', { className: 'bar' }, search, mkBtn('🎲 Mẫu bất kỳ', randomCanva, 'btn')), status, grid));
+  status.textContent = 'Đang nạp kho mẫu…';
+  try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { status.textContent = e.message; status.className = 'err'; return; }
+  if (run !== thumbRun) return;
+  const series = [...new Set(TPL[MARKET.id].map(p => p.meta.series).filter(Boolean))];
+  if (series.length) seriesBar.append(chips([['', 'Tất cả'], ...series.map(s => [s, s])], CV.series, v => { CV.series = v; photos(); }, 'Loạt bài'));
+  const scale = 240 / 1080;
+  const render = (b, p) => { try { const c = renderSpec(newCanvaSpec(p.src), PS.photos, PS.assets, scale, false); b.prepend(c); } catch (e) { console.error(p.src, e); } };
+  let io = null;
+  if ('IntersectionObserver' in window) io = new IntersectionObserver(es => { if (run !== thumbRun) { io.disconnect(); return; } es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); render(e.target, e.target._page); } }); }, { rootMargin: '500px' });
+  const refill = () => {
+    const items = canvaPages(MARKET.id, CV.series, CV.q);
+    status.textContent = `${items.length} mẫu` + (CV.series ? ` · ${CV.series}` : '') + (CV.q ? ` · "${CV.q}"` : '');
+    grid.replaceChildren(...items.map(p => {
+      const b = el('button', { type: 'button', className: 'tile', ariaLabel: 'Mẫu ' + (p.meta.title || p.src) }, el('span', { className: 'lbl', textContent: (p.meta.title || '').slice(0, 40) || '—' }));
+      b._page = p; b.onclick = () => { PS.spec = newCanvaSpec(p.src); photos(); };
+      if (io) io.observe(b); return b;
+    }));
+    if (!io) { const q = [...grid.children]; const step = () => { if (run !== thumbRun || !q.length) return; const b = q.shift(); render(b, b._page); setTimeout(step); }; step(); }
+  };
+  let tmr; search.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { CV.q = search.value; refill(); }, 250); };
+  refill();
+}
+
+function canvaEditor() {
+  thumbRun++;
+  const s = PS.spec, page = findPage(s.tpl), out = el('div');
+  const back = mkBtn('← Chọn mẫu khác', () => { PS.spec = null; photos(); });
+  if (!page) { view.append(el('div', { className: 'bar' }, back), el('p', { className: 'err', role: 'alert', textContent: 'Mẫu ' + s.tpl + ' không có trong kho của thị trường này.' })); return; }
+  const n = photoSlots(page), preview = el('canvas', { className: 'preview' });
+  if (s.slot >= n) s.slot = 0;
+  const tr = () => curTrans(s);
+  const draw = () => { histSoon(); const c = renderSpec(s, PS.photos, PS.assets, .5, false); preview.width = c.width; preview.height = c.height; preview.getContext('2d').drawImage(c, 0, 0); };
+  let timer; const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 40); };
+  let drag = null, coverMode = s.covers.length > 0;
+  preview.onpointerdown = e => { const cv = s.covers[s.covers.length - 1]; drag = coverMode && cv ? ['cover', e.clientX, e.clientY, cv.x, cv.y] : ['pic', e.clientX, e.clientY, tr().px, tr().py]; preview.setPointerCapture(e.pointerId); };
+  preview.onpointermove = e => { if (!drag) return; const r = preview.getBoundingClientRect(), dx = (e.clientX - drag[1]) / r.width, dy = (e.clientY - drag[2]) / r.height;
+    if (drag[0] === 'cover') { const cv = s.covers[s.covers.length - 1]; cv.x = clamp(drag[3] + dx * 100, 0, 100); cv.y = clamp(drag[4] + dy * 100, 0, 100); }
+    else { tr().px = clamp(drag[3] - dx * 3, -1, 1); tr().py = clamp(drag[4] - dy * 3, -1, 1); } redraw(); };
+  preview.onpointerup = preview.onpointercancel = () => { drag = null; };
+  // ô ảnh và ảnh
+  const slotChips = n > 1 ? chips(Array.from({ length: n }, (_, i) => [i, `Ô ảnh ${i + 1}` + (s.photos[i] != null ? ` ← ảnh ${s.photos[i] + 1}` : ' (trống)')]), s.slot, v => { s.slot = v; photos(); }, 'Ô ảnh đang chỉnh') : '';
+  const photoChips = chips([...PS.photos.map((_, i) => [i, 'Ảnh ' + (i + 1)]), [-1, 'Để trống']], s.photos[s.slot] == null ? -1 : s.photos[s.slot], v => { if (v < 0) delete s.photos[s.slot]; else s.photos[s.slot] = v; syncMain(s); photos(); }, 'Ảnh cho ô này');
+  const pIdx = () => s.photos[s.slot];
+  const imgBox = groupBox(n ? `Ảnh trong mẫu (${n} ô)` : 'Mẫu này không có ô ảnh', true,
+    n ? el('p', { className: 'sub', textContent: 'Chọn ô rồi chọn ảnh cho ô đó. Kéo trên ảnh để dời, phóng to bằng thanh trượt.' }) : el('p', { className: 'sub', textContent: 'Mẫu chữ/hoạ tiết thuần: chỉ sửa chữ, logo và WhatsApp.' }),
+    slotChips, n ? photoChips : '',
+    n ? slider('Phóng to', 100, 300, Math.round(tr().zoom * 100), v => { tr().zoom = v / 100; redraw(); }) : '',
+    n ? el('div', { className: 'bar' }, mkBtn('🧵 Thay vải', () => { if (pIdx() != null) fabricEditor(pIdx(), () => photos()); }, 'btn'), mkBtn('🫧 Làm mờ', () => { if (pIdx() != null) blurEditor(pIdx(), () => photos()); }),
+      mkBtn('Xoay 90°', () => { tr().rot = (tr().rot + 90) % 360; redraw(); }), mkBtn('Lật ngang', () => { tr().flip = !tr().flip; redraw(); }), mkBtn('Đặt lại', () => { s.trans[s.slot] = TR0(); photos(); })) : '');
+  // chữ
+  const fields = textFields(page);
+  const areas = fields.map(f => { const a = el('textarea', { className: 'txt', rows: Math.min(6, Math.max(1, (f.text.match(/\n/g) || []).length + 1 + Math.floor(f.text.length / 50))), value: s.texts[f.key] != null ? s.texts[f.key] : f.text, ariaLabel: 'Ô chữ ' + f.key });
+    a.oninput = () => { s.texts[f.key] = a.value; redraw(); }; return el('div', { className: 'field' }, el('label', { textContent: `Ô chữ (${Math.round(f.sz)} pt)` }), a); });
+  const textBox = groupBox(`Chữ (${fields.length} ô)`, true, ...areas, fields.length ? el('div', { className: 'bar' }, mkBtn('Chữ gốc của mẫu', () => { s.texts = {}; photos(); })) : '',
+    el('p', { className: 'sub', textContent: 'Font, cỡ, màu, căn lề giữ như Canva; chữ dài hơn sẽ tự xuống dòng trong khung. Chỉ ghi điều có thật, không ghi giá.' }));
+  // màu ảnh
+  const filter = el('select', { id: 'filter' }, ...Object.keys(FILTERS).map(f => el('option', { value: f, textContent: f }))); filter.value = s.filter; filter.onchange = () => { s.filter = filter.value; redraw(); };
+  const colorBox = groupBox('Màu và ánh sáng ảnh', false, el('div', { className: 'field' }, el('label', { htmlFor: 'filter', textContent: 'Bộ lọc' }), filter),
+    ...[['Độ sáng', 'b'], ['Tương phản', 'c'], ['Bão hoà', 's'], ['Ấm lạnh', 'w']].map(([t, k]) => slider(t, -50, 50, s[k], v => { s[k] = v; redraw(); })), slider('Độ nét', 0, 100, s.sh, v => { s.sh = v; redraw(); }),
+    mkBtn('Đặt lại màu', () => { Object.assign(s, { filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0 }); photos(); }));
+  const logoBox = groupBox('Logo và WhatsApp', false,
+    chips([['pink', 'Hồng', '#D3215C'], ['navy', 'Navy', '#011E46'], ['gold', 'Vàng', '#F0C485'], ['white', 'Trắng', '#FFFFFF']], s.logo, v => { s.logo = PREF.logo = v; savePref(); redraw(); }, 'Bản logo'),
+    waField(() => redraw()),
+    el('p', { className: 'sub', textContent: 'Logo nằm đúng ô logo của mẫu Canva; dòng WhatsApp thay vào đúng chỗ mẫu gốc in số.' }));
+  const coverInfo = el('p', { className: 'sub' });
+  const coverBox = groupBox('Che mặt bé', s.covers.length > 0, el('p', { className: 'sub', textContent: 'Tuỳ chọn. Thêm rồi kéo trên ảnh tới đúng mặt bé.' }),
+    el('div', { className: 'bar' }, mkBtn('+ Thêm miếng che', () => { s.covers.push({ x: 50, y: 30, r: 8 }); coverMode = true; redraw(); coverInfo.textContent = 'Đang ở chế độ che mặt: kéo trên ảnh để dời miếng che.'; }),
+      mkBtn('Bỏ miếng cuối', () => { s.covers.pop(); coverMode = s.covers.length > 0; redraw(); coverInfo.textContent = ''; }),
+      mkBtn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),
+    slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } }), coverInfo);
+  const save = mkBtn('Tải ảnh này', () => exportMany([s], out), 'btn');
+  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => exportMany(PS.photos.map((_, i) => { const ph = {}; for (let k = 0; k < n; k++) ph[k] = (i + k) % PS.photos.length; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; }), out)) : '';
+  const extra = typeof canvaExportButtons === 'function' ? canvaExportButtons(s, page, out) : [];
+  view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
+    el('div', { className: 'previewBox' }, preview),
+    el('div', { className: 'bar', style: 'margin-top:12px' }, mkBtn('🎲 Mẫu Canva khác', randomCanva, 'btn'), save, all, ...extra, mkBtn('⌨ Phím tắt', showKeys)), out,
+    imgBox, textBox, logoBox, coverBox, colorBox, groupBox('Thị trường', false, marketChips()));
+  draw();
+}
