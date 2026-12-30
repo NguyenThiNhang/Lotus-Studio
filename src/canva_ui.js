@@ -156,6 +156,6 @@ function canvaEditor() {
   view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
     el('div', { className: 'previewBox' }, preview),
     el('div', { className: 'bar', style: 'margin-top:12px' }, mkBtn('🎲 Mẫu Canva khác', randomCanva, 'btn'), save, all, ...extra, mkBtn('⌨ Phím tắt', showKeys)), out,
-    imgBox, textBox, logoBox, coverBox, colorBox, groupBox('Thị trường', false, marketChips()));
+    imgBox, textBox, logoBox, coverBox, colorBox, groupBox('Thị trường', false, marketChips()), typeof canvaSettingsBox === 'function' ? canvaSettingsBox() : '');
   draw();
 }

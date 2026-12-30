@@ -244,7 +244,7 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const store = { get(k, d) { try { const v = localStorage.getItem('lotus-studio:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lotus-studio:' + k, JSON.stringify(v)); } catch (e) {} } };
 const PREF = { market: 'us', format: '4:5', theme: null, logoPos: 'top', logoSize: 30, logo: null, footer: true, wa: true, waNumber: '', waName: '', ...store.get('pref', {}) };
 setMarket(PREF.market);
-const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName });
+const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, canvaWorker: PREF.canvaWorker || '' });
 const EXPLORE = '✨ Khám phá';
 const CANVA = '🎨 Mẫu Canva';   // kho mẫu lấy từ layer Canva (canva_ui.js), nhóm mặc định
 // theme lưu từ lần trước có thể thuộc thị trường kia (hoặc app cũ): không có thì lấy theme đầu của thị trường

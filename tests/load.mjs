@@ -42,7 +42,7 @@ export function loadSrc(files, names, storage = {}) {
   const document = { createElement: stubEl, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], body: stubEl('body'), head: stubEl('head'),
     fonts: { load: async () => [] }, addEventListener: noop, removeEventListener: noop };
   const sandbox = { console, Math, JSON, Date, Map, Set, Promise, Array, Object, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, isFinite, setTimeout, clearTimeout, setInterval, clearInterval,
-    Float32Array, Uint8Array, Uint8ClampedArray, Int32Array, Uint32Array, ArrayBuffer, DataView, TextEncoder, TextDecoder, Blob,
+    Float32Array, Uint8Array, Uint8ClampedArray, Int32Array, Uint32Array, ArrayBuffer, DataView, TextEncoder, TextDecoder, Blob, FormData,
     document, localStorage, navigator: { clipboard: null, userAgent: 'test' }, location: { href: 'http://localhost/', search: '' },
     Image: function () { return { set src(v) { this.width = this.naturalWidth = 1600; this.height = this.naturalHeight = 730; if (this.onload) setTimeout(() => this.onload()); } }; },
     URL: { createObjectURL: () => 'blob:x', revokeObjectURL: noop }, performance: { now: () => 0 }, requestAnimationFrame: f => setTimeout(f, 0),
