@@ -1,0 +1,14 @@
+{
+  "logos": {
+    "uk": ["MAHbcSnobCk", "MAHbcakFnUg", "MAHbcZk6xCU"],
+    "us": ["MAG9iGvu_9I", "MAHfL5rEYNQ", "MAGNiPg5Lek", "MAHWu56fEtw", "MAHMn0qckQM"]
+  },
+  "series": {
+    "uk:3": "Teaser", "uk:4-7": "Full image", "uk:8": "Letter", "uk:9": "Photo + caption", "uk:10": "Why choose",
+    "uk:11-14": "USP", "uk:15": "CTA", "uk:16-21": "Q&A", "uk:22-26": "How to order", "uk:27-33": "QC", "uk:34": "Product",
+    "uk:35-37": "Full image", "uk:38-42": "Common problems", "uk:43": "Sourcing", "uk:44": "Collage", "uk:45": "In store",
+    "uk:46-52": "Story", "uk:53-60": "Collection", "uk:61": "Full image", "uk:62-63": "Swatches"
+  },
+  "skip": ["us2:344", "us2:349", "us2:350", "us1:288"],
+  "roles": {}
+}
