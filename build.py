@@ -31,12 +31,14 @@ def main():
     logos = {k: uri(A / f"logo-lotus-{k}.png", "image/png") for k in ("pink", "navy", "gold", "white")}
     icon = uri(A / "icon.png", "image/png")
     html = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
-    src = {m: (ROOT / "src" / f).read_text(encoding="utf-8") for m, f in (("/*__BRAND__*/", "brand.js"), ("/*__CANVAS_TPL__*/", "canvas_tpl.js"), ("/*__STUDIO__*/", "studio.js"), ("/*__GEN__*/", "gen.js"), ("/*__SERIES__*/", "series.js"), ("/*__FABRIC__*/", "fabric.js"), ("/*__BLUR__*/", "blur.js"), ("/*__BOT__*/", "bot.js"), ("/*__CANVA_UI__*/", "canva_ui.js"), ("/*__PPTX__*/", "pptx.js"), ("/*__CANVA_PUSH__*/", "lotus_bot.js"), ("/*__KEYS__*/", "keys.js"))}
-    for m in ("/*__LOGOS__*/", "/*__ICON__*/", "/*__FONTS__*/", *src):
+    src = {m: (ROOT / "src" / f).read_text(encoding="utf-8") for m, f in (("/*__BRAND__*/", "brand.js"), ("/*__CANVAS_TPL__*/", "canvas_tpl.js"), ("/*__STUDIO__*/", "studio.js"), ("/*__GEN__*/", "gen.js"), ("/*__SERIES__*/", "series.js"), ("/*__FABRIC__*/", "fabric.js"), ("/*__BLUR__*/", "blur.js"), ("/*__BOT__*/", "bot.js"), ("/*__BOT_KB__*/", "bot_kb.js"), ("/*__CANVA_UI__*/", "canva_ui.js"), ("/*__PPTX__*/", "pptx.js"), ("/*__CANVA_PUSH__*/", "lotus_bot.js"), ("/*__KEYS__*/", "keys.js"))}
+    kb = json.loads((ROOT / "kb" / "kb.json").read_text(encoding="utf-8"))
+    for m in ("/*__LOGOS__*/", "/*__ICON__*/", "/*__FONTS__*/", "/*__KB__*/", *src):
         assert m in html, m
     assert "</script" not in "".join(src.values()).lower(), "mã không được chứa thẻ </script>"
     for m, code in src.items():
         html = html.replace(m, code)
+    html = html.replace("/*__KB__*/", "const KB_DOCS = " + json.dumps(kb, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";")
     html = html.replace("/*__LOGOS__*/", json.dumps(logos, separators=(",", ":"))).replace("/*__ICON__*/", icon).replace("/*__FONTS__*/", fonts_css())
     DIST.mkdir(exist_ok=True)
     out = DIST / "Lotus-Studio.html"

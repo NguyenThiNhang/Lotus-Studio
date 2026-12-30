@@ -1,0 +1,2851 @@
+{
+"version": "529c7f13",
+"count": 170,
+"docs": [
+{
+"id": "app-la-gi",
+"title": "Lotus Studio là gì",
+"tags": [
+"app",
+"bắt đầu"
+],
+"aliases": [
+"lotus studio la gi",
+"app nay lam gi",
+"gioi thieu app",
+"bat dau"
+],
+"action": "tour:first",
+"topic": "app",
+"body": "Lotus Studio là trang web làm ảnh và video ngắn để các bạn Sale của Lotus Smock Factory đăng lên nick cá nhân (US và UK/EU).\nMở link là dùng được: không cài, không đăng nhập. Ảnh xử lý ngay trên máy bạn, chỉ rời máy khi bạn nhờ Lotus Bot điền vào Canva.\nBa bước: chọn ảnh sản phẩm → chọn mẫu → chỉnh chữ, logo, WhatsApp rồi tải về."
+},
+{
+"id": "photos-chon",
+"title": "Bước 1: chọn ảnh sản phẩm",
+"tags": [
+"ảnh",
+"bước 1"
+],
+"aliases": [
+"chon anh",
+"them anh",
+"tai anh len",
+"upload anh",
+"buoc 1"
+],
+"action": "help:photos",
+"topic": "app",
+"body": "Bấm vào khung \"Bước 1: chọn ảnh sản phẩm\" rồi chọn ảnh trong máy. Nhận JPG, PNG và HEIC (ảnh iPhone). Mỗi lần tối đa 12 ảnh.\nCũng có thể kéo thả ảnh vào trang, hoặc dán bằng Ctrl+V (ảnh chụp màn hình, ảnh chép từ web)."
+},
+{
+"id": "photos-heic",
+"title": "Ảnh HEIC của iPhone",
+"tags": [
+"ảnh",
+"iphone"
+],
+"aliases": [
+"heic",
+"anh iphone khong mo duoc",
+"dinh dang heic"
+],
+"action": null,
+"topic": "app",
+"body": "App đọc được HEIC và tự chuyển sang ảnh thường trên máy bạn. Nếu một ảnh HEIC không hiện, mở ảnh đó trên iPhone, bấm Chia sẻ → Lưu vào Tệp dưới dạng JPG rồi chọn lại."
+},
+{
+"id": "photos-gioi-han",
+"title": "Tối đa 12 ảnh mỗi lượt",
+"tags": [
+"ảnh",
+"giới hạn"
+],
+"aliases": [
+"bao nhieu anh",
+"gioi han anh",
+"12 anh",
+"them anh nua"
+],
+"action": null,
+"topic": "app",
+"body": "Mỗi lượt làm việc tối đa 12 ảnh để máy không bị chậm. Làm xong một lô, tải về, rồi chọn lô ảnh tiếp theo. Lựa chọn thị trường, WhatsApp và tên sale vẫn giữ nguyên."
+},
+{
+"id": "photos-dan",
+"title": "Dán ảnh bằng Ctrl+V",
+"tags": [
+"ảnh",
+"phím tắt"
+],
+"aliases": [
+"dan anh",
+"ctrl v",
+"paste anh",
+"chep anh vao"
+],
+"action": null,
+"topic": "app",
+"body": "Chép một ảnh (chụp màn hình, ảnh trên web, ảnh trong Zalo) rồi bấm Ctrl+V ngay trên trang: ảnh được thêm vào dãy ảnh. Trên Mac dùng Cmd+V."
+},
+{
+"id": "photos-keo-tha",
+"title": "Kéo thả ảnh vào trang",
+"tags": [
+"ảnh"
+],
+"aliases": [
+"keo tha anh",
+"drag drop",
+"keo anh vao"
+],
+"action": null,
+"topic": "app",
+"body": "Kéo một hoặc nhiều ảnh từ thư mục thả vào bất kỳ chỗ nào trên trang là ảnh được thêm vào. Kéo vào ảnh xem trước thì ảnh thay vào ô đang chọn."
+},
+{
+"id": "photos-xoa",
+"title": "Bỏ bớt ảnh đã chọn",
+"tags": [
+"ảnh"
+],
+"aliases": [
+"xoa anh",
+"bo anh",
+"cat anh khoi danh sach",
+"ctrl x"
+],
+"action": null,
+"topic": "app",
+"body": "Trong trình sửa, bấm Ctrl+X để cắt ảnh đang xem khỏi danh sách (ảnh vẫn còn trong máy bạn). Muốn bắt đầu lại hẳn thì tải lại trang rồi chọn bộ ảnh mới."
+},
+{
+"id": "photos-quay-lai",
+"title": "Xem lại dãy ảnh và quay về Bước 1",
+"tags": [
+"ảnh",
+"điều hướng"
+],
+"aliases": [
+"quay lai buoc 1",
+"ve danh sach anh",
+"thoat trinh sua",
+"esc"
+],
+"action": null,
+"topic": "app",
+"body": "Bấm Esc hoặc nút quay lại ở đầu trình sửa để về dãy ảnh. Mẫu bạn đã chỉnh cho ảnh đó vẫn được giữ cho tới khi tải lại trang."
+},
+{
+"id": "market-la-gi",
+"title": "Thị trường US và UK là gì",
+"tags": [
+"thị trường"
+],
+"aliases": [
+"us uk la gi",
+"hai thi truong",
+"chon thi truong"
+],
+"action": "help:market",
+"topic": "app",
+"body": "Mỗi sale có hai nick: một cho Mỹ (US), một cho Anh và châu Âu (UK/EU). App tách riêng hai thị trường: đổi một nút là đổi bảng màu, font, logo, câu chữ, mùa lễ và kho mẫu. App nhớ lựa chọn trên máy."
+},
+{
+"id": "market-us",
+"title": "Đổi sang thị trường US",
+"tags": [
+"thị trường",
+"us"
+],
+"aliases": [
+"doi sang us",
+"chon us",
+"thi truong my",
+"sang my"
+],
+"action": "run:set-market:us",
+"topic": "app",
+"body": "Bấm chip 🇺🇸 US ngay dưới dãy ảnh (hoặc bảo tôi \"đổi sang US\"). US: nền kem hồng, logo hồng, tiêu đề Alice in hoa, WhatsApp trong ô xanh \"Ms. Tên +84…\"."
+},
+{
+"id": "market-uk",
+"title": "Đổi sang thị trường UK",
+"tags": [
+"thị trường",
+"uk"
+],
+"aliases": [
+"doi sang uk",
+"chon uk",
+"thi truong anh",
+"sang anh",
+"eu"
+],
+"action": "run:set-market:uk",
+"topic": "app",
+"body": "Bấm chip 🇬🇧 UK (hoặc bảo tôi \"đổi sang UK\"). UK/EU: chữ navy, nhấn vàng cam, tiêu đề script Amoresa Aged, WhatsApp là dòng nhỏ navy góc dưới phải. Tổng thể luôn sáng, không để navy phủ kín."
+},
+{
+"id": "format-kho",
+"title": "Khổ ảnh 4:5, 1:1, 9:16",
+"tags": [
+"khổ",
+"xuất"
+],
+"aliases": [
+"kho anh",
+"ty le",
+"4:5",
+"1:1",
+"9:16",
+"doi kho",
+"story"
+],
+"action": "run:set-format",
+"topic": "app",
+"body": "Mặc định 4:5 (1080×1350, xuất 2160×2700) là khổ chuẩn bài đăng của Lotus. 1:1 cho ảnh vuông, 9:16 cho story và Reels bìa. Đổi trong mục \"Thị trường, khổ và tông màu\" hoặc bảo tôi \"đổi khổ 9:16\"."
+},
+{
+"id": "theme-tong-mau",
+"title": "Tông màu (bảng màu) của mẫu",
+"tags": [
+"màu",
+"tông"
+],
+"aliases": [
+"tong mau",
+"bang mau",
+"doi mau nen",
+"theme"
+],
+"action": null,
+"topic": "app",
+"body": "Mỗi thị trường có bảng màu thường ngày và bảng màu theo mùa lễ (nền · chữ · nhấn). Chọn trong \"Thị trường, khổ và tông màu\". Mẫu Canva giữ màu gốc của thiết kế; tông màu áp cho nhóm Khám phá và Series."
+},
+{
+"id": "season-mua-le",
+"title": "Mùa lễ trong mẫu",
+"tags": [
+"mùa",
+"lễ"
+],
+"aliases": [
+"mua le",
+"valentine",
+"easter",
+"halloween",
+"christmas",
+"giang sinh",
+"theo mua"
+],
+"action": null,
+"topic": "app",
+"body": "Chọn tông màu theo mùa là câu chữ gợi ý cũng đổi theo (ví dụ Valentine: \"SMOCKED WITH LOVE\", Easter: \"BUNNIES & BLOOMS\"). US và UK có bộ mùa khác nhau (UK có Mothering Sunday, Autumn; US có 4th of July, Back to School). Hỏi tôi \"mùa nào có\" để xem danh sách."
+},
+{
+"id": "templates-nhom",
+"title": "Ba nhóm mẫu: Mẫu Canva, Khám phá, Series page",
+"tags": [
+"mẫu"
+],
+"aliases": [
+"nhom mau",
+"cac loai mau",
+"mau canva",
+"kham pha",
+"series page"
+],
+"action": "help:templates",
+"topic": "app",
+"body": "\"🎨 Mẫu Canva\" (mặc định) là trang lấy đúng từ ba thiết kế Canva của Lotus. \"✨ Khám phá\" là bộ sinh mẫu vô tận ghép bố cục × hình cắt × kiểu chữ × hoạ tiết × bảng màu. \"Series page\" là các kiểu bài cố định của page chính, tách riêng US và UK."
+},
+{
+"id": "templates-kham-pha",
+"title": "Nhóm Khám phá: bộ sinh mẫu",
+"tags": [
+"mẫu",
+"khám phá"
+],
+"aliases": [
+"kham pha",
+"sinh mau",
+"mau vo tan",
+"bo cuc",
+"toan anh",
+"dai chu",
+"khung",
+"chia doi",
+"hinh khoi",
+"luoi"
+],
+"action": null,
+"topic": "app",
+"body": "Khám phá ghép bố cục (Toàn ảnh, Dải chữ, Khung, Chia đôi, Hình khối, Lưới…) với hình cắt ảnh, kiểu chữ, hoạ tiết Lotus (hoa sen, ngọc trai, ren, nơ, chỉ khâu, Swiss dot, gingham) và bảng màu. Bấm \"Xem thêm mẫu\" để sinh thêm, 🎲 để đổi ngẫu nhiên."
+},
+{
+"id": "templates-ngau-nhien",
+"title": "Nút 🎲 ngẫu nhiên",
+"tags": [
+"mẫu"
+],
+"aliases": [
+"ngau nhien",
+"xuc xac",
+"doi mau khac",
+"random",
+"phim r"
+],
+"action": "run:random",
+"topic": "app",
+"body": "🎲 (hoặc phím R) đổi sang một mẫu khác cùng nhóm. Chỉ đổi bản xem trước; ảnh chỉ được xuất khi bạn bấm Tải. Số WhatsApp và tên sale giữ nguyên khi đổi mẫu."
+},
+{
+"id": "templates-doi-tung-phan",
+"title": "Đổi từng phần của mẫu",
+"tags": [
+"mẫu",
+"khám phá"
+],
+"aliases": [
+"doi tung phan",
+"doi bo cuc",
+"doi hoa tiet",
+"doi kieu chu",
+"doi hinh cat"
+],
+"action": null,
+"topic": "app",
+"body": "Trong nhóm Khám phá, mục \"Đổi từng phần của mẫu\" có nút đổi riêng bố cục, hình cắt ảnh, kiểu chữ, hoạ tiết, bảng màu, font; phần khác giữ nguyên. Bấm 🎲 để đổi cả mẫu."
+},
+{
+"id": "canva-loc-loat",
+"title": "Lọc mẫu Canva theo loạt bài",
+"tags": [
+"canva",
+"mẫu"
+],
+"aliases": [
+"loc loat bai",
+"series uk",
+"q&a",
+"how to order",
+"teaser",
+"chon loat"
+],
+"action": "help:canva-gallery",
+"topic": "app",
+"body": "Mẫu UK chia theo loạt: Teaser, Full image, Letter, Photo + caption, Why choose, USP, CTA, Q&A, How to order, QC, Product, Common problems, Sourcing, Collage, In store, Story, Collection, Swatches. Bấm tên loạt ở dãy nút trên kho mẫu. Mẫu US chưa gắn loạt, lọc bằng ô tìm chữ."
+},
+{
+"id": "canva-tim-chu",
+"title": "Tìm mẫu theo chữ có trong mẫu",
+"tags": [
+"canva",
+"mẫu",
+"tìm"
+],
+"aliases": [
+"tim mau",
+"tim theo chu",
+"o tim",
+"mau co chu"
+],
+"action": null,
+"topic": "app",
+"body": "Gõ vào ô tìm trong kho mẫu Canva một từ có trong mẫu (ví dụ \"MOQ\", \"sketch\", \"feedback\") để lọc những trang có chữ đó. Bảo tôi \"tìm mẫu có chữ sketch\" cũng được."
+},
+{
+"id": "preview-vs-export",
+"title": "Bản xem trước và bản xuất",
+"tags": [
+"xuất"
+],
+"aliases": [
+"xem truoc",
+"ban xuat",
+"anh that",
+"do phan giai"
+],
+"action": null,
+"topic": "app",
+"body": "Ảnh xem trước vẽ nhỏ cho nhanh. Khi bấm Tải, app vẽ lại ở 2160×2700 (khổ 4:5) nên chữ và logo sắc nét. Những gì bạn thấy ở bản xem trước là đúng bố cục của bản xuất."
+},
+{
+"id": "pref-nho-gi",
+"title": "App nhớ gì trên máy",
+"tags": [
+"lưu",
+"riêng tư"
+],
+"aliases": [
+"app nho gi",
+"luu tren may",
+"mat lua chon",
+"cookie"
+],
+"action": null,
+"topic": "app",
+"body": "App nhớ trên máy này: thị trường, khổ, tông màu, bản logo, vị trí và cỡ logo, chữ chân, số WhatsApp, tên sale, link Canva bạn dán. Ảnh không được lưu. Xoá dữ liệu trình duyệt là mất các lựa chọn này (Lotus Bot có nút Xuất trí nhớ để giữ lại)."
+},
+{
+"id": "mobile-dung",
+"title": "Dùng trên điện thoại",
+"tags": [
+"điện thoại"
+],
+"aliases": [
+"dien thoai",
+"mobile",
+"iphone",
+"android",
+"them vao man hinh chinh"
+],
+"action": null,
+"topic": "app",
+"body": "Mở link trên Safari hoặc Chrome, bấm Chia sẻ → Thêm vào màn hình chính để mở như app. Không tải được ảnh thì nhấn giữ ảnh rồi chọn Lưu ảnh. Các nút chính nằm ở đáy màn hình."
+},
+{
+"id": "no-login",
+"title": "Không cần đăng nhập, không cần cài",
+"tags": [
+"bắt đầu",
+"riêng tư"
+],
+"aliases": [
+"dang nhap",
+"tai khoan",
+"cai dat",
+"mat khau"
+],
+"action": null,
+"topic": "app",
+"body": "Không có tài khoản hay mật khẩu. Ai có link là dùng được, mỗi người tự nhập số WhatsApp và tên của mình trên máy mình. Lotus Bot điền vào Canva dùng tài khoản Canva riêng của Lotus, bạn không phải đăng nhập Canva trong app."
+},
+{
+"id": "privacy-du-lieu",
+"title": "Dữ liệu có rời máy không",
+"tags": [
+"riêng tư"
+],
+"aliases": [
+"du lieu",
+"rieng tu",
+"gui len mang",
+"bao mat"
+],
+"action": null,
+"topic": "app",
+"body": "Ảnh và mọi chỉnh sửa xử lý trong trình duyệt của bạn. Chỉ khi bạn bấm \"Nhờ Lotus Bot điền vào Canva\", file PPTX của trang đó và link thiết kế bạn dán mới được gửi tới Lotus Bot để chèn vào Canva. Trí nhớ của Lotus Bot cũng nằm trên máy."
+},
+{
+"id": "shared-machine",
+"title": "Nhiều người dùng chung một máy",
+"tags": [
+"riêng tư",
+"whatsapp"
+],
+"aliases": [
+"dung chung may",
+"nhieu sale mot may",
+"doi nguoi dung"
+],
+"action": null,
+"topic": "app",
+"body": "Số WhatsApp và tên sale lưu theo trình duyệt, nên hai người dùng chung máy nên dùng hai hồ sơ (profile) trình duyệt khác nhau, hoặc kiểm tra lại ô số trước khi tải ảnh. Xuất/nhập trí nhớ của Lotus Bot giúp mang lựa chọn của mình sang máy khác."
+},
+{
+"id": "offline",
+"title": "Làm việc khi mạng yếu",
+"tags": [
+"mạng"
+],
+"aliases": [
+"offline",
+"mat mang",
+"mang yeu",
+"khong co internet"
+],
+"action": null,
+"topic": "app",
+"body": "Trang đã mở thì làm ảnh không cần mạng, vì mọi thứ chạy trên máy. Chỉ cần mạng khi mở trang lần đầu, khi tải kho mẫu Canva và khi nhờ Lotus Bot điền vào Canva."
+},
+{
+"id": "video-trang",
+"title": "Trang video ngắn",
+"tags": [
+"video"
+],
+"aliases": [
+"video",
+"tao video",
+"reels",
+"tiktok",
+"mp4"
+],
+"action": "help:video",
+"topic": "app",
+"body": "Bấm \"🎬 Tạo video\" ở góc trên bên phải. Chọn ảnh, chọn kiểu (kéo thanh: ít hay nhiều hiệu ứng), chỉnh từng cảnh, chữ, intro, outro trên thanh thời gian. Xuất MP4 1080×1920, 30 hình/giây, đúng chuẩn Reels và TikTok; giữ trang mở trong lúc xuất. Có thể lưu thẳng thành dự án CapCut (Chrome hoặc Edge)."
+},
+{
+"id": "workflow-hai-nick",
+"title": "Hai nick: US và UK/EU",
+"tags": [
+"quy trình"
+],
+"aliases": [
+"hai nick",
+"nick us",
+"nick uk",
+"dang nick nao"
+],
+"action": null,
+"topic": "app",
+"body": "Mỗi sale đăng trên nick cá nhân: một nick cho khách Mỹ, một cho Anh và châu Âu. Trước khi làm ảnh, bấm đúng thị trường để chữ (\"color\" / \"colour\"), màu và logo khớp nick bạn sắp đăng."
+},
+{
+"id": "video-capcut",
+"title": "Lưu video thành dự án CapCut",
+"tags": [
+"video",
+"capcut"
+],
+"aliases": [
+"capcut",
+"mo trong capcut",
+"luu vao capcut",
+"du an capcut"
+],
+"action": null,
+"topic": "app",
+"body": "Trang video có nút \"Mở trong CapCut\" (Chrome hoặc Edge trên máy tính): lần đầu chọn thư mục dự án của CapCut (Settings → Draft location), từ đó video thành dự án CapCut để bạn chỉnh tiếp bằng hiệu ứng CapCut. Safari chưa cho trang web ghi vào thư mục nên không có nút này."
+},
+{
+"id": "bot-la-ai",
+"title": "Lotus Bot là ai",
+"tags": [
+"bot"
+],
+"aliases": [
+"lotus bot la ai",
+"ban la ai",
+"bot la gi",
+"gioi thieu bot"
+],
+"action": null,
+"topic": "bot",
+"body": "Tôi là linh vật hoa sen của Lotus Studio: hướng dẫn từng li từng tí, làm việc lặt vặt trong app khi bạn nhờ, và điền thiết kế vào Canva giúp bạn. Tôi không có AI: mọi câu trả lời lấy từ kho kiến thức và bảng lệnh có sẵn, nên tôi không bịa."
+},
+{
+"id": "bot-cach-hoi",
+"title": "Hỏi Lotus Bot thế nào",
+"tags": [
+"bot",
+"chat"
+],
+"aliases": [
+"hoi bot",
+"cach hoi",
+"go gi vao o chat",
+"hoi khong dau"
+],
+"action": null,
+"topic": "bot",
+"body": "Gõ vào ô chat của tôi câu hỏi ngắn, có dấu hay không dấu đều được (\"sua chu nhu nao\", \"canva share link\"). Tôi tìm trong kho kiến thức; nếu nhiều mục gần nhau tôi hỏi lại \"Ý bạn là…?\" với 2–3 lựa chọn."
+},
+{
+"id": "bot-giao-viec",
+"title": "Giao việc cho Lotus Bot",
+"tags": [
+"bot",
+"lệnh"
+],
+"aliases": [
+"giao viec",
+"nho bot lam",
+"lenh bot",
+"bot lam duoc gi"
+],
+"action": null,
+"topic": "bot",
+"body": "Tôi làm được việc trong app: \"đổi sang US\", \"đổi khổ 9:16\", \"mở mục chữ\", \"bật che mặt\", \"tắt WhatsApp\", \"mẫu ngẫu nhiên\", \"tìm mẫu có chữ sketch\", \"tải ảnh này\", \"tải 5 ảnh UK mẫu Q&A\", \"điền vào Canva\", \"mở phím tắt\", \"bắt đầu tour\", \"hôm nay tôi làm gì rồi\", \"nhắc tôi 9:00 đăng bài\". Gõ \"lệnh\" để xem đủ danh sách."
+},
+{
+"id": "bot-danh-sach-lenh",
+"title": "Danh sách lệnh của Lotus Bot",
+"tags": [
+"bot",
+"lệnh"
+],
+"aliases": [
+"danh sach lenh",
+"cac lenh",
+"lenh gi",
+"help lenh"
+],
+"action": "run:list-commands",
+"topic": "bot",
+"body": "Nhóm cài đặt: đổi thị trường, đổi khổ, đổi tông màu, bật/tắt WhatsApp, bật/tắt chữ chân, chọn logo. Nhóm mẫu: mẫu ngẫu nhiên, chọn loạt, tìm mẫu. Nhóm sửa: mở mục ảnh/chữ/logo/che mặt/màu, thêm miếng che, hoàn tác. Nhóm xuất: tải ảnh này, tải N ảnh, tải PPTX, điền vào Canva. Nhóm bot: tour, phím tắt, trí nhớ, nhắc việc, mục tiêu ngày, macro, tạm dừng, ẩn."
+},
+{
+"id": "bot-hoi-lai",
+"title": "Khi Lotus Bot thiếu thông tin",
+"tags": [
+"bot",
+"chat"
+],
+"aliases": [
+"bot hoi lai",
+"thieu thong tin",
+"chon uk hay us",
+"chip tra loi"
+],
+"action": null,
+"topic": "bot",
+"body": "Nếu lệnh thiếu một chi tiết (ví dụ \"đổi thị trường\" mà không nói US hay UK), tôi hỏi đúng một câu kèm nút chọn. Bấm nút hoặc gõ trả lời; 30 giây không trả lời thì tôi bỏ qua."
+},
+{
+"id": "bot-xac-nhan",
+"title": "Lotus Bot hỏi xác nhận khi nào",
+"tags": [
+"bot",
+"an toàn"
+],
+"aliases": [
+"xac nhan",
+"bot hoi co khong",
+"viec nguy hiem",
+"hoan tac lenh"
+],
+"action": null,
+"topic": "bot",
+"body": "Việc khó hoàn tác (xoá hết ảnh, xuất hơn 12 ảnh một lượt) tôi hỏi \"Có / Không\" trước, 15 giây không trả lời là huỷ. Việc thường tôi làm ngay và hiện nút \"Hoàn tác\" vài giây."
+},
+{
+"id": "bot-palette",
+"title": "Bảng lệnh nhanh Ctrl+K",
+"tags": [
+"bot",
+"lệnh"
+],
+"aliases": [
+"bang lenh nhanh",
+"ctrl k",
+"palette",
+"tim lenh"
+],
+"action": "run:open-palette",
+"topic": "bot",
+"body": "Ctrl+K mở bảng lệnh: gõ vài chữ, dùng mũi tên chọn, Enter chạy. Có cả lệnh, chủ đề hướng dẫn, tour và macro của bạn. Esc đóng."
+},
+{
+"id": "bot-macro",
+"title": "Macro: ghi và chạy lại chuỗi việc",
+"tags": [
+"bot",
+"macro"
+],
+"aliases": [
+"macro",
+"ghi lai thao tac",
+"chay lai",
+"tu dong hoa"
+],
+"action": null,
+"topic": "bot",
+"body": "Gõ \"ghi macro tên-gì-đó\", làm các việc qua lệnh của tôi (đổi thị trường, chọn loạt, tải ảnh…), rồi gõ \"dừng macro\". Lần sau gõ \"chạy macro tên-gì-đó\" hoặc chọn trong Ctrl+K. Macro lưu trong trí nhớ, xuất/nhập được."
+},
+{
+"id": "bot-tri-nho",
+"title": "Trí nhớ của Lotus Bot lưu gì",
+"tags": [
+"bot",
+"trí nhớ"
+],
+"aliases": [
+"tri nho",
+"bot nho gi",
+"lich su",
+"nhat ky"
+],
+"action": null,
+"topic": "bot",
+"body": "Tôi nhớ trên máy này: việc bạn đã làm (loại việc, thị trường, mẫu, giờ; không lưu ảnh), chủ đề tôi đã giải thích, câu hỏi tôi chưa trả lời được, macro, mục tiêu ngày, streak, huy hiệu, nhắc việc, và số lần bạn ném tôi. Tất cả nằm trong trình duyệt, không gửi đi đâu."
+},
+{
+"id": "bot-xuat-tri-nho",
+"title": "Xuất trí nhớ ra file",
+"tags": [
+"bot",
+"trí nhớ"
+],
+"aliases": [
+"xuat tri nho",
+"sao luu",
+"backup",
+"tai file tri nho"
+],
+"action": "run:mem-export",
+"topic": "bot",
+"body": "Tab Trí nhớ → \"Xuất trí nhớ\" tải file lotus-bot-memory.json. Giữ file này để chuyển sang máy khác hoặc phòng khi xoá dữ liệu trình duyệt. File chỉ có dữ liệu làm việc, không có ảnh, không có mật khẩu."
+},
+{
+"id": "bot-nhap-tri-nho",
+"title": "Nhập trí nhớ từ file",
+"tags": [
+"bot",
+"trí nhớ"
+],
+"aliases": [
+"nhap tri nho",
+"khoi phuc",
+"import memory",
+"may moi"
+],
+"action": "run:mem-import",
+"topic": "bot",
+"body": "Tab Trí nhớ → \"Nhập trí nhớ\" → chọn file lotus-bot-memory.json đã xuất. Tôi gộp lịch sử (không trùng), lấy lại macro, mục tiêu, nhắc việc và lựa chọn. File hỏng hoặc không phải của tôi thì tôi từ chối và giữ nguyên trí nhớ cũ."
+},
+{
+"id": "bot-xoa-tri-nho",
+"title": "Xoá trí nhớ",
+"tags": [
+"bot",
+"trí nhớ"
+],
+"aliases": [
+"xoa tri nho",
+"quen het",
+"reset bot",
+"xoa du lieu bot"
+],
+"action": "run:mem-clear",
+"topic": "bot",
+"body": "Tab Trí nhớ → \"Xoá trí nhớ\": tôi hỏi xác nhận rồi quên sạch (lịch sử, macro, streak, huy hiệu, nhắc việc). Lựa chọn của app (thị trường, WhatsApp) không bị ảnh hưởng."
+},
+{
+"id": "bot-nhac-viec",
+"title": "Nhắc việc trong app",
+"tags": [
+"bot",
+"nhắc việc"
+],
+"aliases": [
+"nhac viec",
+"nhac toi",
+"dat gio nhac",
+"reminder"
+],
+"action": "run:add-reminder",
+"topic": "bot",
+"body": "Gõ \"nhắc tôi 9:00 đăng bài UK\" hoặc thêm trong tab Trí nhớ. Khi app đang mở tới giờ đó tôi hiện bong bóng nhắc (mỗi ngày một lần cho mỗi nhắc). Tôi không gửi tin ra ngoài app, nên app phải đang mở."
+},
+{
+"id": "bot-muc-tieu-ngay",
+"title": "Mục tiêu ngày và tâm trạng của bot",
+"tags": [
+"bot",
+"mục tiêu"
+],
+"aliases": [
+"muc tieu ngay",
+"bao nhieu anh mot ngay",
+"bot lo lang",
+"mat bot buon"
+],
+"action": "run:set-goal",
+"topic": "bot",
+"body": "Đặt mục tiêu số ảnh tải mỗi ngày (mặc định 3) trong tab Trí nhớ. Càng về chiều mà chưa đủ, mặt tôi càng lo (bình thường → lo → toát mồ hôi → hoảng); đủ rồi là tôi thư giãn. Chỉ là nhắc vui, không chấm điểm ai."
+},
+{
+"id": "bot-streak",
+"title": "Streak và đóng băng",
+"tags": [
+"bot",
+"streak"
+],
+"aliases": [
+"streak",
+"chuoi ngay",
+"lien tiep",
+"dong bang streak"
+],
+"action": null,
+"topic": "bot",
+"body": "Mỗi ngày có tải ít nhất một ảnh là streak +1. Bỏ một ngày thì dùng một lần \"đóng băng\" (có lại sau 7 ngày liên tiếp); bỏ hai ngày là về 0. Tôi chỉ ăn mừng mốc 7, 30, 100 ngày, không làm phiền mỗi ngày."
+},
+{
+"id": "bot-huy-hieu",
+"title": "Huy hiệu",
+"tags": [
+"bot",
+"huy hiệu"
+],
+"aliases": [
+"huy hieu",
+"thanh tich",
+"badge",
+"achievement"
+],
+"action": "run:show-badges",
+"topic": "bot",
+"body": "Có huy hiệu cho ảnh đầu tiên, 10 ảnh, 100 ảnh, dùng cả hai thị trường, điền Canva lần đầu, làm mờ feedback, streak 7 ngày, xoa đầu tôi 10 lần, ném tôi 3 lần (tôi nhớ đấy). Xem trong tab Trí nhớ; gõ \"huy hiệu\" để xem nhanh."
+},
+{
+"id": "bot-ngu",
+"title": "Bot ngủ ban đêm",
+"tags": [
+"bot",
+"tâm trạng"
+],
+"aliases": [
+"bot ngu",
+"ban dem",
+"23h",
+"bot khong tra loi"
+],
+"action": null,
+"topic": "bot",
+"body": "Từ 23:00 đến 6:00 tôi lim dim, nói nhỏ hơn và ít trêu; lệnh và hướng dẫn vẫn chạy bình thường. Thức khuya làm ảnh thì nhớ nghỉ, khách Mỹ cũng đang ngủ."
+},
+{
+"id": "bot-di-vang",
+"title": "Khi bạn đi vắng",
+"tags": [
+"bot",
+"trí nhớ"
+],
+"aliases": [
+"di vang",
+"quay lai",
+"luc toi vang",
+"hom qua lam gi"
+],
+"action": "run:away-report",
+"topic": "bot",
+"body": "Mở lại app sau hơn 6 tiếng, tôi tóm tắt lần trước bạn làm gì, streak còn không, nhắc việc nào sắp tới. Gõ \"hôm nay tôi làm gì rồi\" để xem bất cứ lúc nào."
+},
+{
+"id": "bot-loi-ngu-canh",
+"title": "Lời của bot theo ngữ cảnh",
+"tags": [
+"bot",
+"tâm trạng"
+],
+"aliases": [
+"bot noi gi",
+"cau treu",
+"thoi gian",
+"ngay le",
+"lau khong tuong tac"
+],
+"action": null,
+"topic": "bot",
+"body": "Tôi có bảng lời theo giờ (sáng, trưa, tối), theo ngày lễ Việt (Tết, 8/3, 20/10, Trung thu…), khi bạn rảnh tay 20 giây, khi quay lại tab, khi copy ảnh. Mỗi câu có ưu tiên và thời gian nghỉ nên tôi không lải nhải."
+},
+{
+"id": "bot-tam-dung",
+"title": "Tạm dừng chuyển động của bot",
+"tags": [
+"bot",
+"trợ năng"
+],
+"aliases": [
+"tam dung",
+"dung nhuc nhich",
+"bot dung yen",
+"giam chuyen dong"
+],
+"action": "run:toggle-pause",
+"topic": "bot",
+"body": "Nút \"Tạm dừng\" trong hộp của tôi làm tôi đứng yên, chỉ nói bằng chữ; bấm lại để tiếp tục. Máy bật \"giảm chuyển động\" (prefers-reduced-motion) thì tôi tự đứng yên."
+},
+{
+"id": "bot-an",
+"title": "Ẩn bot 24 giờ",
+"tags": [
+"bot"
+],
+"aliases": [
+"an bot",
+"tat bot",
+"bot phien",
+"khong muon thay bot"
+],
+"action": "run:hide-bot",
+"topic": "bot",
+"body": "Nút \"Ẩn 24 giờ\" cất tôi đi, chỉ còn một nút nhỏ góc phải để gọi lại. Sau 24 giờ tôi tự quay lại. Nút \"?\" cạnh các mục vẫn hoạt động."
+},
+{
+"id": "bot-tour",
+"title": "Tour hướng dẫn từng bước",
+"tags": [
+"bot",
+"hướng dẫn"
+],
+"aliases": [
+"tour",
+"huong dan tung buoc",
+"chi toi xem",
+"dan duong"
+],
+"action": "tour:first",
+"topic": "bot",
+"body": "Gõ \"bắt đầu tour\" (lần đầu dùng app, 7 bước) hoặc \"tour canva\" (5 bước). Tôi làm tối màn hình, khoanh sáng đúng chỗ cần bấm, nói lời từng bước; bạn bấm đúng chỗ là tự qua bước. Esc để dừng, mũi tên để lùi/tiến."
+},
+{
+"id": "bot-cham-goi-y",
+"title": "Chấm gợi ý trên nút chưa dùng",
+"tags": [
+"bot",
+"hướng dẫn"
+],
+"aliases": [
+"cham nhap nhay",
+"cham hong",
+"goi y nut",
+"da hieu"
+],
+"action": null,
+"topic": "bot",
+"body": "Nút quan trọng bạn chưa từng bấm có một chấm hồng nhấp nháy. Rê vào để đọc, bấm \"Đã hiểu\" là chấm biến mất vĩnh viễn (tôi nhớ trong trí nhớ)."
+},
+{
+"id": "bot-tuong-tac",
+"title": "Tương tác với linh vật",
+"tags": [
+"bot",
+"linh vật"
+],
+"aliases": [
+"go dau",
+"nem bot",
+"xoa dau",
+"choi voi bot",
+"linh vat"
+],
+"action": null,
+"topic": "bot",
+"body": "Rê chuột gần: tôi né và liếc. Gõ đầu: tôi cà khịa (tăng dần). Bấm giữ rồi ném: tôi bay, nảy, xoay rồi choáng; ném ba lần là tôi sợ bạn. Xoa đầu (rê qua lại): tôi lim dim, toả hương sen và nói một câu dịu dàng. Chỉ để vui, không ảnh hưởng việc."
+},
+{
+"id": "bot-phan-hoi",
+"title": "Phản hồi câu trả lời của bot",
+"tags": [
+"bot",
+"chat"
+],
+"aliases": [
+"huu ich",
+"chua dung",
+"tra loi sai",
+"gop y"
+],
+"action": null,
+"topic": "bot",
+"body": "Dưới mỗi câu trả lời có \"Hữu ích\" / \"Chưa đúng\". Tôi ghi vào trí nhớ kèm câu hỏi; quản trị xem file xuất để bổ sung kho kiến thức. Câu tôi không trả lời được cũng được ghi lại để học thêm (không có AI, học bằng tay của quản trị)."
+},
+{
+"id": "bot-khong-ai",
+"title": "Lotus Bot có AI không",
+"tags": [
+"bot"
+],
+"aliases": [
+"bot co ai khong",
+"chatgpt",
+"tri tue nhan tao",
+"bot thong minh"
+],
+"action": null,
+"topic": "bot",
+"body": "Không. Tôi dùng kho kiến thức viết tay (hơn 300 mục) với tìm kiếm chịu được gõ không dấu và gõ sai, cộng bảng lệnh. Nhờ vậy tôi không bịa, không gửi gì lên máy chủ AI, và chạy cả khi mạng yếu."
+},
+{
+"id": "bot-khong-hieu",
+"title": "Bot trả lời sai hoặc không hiểu",
+"tags": [
+"bot",
+"chat"
+],
+"aliases": [
+"bot khong hieu",
+"tra loi lac",
+"khong tim thay",
+"hoi lai cach khac"
+],
+"action": null,
+"topic": "bot",
+"body": "Thử gõ ngắn hơn với từ khoá chính (\"chữ tràn\", \"logo trắng\", \"share link\"), hoặc mở danh sách chủ đề bằng nút \"?\" cạnh mục bạn đang làm. Câu tôi không hiểu được ghi lại để quản trị bổ sung."
+},
+{
+"id": "brand-lotus",
+"title": "Lotus Smock Factory là ai",
+"tags": [
+"thương hiệu"
+],
+"aliases": [
+"lotus la ai",
+"lotus smock factory",
+"gioi thieu lotus",
+"xuong o dau"
+],
+"action": null,
+"topic": "brand",
+"body": "Xưởng may quần áo trẻ em smock tay và thêu tay ở Gia Lộc, Hải Dương, thành lập 2010, web lotussmock.com. Bán sỉ B2B cho boutique và brand nhỏ ở Mỹ, Anh và châu Âu. Tinh thần: \"handcrafted with the spirit of a mother\", heirloom, slow-made, \"Let your boutique bloom\"."
+},
+{
+"id": "brand-khach",
+"title": "Khách của Lotus là ai",
+"tags": [
+"thương hiệu",
+"quy trình"
+],
+"aliases": [
+"khach hang",
+"boutique",
+"b2b",
+"ban cho ai"
+],
+"action": null,
+"topic": "brand",
+"body": "Khách là chủ boutique và brand nhỏ mua sỉ, không phải phụ huynh mua lẻ. Bài viết nói chuyện với người mua hàng cho cửa hàng của họ: MOQ, thời gian sản xuất, mock-up, chất lượng tay nghề."
+},
+{
+"id": "brand-logo",
+"title": "Logo chính thức và bốn bản màu",
+"tags": [
+"logo",
+"thương hiệu"
+],
+"aliases": [
+"logo chinh thuc",
+"bon ban logo",
+"logo mau gi"
+],
+"action": null,
+"topic": "brand",
+"body": "Hoa sen 5 cánh nét mảnh + chữ script \"Lotus Smock Factory\" + dòng \"· EST · 2010 · VIETNAM ·\". App nhúng sẵn bốn bản: hồng #D3215C (US nền sáng), navy #011E46 (UK nền sáng), vàng #F0C485 (UK trên nền tối), trắng (nền tối, video)."
+},
+{
+"id": "brand-mau-us",
+"title": "Bảng màu US: Colorful Creative Boutique",
+"tags": [
+"màu",
+"us"
+],
+"aliases": [
+"mau us",
+"bang mau my",
+"hong lotus",
+"kem"
+],
+"action": null,
+"topic": "brand",
+"body": "Nền be sáng #FDFAF0; chữ chính và logo #D3215C; hồng nhạt #FD87BE; hồng đậm #DB2260; hồng phấn nền #FDE3EE; navy #011E46 chỉ điểm nhấn. Cảm giác tươi, sáng tạo, boutique."
+},
+{
+"id": "brand-mau-uk",
+"title": "Bảng màu UK/EU: Bright Heritage Editorial",
+"tags": [
+"màu",
+"uk"
+],
+"aliases": [
+"mau uk",
+"navy vang cam",
+"heritage",
+"do ruou",
+"o liu"
+],
+"action": null,
+"topic": "brand",
+"body": "Chữ chính và logo navy #011E46; bổ trợ vàng cam pastel #F0C485; đỏ rượu #79000D và rêu #4C4D3B dùng ít; nền kem #FDFAF0, trắng hoặc ngà #F7F1E6. Navy và vàng cam chỉ làm màu chữ và điểm nhấn; tổng thể sáng."
+},
+{
+"id": "brand-uk-sang",
+"title": "Vì sao UK không được tối",
+"tags": [
+"màu",
+"uk"
+],
+"aliases": [
+"uk toi qua",
+"navy phu kin",
+"anh toi",
+"quy tac sang"
+],
+"action": null,
+"topic": "brand",
+"body": "Khách UK/EU quen phong cách editorial sáng. Nền navy, đỏ rượu, ô liu chỉ ở dải hoặc khung nhỏ; ảnh sản phẩm phải sáng để vải và đường smock rõ. Thấy ảnh tối hẳn là nên đổi tông màu."
+},
+{
+"id": "brand-font-us",
+"title": "Font US: Alice và UTM Avo",
+"tags": [
+"font",
+"us"
+],
+"aliases": [
+"font us",
+"alice",
+"utm avo",
+"jost"
+],
+"action": null,
+"topic": "brand",
+"body": "Tiêu đề Alice (serif, nhúng sẵn), chữ phụ UTM Avo (font thương mại, có file thì chép vào assets/fonts), dự phòng Jost. Tiêu đề IN HOA, dòng phụ nghiêng; mẫu \"sans\" đảo lại (UTM Avo đậm làm tiêu đề)."
+},
+{
+"id": "brand-font-uk",
+"title": "Font UK: Amoresa Aged và UTM Avo",
+"tags": [
+"font",
+"uk"
+],
+"aliases": [
+"font uk",
+"amoresa aged",
+"script",
+"great vibes"
+],
+"action": null,
+"topic": "brand",
+"body": "Tiêu đề script Amoresa Aged không in hoa, chữ phụ UTM Avo; dự phòng Great Vibes và Jost khi máy không có font thương mại. Mẫu \"editorial\" dùng Alice chữ thường làm tiêu đề."
+},
+{
+"id": "brand-font-thieu",
+"title": "Font thương mại chưa có trong app",
+"tags": [
+"font"
+],
+"aliases": [
+"thieu font",
+"font khong dung",
+"font du phong",
+"chep font"
+],
+"action": null,
+"topic": "brand",
+"body": "Amoresa Aged và UTM Avo là font trả phí nên không nhúng sẵn. Khi thiếu, app dùng Great Vibes và Jost. Quản trị chép file font vào assets/fonts (AmoresaAged.woff2 hoặc .otf, UTMAvo.ttf, UTMAvoBold.ttf) rồi build lại là đúng font."
+},
+{
+"id": "brand-so-lieu",
+"title": "Số liệu đã chốt được in lên ảnh",
+"tags": [
+"nội dung",
+"số liệu"
+],
+"aliases": [
+"so lieu",
+"moq",
+"thoi gian san xuat",
+"size",
+"mock up"
+],
+"action": null,
+"topic": "brand",
+"body": "MOQ 20 chiếc/mẫu. Thời gian sản xuất 45–60 ngày. Size NB–12Y. Mock-up 2D miễn phí. Nguồn: Canva UK và US Q&A tháng 12/2026. Chỉ in những con số này."
+},
+{
+"id": "brand-khong-gia",
+"title": "Vì sao app không in giá",
+"tags": [
+"nội dung",
+"an toàn"
+],
+"aliases": [
+"gia ca",
+"bao gia",
+"in gia",
+"price"
+],
+"action": null,
+"topic": "brand",
+"body": "App không in giá lên ảnh vì mỗi mẫu một khác và chỉ sale báo riêng cho từng khách. Tôi cũng không bàn giá trong hướng dẫn. Khách hỏi thì trả lời qua WhatsApp."
+},
+{
+"id": "brand-so-lieu-cu",
+"title": "Số liệu cũ không dùng nữa",
+"tags": [
+"nội dung",
+"số liệu"
+],
+"aliases": [
+"so lieu cu",
+"moq 30",
+"3-5 tuan",
+"40-60 ngay"
+],
+"action": null,
+"topic": "brand",
+"body": "Sheet 2025 ghi MOQ 30 và 3–5 tuần, Canva US cũ ghi 30 pcs và 40–60 ngày: đều lỗi thời. Dùng MOQ 20 chiếc/mẫu và 45–60 ngày."
+},
+{
+"id": "brand-tieu-de-us",
+"title": "Câu tiêu đề US có sẵn",
+"tags": [
+"nội dung",
+"us"
+],
+"aliases": [
+"tieu de us",
+"cau us",
+"for brands only",
+"wholesale"
+],
+"action": null,
+"topic": "brand",
+"body": "FOR BRANDS ONLY · FROM SKETCH TO REALITY · WHY BRANDS CHOOSE LOTUS SMOCK · WHOLESALE SMOCKED CHILDRENSWEAR · HAND SMOCKED IN VIETNAM · FREE 2D MOCK-UP · LOW MOQ · 20 PCS/STYLE · READY TO SHIP. Dòng phụ: Low MOQs · Factory-direct · Free 2D mock-ups · Let your boutique bloom · From sketch to reality in 45–60 days."
+},
+{
+"id": "brand-tieu-de-uk",
+"title": "Câu tiêu đề UK có sẵn",
+"tags": [
+"nội dung",
+"uk"
+],
+"aliases": [
+"tieu de uk",
+"cau uk",
+"traditional hand-smocked",
+"notes from the workshop"
+],
+"action": null,
+"topic": "brand",
+"body": "TRADITIONAL HAND-SMOCKED CHILDRENSWEAR · THE ART OF HAND EMBROIDERY · MADE BY HAND IN VIETNAM · FOR UK & EUROPEAN BOUTIQUES · NOTES FROM THE WORKSHOP · Q&A · HOW TO ORDER · NEW COLLECTION. Dòng phụ: Exclusively for UK & European boutiques · Hand smocked, hand embroidered, heirloom made · Taffeta, petticoats & Peter Pan collars."
+},
+{
+"id": "brand-dong-nho-tren",
+"title": "Dòng nhỏ trên (kicker)",
+"tags": [
+"nội dung"
+],
+"aliases": [
+"dong nho tren",
+"kicker",
+"dong tren tieu de"
+],
+"action": null,
+"topic": "brand",
+"body": "US: For Brands Only · New Collection · Ready To Ship · Made To Order. UK: Est. 2010 · Vietnam · New Collection · Notes · Q&A. Theo mùa đổi thành tên mùa (Valentine's Day, Easter, Mothering Sunday…)."
+},
+{
+"id": "brand-san-pham",
+"title": "Sản phẩm thường xuất hiện",
+"tags": [
+"sản phẩm"
+],
+"aliases": [
+"san pham",
+"bishop",
+"bubble",
+"romper",
+"sibling set",
+"dong hang"
+],
+"action": null,
+"topic": "brand",
+"body": "US: bishop, chest smock, A-line, bubble, sets, longall/shortall, loungewear, pyjamas, motif theo mùa, lettering. UK: traditional smocked dress, bubble, romper, babygrow, pyjamas, coat, sibling sets, taffeta, petticoats, Peter Pan collars, diamond smocking."
+},
+{
+"id": "brand-an-toan",
+"title": "Quy tắc an toàn nội dung",
+"tags": [
+"an toàn",
+"nội dung"
+],
+"aliases": [
+"quy tac an toan",
+"duoc viet gi",
+"khong duoc viet gi",
+"cam ket"
+],
+"action": null,
+"topic": "brand",
+"body": "Chỉ ghi điều có thật. Không tự thêm giá hay cam kết ngoài số liệu đã chốt. Ảnh feedback làm mờ mềm tên khách, logo brand, số tiền. WhatsApp và tên do từng sale tự nhập. Che mặt bé chỉ khi khách yêu cầu. Ảnh thật của sale, không ảnh tạo bằng AI."
+},
+{
+"id": "brand-khong-ai",
+"title": "Không dùng ảnh AI",
+"tags": [
+"an toàn",
+"ảnh"
+],
+"aliases": [
+"anh ai",
+"tao anh bang ai",
+"anh gia"
+],
+"action": null,
+"topic": "brand",
+"body": "Khách mua sỉ cần thấy sản phẩm thật, đường smock thật. Dùng ảnh bạn chụp hoặc ảnh xưởng cung cấp; không dùng ảnh sinh bằng AI. Tôi cũng không có AI, chỉ có kho kiến thức và lệnh."
+},
+{
+"id": "brand-mau-app",
+"title": "Màu giao diện app",
+"tags": [
+"màu",
+"app"
+],
+"aliases": [
+"mau giao dien",
+"mau app",
+"vi sao app mau kem"
+],
+"action": null,
+"topic": "brand",
+"body": "Giao diện dùng chính bảng màu Lotus: navy #011E46, hồng #D3215C, hồng nhạt #FD87BE, vàng #F0C485, kem #FDFAF0 và #F7F1E6, chữ #2B2B2B, viền #E8DFD0, WhatsApp xanh #25D366. Nhìn app là nhìn thấy brand."
+},
+{
+"id": "brand-kho-chuan",
+"title": "Khổ chuẩn của Lotus",
+"tags": [
+"khổ"
+],
+"aliases": [
+"kho chuan",
+"1080x1350",
+"2160x2700",
+"kich thuoc anh"
+],
+"action": null,
+"topic": "brand",
+"body": "Khổ chuẩn 1080×1350 (4:5); app xuất 2160×2700 để nét trên màn hình Retina. Instagram và Facebook tự thu nhỏ, không mất chất lượng."
+},
+{
+"id": "canva-kho-la-gi",
+"title": "Kho mẫu Canva là gì",
+"tags": [
+"canva",
+"mẫu"
+],
+"aliases": [
+"kho mau canva",
+"mau canva la gi",
+"lay tu canva"
+],
+"action": "help:canva-gallery",
+"topic": "canva",
+"body": "Ba thiết kế Canva của Lotus (\"[UK] IG Post\" 63 trang, \"[US] IG Post 2\" 361 trang, \"IG Post\" US 490 trang) được đọc từng lớp: toạ độ, cỡ, xoay, độ mờ, font, cỡ chữ, màu, căn lề, hình cắt, ảnh nền. App vẽ lại y nguyên và cho bạn thay ảnh, sửa chữ, chọn logo."
+},
+{
+"id": "canva-uk-us",
+"title": "Mẫu UK và mẫu US trong kho Canva",
+"tags": [
+"canva",
+"thị trường"
+],
+"aliases": [
+"mau uk",
+"mau us",
+"us1 us2",
+"61 trang",
+"845 trang"
+],
+"action": null,
+"topic": "canva",
+"body": "UK có 61 trang chia theo loạt bài. US có 845 trang từ hai thiết kế (us2 mới hơn, us1 cũ hơn), chưa gắn loạt nên lọc bằng ô tìm chữ. Kho đổi theo thị trường đang chọn."
+},
+{
+"id": "pptx-tai",
+"title": "Tải PPTX nhiều lớp",
+"tags": [
+"canva",
+"pptx"
+],
+"aliases": [
+"tai pptx",
+"pptx nhieu lop",
+"file powerpoint",
+"xuat pptx"
+],
+"action": "help:pptx",
+"topic": "canva",
+"body": "Bấm \"Tải PPTX nhiều lớp\" ở hàng nút trên ảnh xem trước. File có từng lớp riêng (nền, ảnh, chữ, logo) nên mở trong Canva hay PowerPoint là sửa được từng phần, không phải ảnh dán chết."
+},
+{
+"id": "pptx-nhap-canva",
+"title": "Nhập PPTX vào Canva bằng tay",
+"tags": [
+"canva",
+"pptx"
+],
+"aliases": [
+"nhap pptx",
+"keo pptx vao canva",
+"import canva",
+"mo trong canva"
+],
+"action": null,
+"topic": "canva",
+"body": "Mở canva.com, kéo file PPTX vừa tải thả vào trang chủ (hoặc Tạo thiết kế → Nhập tệp). Canva tạo thiết kế mới với các lớp tách rời. Cách này không cần Lotus Bot và không cần bật chia sẻ."
+},
+{
+"id": "pptx-font",
+"title": "Font khi mở PPTX trong Canva",
+"tags": [
+"canva",
+"pptx",
+"font"
+],
+"aliases": [
+"font pptx",
+"font sai trong canva",
+"alice",
+"amoresa"
+],
+"action": null,
+"topic": "canva",
+"body": "Canva chỉ giữ font nếu tài khoản Canva có font đó. Alice và Great Vibes có sẵn trong Canva; Amoresa Aged và UTM Avo cần được tải lên Thương hiệu của tài khoản (Canva Pro). Thiếu font thì Canva tự thay, bạn chọn lại font trong Canva."
+},
+{
+"id": "fill-cach-dung",
+"title": "Nhờ Lotus Bot điền vào Canva",
+"tags": [
+"canva",
+"bot",
+"điền"
+],
+"aliases": [
+"dien vao canva",
+"nho bot dien",
+"dan link canva",
+"fill canva"
+],
+"action": "help:canva-fill",
+"topic": "canva",
+"body": "1) Mở thiết kế Canva của bạn, bật chia sẻ \"Bất kỳ ai có liên kết → Có thể chỉnh sửa\". 2) Copy link trên thanh địa chỉ (có chữ /design/). 3) Dán vào ô \"Link thiết kế Canva\" trong trình sửa, bấm \"🪷 Nhờ Lotus Bot điền vào Canva\". Tôi tìm trang trống đầu tiên, chèn mẫu vào ngay trước nó và báo số trang."
+},
+{
+"id": "fill-trang-nao",
+"title": "Lotus Bot điền vào trang nào",
+"tags": [
+"canva",
+"điền"
+],
+"aliases": [
+"dien trang nao",
+"trang trong",
+"trang dau tien trong",
+"chen o dau"
+],
+"action": null,
+"topic": "canva",
+"body": "Tôi quét tối đa 40 trang đầu, tìm trang đầu tiên trống (nền một màu, không chữ, không ảnh) và chèn trang mới ngay trước nó; trang trống đó vẫn còn, nằm ngay sau trang mới. Không có trang trống thì tôi chèn vào cuối thiết kế."
+},
+{
+"id": "fill-khong-xoa",
+"title": "Lotus Bot không bao giờ xoá hay ghi đè",
+"tags": [
+"canva",
+"điền",
+"an toàn"
+],
+"aliases": [
+"khong xoa trang",
+"khong ghi de",
+"mat trang",
+"an toan canva"
+],
+"action": null,
+"topic": "canva",
+"body": "Tôi chỉ chèn thêm trang, không xoá và không sửa trang có sẵn, kể cả trang trông có vẻ trống (một logo nhỏ cũng là nội dung). Sau khi chèn tôi đếm lại số trang: khác dự tính là tôi dừng và báo bạn kiểm tra."
+},
+{
+"id": "canva-share-link",
+"title": "Bật chia sẻ link sửa được trong Canva",
+"tags": [
+"canva",
+"chia sẻ"
+],
+"aliases": [
+"bat chia se",
+"share link",
+"link ai cung sua duoc",
+"co the chinh sua",
+"lien ket cong tac"
+],
+"action": "help:share-link",
+"topic": "canva",
+"body": "Trong Canva mở thiết kế → nút \"Chia sẻ\" góc trên phải → phần \"Liên kết cộng tác\" chọn \"Bất kỳ ai có liên kết\" và quyền \"Có thể chỉnh sửa\" → \"Sao chép liên kết\". Chỉ \"Có thể xem\" thì tôi không chèn được. Xong việc bạn có thể đổi lại \"Chỉ bạn\"."
+},
+{
+"id": "canva-link-hop-le",
+"title": "Link Canva hợp lệ trông thế nào",
+"tags": [
+"canva",
+"điền"
+],
+"aliases": [
+"link canva dung",
+"link co design",
+"link rut gon",
+"canva.com/design"
+],
+"action": null,
+"topic": "canva",
+"body": "Link hợp lệ có dạng canva.com/design/DAxxxxxxxxx/.../edit. Link rút gọn kiểu canva.com/t/… hay link mẫu công khai không dùng được: mở thiết kế rồi copy trên thanh địa chỉ."
+},
+{
+"id": "fill-mau-goc",
+"title": "Mẫu gốc của Lotus bị chặn",
+"tags": [
+"canva",
+"điền"
+],
+"aliases": [
+"mau goc bi chan",
+"design blocked",
+"khong dien vao mau goc"
+],
+"action": null,
+"topic": "canva",
+"body": "Ba thiết kế gốc của Lotus được chặn để không ai vô tình chèn trang vào kho mẫu chung. Dán link thiết kế riêng của bạn (tạo thiết kế mới trong Canva rồi chia sẻ)."
+},
+{
+"id": "err-not-configured",
+"title": "Lotus Bot báo \"chưa bật\"",
+"tags": [
+"lỗi",
+"bot"
+],
+"aliases": [
+"chua bat lotus bot",
+"not configured",
+"khong thay nut dien"
+],
+"action": null,
+"topic": "canva",
+"body": "Bản app này chưa khai địa chỉ Lotus Bot nên không có nút điền. Quản trị cần triển khai Worker và điền LOTUS_BOT_URL (xem worker/README.md). Bạn vẫn tải PPTX rồi kéo vào Canva bằng tay."
+},
+{
+"id": "err-bad-link",
+"title": "Lỗi \"link không phải Canva\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"bad link",
+"link sai",
+"khong nhan link"
+],
+"action": null,
+"topic": "canva",
+"body": "Ô link cần link thiết kế Canva có /design/. Mở thiết kế trong Canva, copy link trên thanh địa chỉ rồi dán lại."
+},
+{
+"id": "err-share-required",
+"title": "Lỗi \"cần bật chia sẻ\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"share required",
+"chua bat chia se",
+"403",
+"khong co quyen"
+],
+"action": null,
+"topic": "canva",
+"body": "Thiết kế chưa cho \"Bất kỳ ai có liên kết → Có thể chỉnh sửa\". Bật theo mục \"Bật chia sẻ link\", sao chép liên kết mới rồi thử lại."
+},
+{
+"id": "err-design-not-found",
+"title": "Lỗi \"không tìm thấy thiết kế\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"design not found",
+"404",
+"thiet ke bi xoa"
+],
+"action": null,
+"topic": "canva",
+"body": "Link đúng dạng nhưng Canva không trả về thiết kế: đã bị xoá, chuyển sang tài khoản khác, hoặc link thiếu ký tự. Mở lại thiết kế, copy link mới."
+},
+{
+"id": "err-insert-unverified",
+"title": "Lỗi \"chèn chưa xác nhận\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"insert unverified",
+"so trang khac",
+"chua chac da chen"
+],
+"action": null,
+"topic": "canva",
+"body": "Canva báo xong nhưng số trang đếm lại không khớp dự tính nên tôi dừng để tránh chèn hai lần. Mở thiết kế xem đã có trang mới chưa; chưa có thì thử lại."
+},
+{
+"id": "err-too-many",
+"title": "Lỗi \"nhờ hơi nhiều\" (giới hạn lượt)",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"too many",
+"het luot",
+"429",
+"gioi han luot"
+],
+"action": null,
+"topic": "canva",
+"body": "Mỗi địa chỉ mạng được nhờ tối đa 30 lần một giờ để tài khoản Canva của Lotus không bị khoá. Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva."
+},
+{
+"id": "err-unsupported-design",
+"title": "Lỗi \"thiết kế không phải loại trang cố định\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"unsupported design",
+"khong phai loai trang",
+"tai lieu canva"
+],
+"action": null,
+"topic": "canva",
+"body": "Tôi chỉ chèn được vào thiết kế có trang cố định (Bài đăng Instagram, Áp phích, Bản trình bày). Tài liệu Canva Docs hay bảng trắng không có trang nên không điền được."
+},
+{
+"id": "err-bot-not-ready",
+"title": "Lỗi \"bot chưa đăng nhập Canva\"",
+"tags": [
+"lỗi",
+"bot"
+],
+"aliases": [
+"bot not ready",
+"chua dang nhap canva",
+"503"
+],
+"action": null,
+"topic": "canva",
+"body": "Quản trị cần mở link đăng nhập của Lotus Bot một lần bằng tài khoản Canva của Lotus (worker/README.md, mục Đăng nhập). Sau đó tôi tự gia hạn, không cần đăng nhập lại."
+},
+{
+"id": "err-canva-busy",
+"title": "Lỗi \"Canva đang bận\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"canva busy",
+"canva ban",
+"het luot canva",
+"429 canva"
+],
+"action": null,
+"topic": "canva",
+"body": "Canva đang quá tải hoặc tài khoản đã hết lượt gọi trong ngày. Thử lại sau vài phút; gấp thì tải PPTX nhập tay."
+},
+{
+"id": "err-network",
+"title": "Lỗi \"mất kết nối tới Lotus Bot\"",
+"tags": [
+"lỗi",
+"mạng"
+],
+"aliases": [
+"network",
+"khong ket noi",
+"worker khong tra loi"
+],
+"action": null,
+"topic": "canva",
+"body": "Trình duyệt không gọi được tới máy chủ của Lotus Bot: kiểm tra mạng, tắt VPN hay trình chặn quảng cáo nếu có, thử lại. Không được thì tải PPTX rồi kéo vào Canva."
+},
+{
+"id": "err-canva-failed",
+"title": "Lỗi \"Canva trả lời khó hiểu\"",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"canva failed",
+"loi canva khac",
+"loi la"
+],
+"action": null,
+"topic": "canva",
+"body": "Canva trả về lỗi không nằm trong danh sách tôi biết. Thử lại một lần; vẫn lỗi thì báo quản trị kèm giờ xảy ra, và tải PPTX nhập tay trong lúc chờ."
+},
+{
+"id": "fill-tai-khoan",
+"title": "Lotus Bot dùng tài khoản Canva nào",
+"tags": [
+"canva",
+"bot"
+],
+"aliases": [
+"tai khoan canva cua bot",
+"ai dang nhap",
+"dung canva cua ai"
+],
+"action": null,
+"topic": "canva",
+"body": "Tôi dùng một tài khoản Canva riêng của Lotus do quản trị đăng nhập một lần. Bạn không cần đăng nhập Canva trong app; chỉ cần thiết kế của bạn mở quyền chỉnh sửa qua link."
+},
+{
+"id": "worker-la-gi",
+"title": "Worker của Lotus Bot là gì",
+"tags": [
+"bot",
+"kỹ thuật"
+],
+"aliases": [
+"worker",
+"cloudflare",
+"may chu bot",
+"backend"
+],
+"action": null,
+"topic": "canva",
+"body": "Phần \"tay chân\" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ phiên đăng nhập Canva của Lotus và bộ đếm lượt."
+},
+{
+"id": "fill-sau-do",
+"title": "Sau khi điền xong thì làm gì",
+"tags": [
+"canva",
+"điền"
+],
+"aliases": [
+"sau khi dien",
+"mo canva xem",
+"chinh trong canva",
+"da dien xong"
+],
+"action": null,
+"topic": "canva",
+"body": "Tôi trả về link mở thẳng thiết kế. Trong Canva, trang mới nằm ngay trước trang trống cũ: sửa chữ, thay ảnh, đổi font nếu Canva thay font, rồi tải về hoặc lên lịch đăng bằng Canva."
+},
+{
+"id": "text-sua",
+"title": "Sửa chữ trong mẫu",
+"tags": [
+"chữ"
+],
+"aliases": [
+"sua chu",
+"doi chu",
+"go chu",
+"thay chu",
+"chinh chu"
+],
+"action": "help:editor-text",
+"topic": "editor",
+"body": "Mở mục \"Chữ (N ô)\": mỗi ô là một dòng chữ của mẫu. Gõ thẳng vào ô, bản xem trước đổi ngay. Bạn sửa được chữ, còn font là của mẫu để giữ đúng nhận diện Lotus."
+},
+{
+"id": "text-dai",
+"title": "Chữ quá dài bị tràn",
+"tags": [
+"chữ"
+],
+"aliases": [
+"chu dai",
+"chu tran",
+"chu bi cat",
+"chu xuong dong"
+],
+"action": null,
+"topic": "editor",
+"body": "Mẫu Canva giữ đúng cỡ chữ gốc, nên câu dài hơn bản gốc sẽ xuống dòng hoặc tràn khung. Rút gọn câu, hoặc chuyển bớt sang dòng phụ. Với nhóm Khám phá, app tự co chữ cho vừa khung."
+},
+{
+"id": "text-cau-co-san",
+"title": "Chọn câu có sẵn đúng sự thật",
+"tags": [
+"chữ",
+"nội dung"
+],
+"aliases": [
+"cau co san",
+"goi y chu",
+"tieu de mau",
+"dong phu"
+],
+"action": null,
+"topic": "editor",
+"body": "Trong mục Chữ có nút chọn câu có sẵn: tiêu đề, dòng phụ và dòng nhỏ trên, lấy từ Canva của page chính và đổi theo thị trường, mùa. Toàn bộ là số liệu đã chốt (MOQ 20 chiếc/mẫu, 45–60 ngày, mock-up 2D miễn phí). Không tự thêm cam kết khác."
+},
+{
+"id": "text-in-hoa",
+"title": "Tiêu đề US in hoa, UK chữ thường",
+"tags": [
+"chữ",
+"thị trường"
+],
+"aliases": [
+"in hoa",
+"chu hoa",
+"chu thuong",
+"viet hoa"
+],
+"action": null,
+"topic": "editor",
+"body": "US: tiêu đề IN HOA bằng font Alice, dòng phụ nghiêng. UK: tiêu đề script Amoresa Aged không in hoa (chữ script in hoa rất khó đọc). App áp quy tắc này khi bạn chọn câu có sẵn; gõ tay thì bạn tự giữ."
+},
+{
+"id": "text-chu-chan",
+"title": "Chữ chân \"LOTUS SMOCK FACTORY\"",
+"tags": [
+"chữ",
+"logo"
+],
+"aliases": [
+"chu chan",
+"footer",
+"dong duoi cung",
+"tat chu chan"
+],
+"action": null,
+"topic": "editor",
+"body": "Dòng \"LOTUS SMOCK FACTORY\" giãn chữ rộng ở đáy ảnh có trên cả hai thị trường, màu theo bảng màu (trắng trên nền tối). Tắt trong mục \"Logo và WhatsApp\" khi mẫu đã có đủ nhận diện."
+},
+{
+"id": "photo-o-anh",
+"title": "Ô ảnh: chọn ảnh nào vào ô nào",
+"tags": [
+"ảnh",
+"mẫu"
+],
+"aliases": [
+"o anh",
+"gan anh",
+"anh vao o",
+"mau nhieu anh"
+],
+"action": "help:editor-photo",
+"topic": "editor",
+"body": "Mẫu có nhiều ô ảnh thì chọn ô ở dãy \"Ô ảnh 1, 2, 3…\" rồi chọn ảnh ở dãy \"Ảnh 1, 2…\". Ảnh được xếp tự động theo thứ tự bạn chọn ở Bước 1."
+},
+{
+"id": "photo-keo-phong",
+"title": "Kéo ảnh trong ô, phóng to thu nhỏ",
+"tags": [
+"ảnh"
+],
+"aliases": [
+"keo anh",
+"dich anh",
+"phong to",
+"thu nho",
+"zoom anh"
+],
+"action": null,
+"topic": "editor",
+"body": "Kéo trực tiếp trên bản xem trước để dời ảnh trong ô. Lăn chuột hoặc dùng phím + / − để phóng. Phím mũi tên dịch từng chút (giữ Shift để dịch xa hơn)."
+},
+{
+"id": "photo-cat-xoay-lat",
+"title": "Cắt, xoay, lật ảnh",
+"tags": [
+"ảnh"
+],
+"aliases": [
+"cat anh",
+"xoay anh",
+"lat anh",
+"crop",
+"rotate",
+"flip"
+],
+"action": null,
+"topic": "editor",
+"body": "Mục \"Cắt, xoay, lật\": kéo thanh xoay để chỉnh nghiêng, nút lật ngang khi bé nhìn lệch hướng chữ, cắt bằng cách kéo và phóng trong ô. Mọi thao tác chỉ áp lên bản ảnh trong app, ảnh gốc trong máy không đổi."
+},
+{
+"id": "photo-mau-anh-sang",
+"title": "Màu và ánh sáng ảnh",
+"tags": [
+"ảnh",
+"màu"
+],
+"aliases": [
+"sang hon",
+"toi hon",
+"tuong phan",
+"am lanh",
+"mau anh",
+"chinh sang"
+],
+"action": null,
+"topic": "editor",
+"body": "Mục \"Màu và ánh sáng\": kéo Sáng, Tương phản, Ấm/lạnh, Bão hoà. Ảnh smock nên hơi sáng và hơi ấm để vải trắng không ngả xám. Nút đặt lại trả về ảnh gốc."
+},
+{
+"id": "photo-lam-mo",
+"title": "Làm mờ tên khách, logo brand trên ảnh feedback",
+"tags": [
+"ảnh",
+"feedback"
+],
+"aliases": [
+"lam mo",
+"blur",
+"che ten khach",
+"mo logo brand",
+"anh feedback"
+],
+"action": null,
+"topic": "editor",
+"body": "Bấm \"🫧 Làm mờ (tên khách, logo)\": tô cọ lên chỗ cần che, app làm mờ mềm (không khối màu đặc) để ảnh vẫn tự nhiên. Luôn che tên khách, logo brand của khách và số tiền trên ảnh chụp màn hình."
+},
+{
+"id": "photo-thay-vai",
+"title": "Thay vải, giữ nếp gấp",
+"tags": [
+"ảnh",
+"vải"
+],
+"aliases": [
+"thay vai",
+"doi vai",
+"dua than",
+"mau vai moi",
+"doi hoa tiet vai"
+],
+"action": null,
+"topic": "editor",
+"body": "Bấm \"🧵 Thay vải (giữ nếp gấp)\". Bước 1: Đũa thần bấm lên vải cũ (nhiều chỗ nếu cần), cọ tô thêm hoặc bớt; bỏ khỏi vùng chọn cổ smock, nơ, da, ma-nơ-canh. Bước 2: chọn ảnh vải mới (chụp phẳng, thẳng) hoặc một màu, chỉnh độ bóng. Ảnh đã thay vải chỉ dùng làm minh hoạ mẫu mới, kiểm lại trước khi đăng."
+},
+{
+"id": "logo-chon-ban",
+"title": "Chọn bản logo: hồng, navy, vàng, trắng",
+"tags": [
+"logo"
+],
+"aliases": [
+"chon logo",
+"logo hong",
+"logo navy",
+"logo vang",
+"logo trang",
+"doi mau logo"
+],
+"action": "help:logo",
+"topic": "editor",
+"body": "Mục \"Logo và WhatsApp\": Hồng cho US nền sáng, Navy cho UK nền sáng, Vàng cho UK trên nền navy/đỏ rượu/ô liu, Trắng cho nền tối và ảnh tối ở cả hai thị trường. Không gửi logo lên: app có sẵn bốn bản chính thức."
+},
+{
+"id": "logo-vi-tri",
+"title": "Vị trí và cỡ logo",
+"tags": [
+"logo"
+],
+"aliases": [
+"vi tri logo",
+"co logo",
+"logo to nho",
+"logo o dau"
+],
+"action": null,
+"topic": "editor",
+"body": "Vị trí chuẩn của page: giữa, sát mép trên, rộng khoảng 26–34% chiều ngang ảnh. Trong nhóm Khám phá chọn vị trí và kéo cỡ; trong mẫu Canva logo nằm đúng ô logo của thiết kế gốc."
+},
+{
+"id": "logo-nen-anh",
+"title": "Logo trên ảnh toàn khung",
+"tags": [
+"logo"
+],
+"aliases": [
+"logo tren anh",
+"logo khong thay",
+"logo chim"
+],
+"action": null,
+"topic": "editor",
+"body": "Trên ảnh toàn khung, app đặt logo lên mảng trắng bo tròn hơi trong để không chìm vào ảnh (trừ bản trắng). Ảnh tối thì chọn bản trắng, ảnh sáng chọn hồng hoặc navy."
+},
+{
+"id": "wa-nhap",
+"title": "Nhập số WhatsApp và tên sale",
+"tags": [
+"whatsapp"
+],
+"aliases": [
+"nhap so whatsapp",
+"so dien thoai",
+"ten sale",
+"ms",
+"so cua toi"
+],
+"action": "help:whatsapp",
+"topic": "editor",
+"body": "Gõ số WhatsApp của chính bạn kèm mã nước (ví dụ +84 912 345 678) vào ô \"Số WhatsApp của bạn\", gõ tên vào ô \"Tên sale\". App nhớ trên máy, giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống số thì ảnh không in WhatsApp."
+},
+{
+"id": "wa-hien-thi",
+"title": "WhatsApp hiện thế nào ở US và UK",
+"tags": [
+"whatsapp",
+"thị trường"
+],
+"aliases": [
+"whatsapp us",
+"whatsapp uk",
+"o xanh",
+"dong nho navy"
+],
+"action": null,
+"topic": "editor",
+"body": "US: ô xanh lá góc dưới trái \"Ms. Tên +84 …\" (để trống tên thì chỉ in số). UK: dòng nhỏ navy góc dưới phải \"whatsapp: +84 …\". Đổi thị trường là đổi kiểu hiển thị, số giữ nguyên."
+},
+{
+"id": "wa-tat-bat",
+"title": "Tắt hoặc bật dòng WhatsApp",
+"tags": [
+"whatsapp"
+],
+"aliases": [
+"tat whatsapp",
+"bat whatsapp",
+"an so",
+"khong in so"
+],
+"action": "run:toggle-wa",
+"topic": "editor",
+"body": "Trong \"Logo và WhatsApp\" có công tắc WhatsApp. Tắt khi bài chỉ để nhân hiệu, bật khi bài bán hàng cần khách nhắn ngay. Bảo tôi \"tắt WhatsApp\" hoặc \"bật WhatsApp\" cũng được."
+},
+{
+"id": "cover-che-mat",
+"title": "Che mặt bé",
+"tags": [
+"che mặt"
+],
+"aliases": [
+"che mat",
+"che mat be",
+"mieng che",
+"blur mat"
+],
+"action": "help:cover",
+"topic": "editor",
+"body": "Tuỳ chọn: page Lotus cho thấy mặt bé, chỉ che khi khách yêu cầu. Mục \"Che mặt bé\" → \"+ Thêm miếng che\", kéo trên ảnh tới đúng mặt, kéo thanh để đổi cỡ. Phím Delete bỏ miếng che cuối."
+},
+{
+"id": "undo-redo",
+"title": "Hoàn tác và làm lại",
+"tags": [
+"phím tắt"
+],
+"aliases": [
+"hoan tac",
+"undo",
+"lam lai",
+"redo",
+"quay lai buoc truoc",
+"ctrl z"
+],
+"action": null,
+"topic": "editor",
+"body": "Ctrl+Z hoàn tác, Ctrl+Y (hoặc Ctrl+Shift+Z) làm lại. Lịch sử tính theo mỗi lần bạn đổi mẫu, chữ, vị trí ảnh, logo."
+},
+{
+"id": "copy-image",
+"title": "Chép ảnh vào bộ nhớ tạm",
+"tags": [
+"xuất",
+"phím tắt"
+],
+"aliases": [
+"chep anh",
+"copy anh",
+"ctrl c",
+"dan vao zalo"
+],
+"action": null,
+"topic": "editor",
+"body": "Ctrl+C trong trình sửa chép ảnh đã hoàn thiện vào bộ nhớ tạm để dán thẳng vào Zalo, Messenger hay Canva (Ctrl+V). Tải ảnh này vẫn là cách chắc chắn nhất để có file."
+},
+{
+"id": "export-mot",
+"title": "Tải ảnh này",
+"tags": [
+"xuất"
+],
+"aliases": [
+"tai anh nay",
+"luu anh",
+"download",
+"xuat anh"
+],
+"action": "run:export-one",
+"topic": "editor",
+"body": "Nút \"Tải ảnh này\" lưu đúng ảnh đang xem, cỡ chuẩn theo khổ (4:5 là 2160×2700). Tên file có thị trường và ngày để dễ tìm. Trên điện thoại không tải được thì nhấn giữ ảnh rồi chọn Lưu ảnh."
+},
+{
+"id": "export-ca-loat",
+"title": "Áp dụng một mẫu cho cả loạt ảnh",
+"tags": [
+"xuất"
+],
+"aliases": [
+"ap dung cho ca",
+"tai het",
+"xuat ca loat",
+"nhieu anh mot mau",
+"tai 5 anh"
+],
+"action": "run:export-many",
+"topic": "editor",
+"body": "Nút \"Áp dụng cho cả N ảnh\" xuất mẫu đang xem cho từng ảnh bạn đã chọn, chữ và WhatsApp giữ nguyên. Bảo tôi \"tải 5 ảnh UK mẫu Q&A\" là tôi chọn mẫu, đổi thị trường rồi xuất giúp."
+},
+{
+"id": "photo-lech-mo",
+"title": "Ảnh trong mẫu bị lệch hoặc mờ",
+"tags": [
+"ảnh"
+],
+"aliases": [
+"anh lech",
+"anh mo",
+"anh vo",
+"anh bi keo dan"
+],
+"action": null,
+"topic": "editor",
+"body": "Ảnh lệch: kéo trong ô. Ảnh mờ: ảnh gốc nhỏ hơn ô (nên chụp ≥ 1500 px cạnh ngắn). Ảnh bị kéo dãn không xảy ra vì app luôn cắt chứ không bóp méo; nếu thấy méo, kiểm tra lại ảnh gốc."
+},
+{
+"id": "template-khong-o-anh",
+"title": "Mẫu này không có ô ảnh",
+"tags": [
+"mẫu"
+],
+"aliases": [
+"khong co o anh",
+"mau chi co chu",
+"mau text"
+],
+"action": null,
+"topic": "editor",
+"body": "Một số trang Canva chỉ có chữ (Q&A, How to order, Letter). Khi đó mục ảnh báo \"Mẫu này không có ô ảnh\": bạn chỉ sửa chữ, logo, WhatsApp. Muốn có ảnh thì chọn trang khác trong loạt Photo + caption hoặc Full image."
+},
+{
+"id": "keys-danh-sach",
+"title": "Danh sách phím tắt",
+"tags": [
+"phím tắt"
+],
+"aliases": [
+"phim tat",
+"shortcut",
+"f1",
+"danh sach phim"
+],
+"action": "run:show-keys",
+"topic": "shortcuts",
+"body": "F1 hoặc ? mở bảng phím tắt. Ctrl+S tải ảnh, Ctrl+O chọn ảnh, Ctrl+Z/Y hoàn tác và làm lại, Ctrl+C chép ảnh, Ctrl+X cắt ảnh khỏi danh sách, Ctrl+V dán ảnh, R mẫu ngẫu nhiên, Esc về dãy ảnh, mũi tên dịch ảnh, + / − phóng, Delete bỏ miếng che cuối, Ctrl+K bảng lệnh của Lotus Bot, / hỏi Lotus Bot."
+},
+{
+"id": "keys-ctrl-s",
+"title": "Ctrl+S tải ảnh nhanh",
+"tags": [
+"phím tắt",
+"xuất"
+],
+"aliases": [
+"ctrl s",
+"luu nhanh",
+"phim tai anh"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Ctrl+S (Cmd+S trên Mac) tải ngay ảnh đang xem, giống nút \"Tải ảnh này\". Trình duyệt không mở hộp Lưu trang vì app đã chặn phím này."
+},
+{
+"id": "keys-ctrl-o",
+"title": "Ctrl+O chọn ảnh",
+"tags": [
+"phím tắt",
+"ảnh"
+],
+"aliases": [
+"ctrl o",
+"mo anh bang phim"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Ctrl+O mở hộp chọn ảnh của máy, giống bấm vào khung Bước 1."
+},
+{
+"id": "keys-r",
+"title": "Phím R: mẫu ngẫu nhiên",
+"tags": [
+"phím tắt",
+"mẫu"
+],
+"aliases": [
+"phim r",
+"random bang phim"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Bấm R (khi không gõ chữ) để đổi sang mẫu ngẫu nhiên cùng nhóm, giống nút 🎲."
+},
+{
+"id": "keys-mui-ten",
+"title": "Mũi tên dịch ảnh, Shift để dịch xa",
+"tags": [
+"phím tắt",
+"ảnh"
+],
+"aliases": [
+"mui ten",
+"dich anh bang phim",
+"shift mui ten"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Trong trình sửa, mũi tên dịch ảnh trong ô 2% mỗi lần; giữ Shift là 10%. Phím + và − phóng to thu nhỏ 10%."
+},
+{
+"id": "keys-esc",
+"title": "Esc về dãy ảnh",
+"tags": [
+"phím tắt"
+],
+"aliases": [
+"esc",
+"thoat",
+"dong hop"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Esc đóng bảng phím tắt, đóng hộp Lotus Bot, hoặc về dãy ảnh khi đang trong trình sửa."
+},
+{
+"id": "keys-ctrl-k",
+"title": "Ctrl+K: bảng lệnh Lotus Bot",
+"tags": [
+"phím tắt",
+"bot"
+],
+"aliases": [
+"ctrl k",
+"bang lenh",
+"command palette",
+"lenh nhanh"
+],
+"action": "run:open-palette",
+"topic": "shortcuts",
+"body": "Ctrl+K mở bảng lệnh: gõ vài chữ (có dấu hay không) để tìm việc cần làm (đổi thị trường, tải ảnh, điền Canva, mở hướng dẫn, chạy macro) rồi Enter."
+},
+{
+"id": "keys-slash",
+"title": "Phím / hỏi Lotus Bot",
+"tags": [
+"phím tắt",
+"bot"
+],
+"aliases": [
+"phim gach cheo",
+"hoi bot bang phim",
+"mo chat"
+],
+"action": "run:open-chat",
+"topic": "shortcuts",
+"body": "Bấm / (khi không gõ chữ) để mở hộp Lotus Bot và đặt con trỏ vào ô chat."
+},
+{
+"id": "keys-video",
+"title": "Phím tắt trong trang video",
+"tags": [
+"phím tắt",
+"video"
+],
+"aliases": [
+"phim tat video",
+"space phat",
+"ctrl b tach"
+],
+"action": null,
+"topic": "shortcuts",
+"body": "Trang video: Space phát/dừng, Ctrl+B tách đoạn, Delete xoá, Ctrl+C/X/V sao chép cắt dán, Ctrl+D nhân đôi, Ctrl+Z/Y hoàn tác làm lại, ←/→ một khung (Shift: một giây), Home/End đầu cuối, Esc bỏ chọn."
+},
+{
+"id": "ts-anh-khong-hien",
+"title": "Ảnh không hiện sau khi chọn",
+"tags": [
+"lỗi",
+"ảnh"
+],
+"aliases": [
+"anh khong hien",
+"chon anh khong duoc",
+"khong len anh"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Thử ảnh khác để biết do file hay do app. File quá lớn (hơn 25 MB) hoặc định dạng lạ (RAW, WebP động) có thể không đọc được: chuyển sang JPG. HEIC thường đọc được; không được thì lưu lại dạng JPG trên điện thoại."
+},
+{
+"id": "ts-iphone-tai",
+"title": "Tải ảnh không được trên iPhone",
+"tags": [
+"lỗi",
+"điện thoại"
+],
+"aliases": [
+"iphone khong tai duoc",
+"khong luu anh",
+"safari khong tai"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Safari đôi khi chặn tải tự động: nhấn giữ ảnh xem trước rồi chọn \"Lưu vào Ảnh\". Hoặc bấm Tải ảnh này, mở biểu tượng Tải xuống ở thanh địa chỉ, nhấn giữ file và Lưu."
+},
+{
+"id": "ts-thieu-logo",
+"title": "Ảnh xuất bị thiếu logo",
+"tags": [
+"lỗi",
+"logo"
+],
+"aliases": [
+"thieu logo",
+"logo khong thay",
+"logo mat"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Thường là logo trắng trên nền trắng (tàng hình). Chọn bản hồng hoặc navy cho nền sáng, hoặc bật mảng trắng dưới logo. Kiểm tra công tắc logo trong \"Logo và WhatsApp\"."
+},
+{
+"id": "ts-chu-bi-cat",
+"title": "Chữ bị cắt mất một phần",
+"tags": [
+"lỗi",
+"chữ"
+],
+"aliases": [
+"chu bi cat",
+"mat chu",
+"chu khuat"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Câu dài hơn bản gốc hoặc xuống dòng ngoài khung. Rút gọn câu hoặc chọn mẫu có khung chữ rộng hơn. Trong Khám phá, đổi kiểu chữ sang \"box\" hoặc \"bands\" sẽ có chỗ hơn."
+},
+{
+"id": "ts-wa-khong-hien",
+"title": "WhatsApp không hiện trên ảnh",
+"tags": [
+"lỗi",
+"whatsapp"
+],
+"aliases": [
+"whatsapp khong hien",
+"mat so",
+"khong thay so"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Ba lý do: ô số đang trống; công tắc WhatsApp đang tắt; hoặc mẫu Canva này không có ô WhatsApp. Kiểm tra theo thứ tự đó trong \"Logo và WhatsApp\"."
+},
+{
+"id": "ts-font-khac",
+"title": "Font trông khác bản gốc",
+"tags": [
+"lỗi",
+"font"
+],
+"aliases": [
+"font khac",
+"chu khong giong",
+"font bi doi"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Máy thiếu font thương mại (Amoresa Aged, UTM Avo) nên app dùng Great Vibes và Jost. Bố cục vẫn đúng. Quản trị chép font vào assets/fonts rồi build là đúng font."
+},
+{
+"id": "ts-canva-pptx",
+"title": "Canva không nhận file PPTX",
+"tags": [
+"lỗi",
+"canva",
+"pptx"
+],
+"aliases": [
+"canva khong nhan pptx",
+"nhap loi",
+"file hong"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Thả file vào trang chủ Canva (không phải vào thiết kế đang mở), hoặc Tạo thiết kế → Nhập tệp. File hợp lệ có đuôi .pptx; tải lại nếu file 0 KB. Canva miễn phí vẫn nhập được."
+},
+{
+"id": "ts-khong-thay-nut-dien",
+"title": "Không thấy nút \"Nhờ Lotus Bot điền vào Canva\"",
+"tags": [
+"lỗi",
+"bot"
+],
+"aliases": [
+"khong thay nut dien",
+"nut bot dau",
+"thieu nut canva"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Nút chỉ hiện trong trình sửa của mẫu Canva và khi bản app đã khai địa chỉ Lotus Bot. Nhóm Khám phá và Series page dùng nút Tải PPTX rồi nhập tay."
+},
+{
+"id": "ts-cham",
+"title": "App chậm hoặc giật",
+"tags": [
+"lỗi",
+"hiệu năng"
+],
+"aliases": [
+"app cham",
+"lag",
+"giat",
+"may yeu"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Giảm số ảnh mỗi lượt (6 thay vì 12), đóng bớt tab, tắt \"Thay vải\" khi không dùng. Trên máy yếu, bật Tạm dừng cho tôi để bớt chuyển động. Ảnh gốc quá lớn (hơn 6000 px) cũng làm chậm: thu nhỏ trước."
+},
+{
+"id": "ts-mat-lua-chon",
+"title": "Mất lựa chọn sau khi xoá dữ liệu trình duyệt",
+"tags": [
+"lỗi",
+"lưu"
+],
+"aliases": [
+"mat lua chon",
+"mat so whatsapp",
+"phai nhap lai",
+"xoa cache"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Xoá dữ liệu trang là mất thị trường, WhatsApp, tên và trí nhớ của tôi. Lần sau hãy \"Xuất trí nhớ\" trước; nhập lại là có đủ. Nhập lại số WhatsApp nếu chưa xuất."
+},
+{
+"id": "ts-ban-cu",
+"title": "Trang hiển thị bản cũ",
+"tags": [
+"lỗi"
+],
+"aliases": [
+"ban cu",
+"khong cap nhat",
+"chua thay tinh nang moi",
+"tai lai trang"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Trình duyệt giữ bản cũ trong bộ đệm. Bấm Ctrl+Shift+R (Mac: Cmd+Shift+R) để tải lại bỏ qua bộ đệm. Trên điện thoại: đóng hẳn tab rồi mở lại link."
+},
+{
+"id": "ts-man-hinh-nho",
+"title": "Màn hình nhỏ, nút bị che",
+"tags": [
+"lỗi",
+"điện thoại"
+],
+"aliases": [
+"man hinh nho",
+"nut bi che",
+"khong thay nut tai"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Trên điện thoại các nút chính nằm ở đáy; cuộn hết mục đang mở để thấy. Xoay ngang máy hoặc thu nhỏ trang (Ctrl −) trên máy tính nhỏ."
+},
+{
+"id": "ts-keo-khong-duoc",
+"title": "Kéo ảnh không được",
+"tags": [
+"lỗi",
+"ảnh"
+],
+"aliases": [
+"keo anh khong duoc",
+"khong di chuyen anh",
+"cham khong an"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Phải chọn đúng ô ảnh trước (dãy \"Ô ảnh\"). Mẫu không có ô ảnh thì không kéo được. Trên điện thoại kéo bằng một ngón, hai ngón là phóng."
+},
+{
+"id": "ts-ctrl-v",
+"title": "Ctrl+V không dán được ảnh",
+"tags": [
+"lỗi",
+"phím tắt"
+],
+"aliases": [
+"ctrl v khong dan",
+"paste khong duoc",
+"dan anh loi"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Bộ nhớ tạm phải chứa ảnh (chụp màn hình, \"Sao chép hình ảnh\" trên web), không phải đường dẫn file. Đang gõ trong ô chữ thì Ctrl+V dán chữ: bấm ra ngoài rồi dán."
+},
+{
+"id": "ts-kho-canva-cham",
+"title": "Mẫu Canva tải mãi không xong",
+"tags": [
+"lỗi",
+"canva"
+],
+"aliases": [
+"kho mau tai lau",
+"khong tai duoc mau canva",
+"loading mai"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Kho mẫu tải từ GitHub Pages lần đầu (vài MB). Mạng yếu thì chờ hoặc dùng nhóm Khám phá trong lúc đó. Mở từ file dist trên máy thì kho Canva không có, chỉ có Khám phá."
+},
+{
+"id": "ts-mau-khac",
+"title": "Ảnh xuất ra màu khác bản xem trước",
+"tags": [
+"lỗi",
+"màu"
+],
+"aliases": [
+"mau khac",
+"mau xuat sai",
+"anh toi hon"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Bản xuất giống bản xem trước; khác biệt thường do màn hình điện thoại bật chế độ ban đêm hoặc True Tone. So trên máy tính trước khi chỉnh lại màu."
+},
+{
+"id": "ts-che-mat-lech",
+"title": "Che mặt bé không khớp khi đổi ảnh",
+"tags": [
+"lỗi",
+"che mặt"
+],
+"aliases": [
+"mieng che lech",
+"che mat sai cho",
+"doi anh mieng che"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Miếng che gắn theo vị trí trên khung, không theo khuôn mặt, nên đổi ảnh thì kéo lại miếng che. Delete bỏ miếng che cuối, thêm lại cho ảnh mới."
+},
+{
+"id": "ts-video-khong-xuat",
+"title": "Video không xuất được",
+"tags": [
+"lỗi",
+"video"
+],
+"aliases": [
+"video khong xuat",
+"mp4 loi",
+"xuat video treo"
+],
+"action": null,
+"topic": "troubleshooting",
+"body": "Giữ tab video mở và không khoá máy trong lúc xuất. Dùng Chrome hoặc Edge bản mới trên máy tính, Safari iOS 17 trở lên. Không tải được thì mở video, nhấn giữ rồi Lưu."
+},
+{
+"id": "wf-bai-dang",
+"title": "Bài đăng của sale nên là gì",
+"tags": [
+"quy trình",
+"nội dung"
+],
+"aliases": [
+"dang gi",
+"noi dung bai",
+"bai ban hang",
+"nhan hieu"
+],
+"action": null,
+"topic": "workflow",
+"body": "Bài thuần bán hàng và nhân hiệu của chính bạn (sale là người khách nói chuyện), proof nhà máy chỉ xen vào. Mục tiêu: khách nhắn WhatsApp hỏi mẫu. Mỗi bài một ý: một mẫu, một lợi ích, một lời gọi hành động."
+},
+{
+"id": "wf-series-us",
+"title": "Series của page US",
+"tags": [
+"quy trình",
+"us"
+],
+"aliases": [
+"series us",
+"kieu bai us",
+"from sketch to reality",
+"production details"
+],
+"action": null,
+"topic": "workflow",
+"body": "From Sketch To Reality (sketch | real) · Production Details (3 chú thích tròn chỉ chi tiết) · #Wholesale_Shipments · Customer Feedback (thẻ chụp màn hình, có làm mờ) · Ready To Ship · This or That · Fabric guide · Your Design Team. Mỗi series có mẫu riêng trong nhóm Series page."
+},
+{
+"id": "wf-series-uk",
+"title": "Series của page UK",
+"tags": [
+"quy trình",
+"uk"
+],
+"aliases": [
+"series uk",
+"kieu bai uk",
+"in her own words",
+"how to order"
+],
+"action": null,
+"topic": "workflow",
+"body": "Traditional Hand-Smocked Childrenswear (cover script) · From Sketch To Reality · Production Details · Q&A · Notes from the workshop · How to order (4 bước) · In her own words (feedback) · Ready To Ship · Swatches. Chọn trong nhóm Series page hoặc loạt tương ứng ở kho mẫu Canva."
+},
+{
+"id": "wf-lich-dang",
+"title": "Lịch đăng gợi ý trong tuần",
+"tags": [
+"quy trình",
+"lịch"
+],
+"aliases": [
+"lich dang",
+"dang bao nhieu bai",
+"tuan dang may bai",
+"ke hoach tuan"
+],
+"action": null,
+"topic": "workflow",
+"body": "Gợi ý: 3–5 bài một tuần mỗi nick, xen kẽ: 1 bài sản phẩm (Ready To Ship / New Collection), 1 bài quy trình (Sketch To Reality / Production Details), 1 bài niềm tin (Feedback / Q&A / How to order), 1 bài mùa nếu sắp có lễ. Đặt mục tiêu ngày trong tab Trí nhớ của tôi để tôi nhắc."
+},
+{
+"id": "wf-mua-le-truoc",
+"title": "Nên đăng vào mùa lễ nào trước bao lâu",
+"tags": [
+"quy trình",
+"mùa"
+],
+"aliases": [
+"dang mua le khi nao",
+"truoc le bao lau",
+"plan your drop early"
+],
+"action": null,
+"topic": "workflow",
+"body": "Khách sỉ đặt trước mùa 2–4 tháng vì sản xuất 45–60 ngày. Valentine đăng từ tháng 10–11, Easter từ tháng 12–1, Back to School từ tháng 4–5, Halloween và Christmas từ tháng 6–8. Câu có sẵn \"Plan your … drop early\" dùng cho các bài này."
+},
+{
+"id": "wf-chup-anh",
+"title": "Chụp ảnh sản phẩm thế nào cho đẹp",
+"tags": [
+"ảnh",
+"quy trình"
+],
+"aliases": [
+"chup anh",
+"cach chup",
+"anh dep",
+"anh san pham"
+],
+"action": null,
+"topic": "workflow",
+"body": "Ánh sáng tự nhiên gần cửa sổ, nền trơn sáng (kem, trắng, gỗ nhạt), chụp thẳng và chụp cận đường smock, cổ, nơ. Cạnh ngắn ≥ 1500 px. Chụp dọc để vừa khổ 4:5. Một mẫu nên có: toàn thân, cận chi tiết, mặt sau."
+},
+{
+"id": "wf-anh-feedback",
+"title": "Ảnh feedback của khách",
+"tags": [
+"ảnh",
+"feedback"
+],
+"aliases": [
+"anh feedback",
+"testimonial",
+"anh chat voi khach",
+"in her own words"
+],
+"action": null,
+"topic": "workflow",
+"body": "Chụp màn hình tin nhắn khách khen, làm mờ mềm tên, ảnh đại diện, logo brand và mọi con số về tiền, rồi dùng mẫu Customer Feedback (US) hoặc In her own words (UK). Xin phép khách trước khi đăng."
+},
+{
+"id": "wf-tra-loi-khach",
+"title": "Trả lời khách hỏi chi tiết",
+"tags": [
+"quy trình",
+"whatsapp"
+],
+"aliases": [
+"khach hoi",
+"tra loi khach",
+"chuyen sang whatsapp"
+],
+"action": null,
+"topic": "workflow",
+"body": "Trên bài công khai chỉ nói số liệu đã chốt (MOQ 20, 45–60 ngày, mock-up miễn phí). Chi tiết khác (kể cả những gì không in lên ảnh) trao đổi riêng qua WhatsApp. Vì vậy mọi ảnh nên có số WhatsApp của bạn."
+},
+{
+"id": "wf-caption",
+"title": "Hashtag và chú thích",
+"tags": [
+"nội dung"
+],
+"aliases": [
+"caption",
+"hashtag",
+"viet chu thich",
+"chu thich bai"
+],
+"action": null,
+"topic": "workflow",
+"body": "App chỉ làm ảnh; chú thích bạn viết khi đăng. Gợi ý: một câu về mẫu, một câu về tay nghề hoặc MOQ, kết bằng lời mời nhắn WhatsApp. Giữ giọng ấm, không nói quá."
+},
+{
+"id": "wf-thu-tu",
+"title": "Mỗi lần làm ảnh nên theo thứ tự nào",
+"tags": [
+"quy trình"
+],
+"aliases": [
+"thu tu lam",
+"quy trinh lam anh",
+"lam nhanh"
+],
+"action": null,
+"topic": "workflow",
+"body": "1) Bấm đúng thị trường. 2) Kiểm tra ô số WhatsApp và tên. 3) Chọn ảnh (tối đa 12). 4) Chọn loạt hoặc series phù hợp mục tiêu bài. 5) Sửa chữ, ảnh, logo. 6) Tải ảnh này hoặc áp dụng cho cả loạt. Bảo tôi \"bắt đầu tour\" nếu muốn tôi dẫn từng bước."
+},
+{
+"id": "wf-chon-nhom",
+"title": "Khi nào dùng mẫu Canva, khi nào dùng Khám phá",
+"tags": [
+"mẫu",
+"quy trình"
+],
+"aliases": [
+"nen dung mau nao",
+"canva hay kham pha",
+"chon nhom mau"
+],
+"action": null,
+"topic": "workflow",
+"body": "Mẫu Canva khi cần đúng y page chính (loạt Q&A, How to order, Product). Khám phá khi cần bài sản phẩm nhanh, nhiều biến thể, hoặc khi mẫu Canva không có ô ảnh phù hợp. Series page cho các kiểu bài cố định có bố cục đặc thù (Sketch | Real, Production Details)."
+},
+{
+"id": "wf-sketch-reality",
+"title": "Ảnh Sketch To Reality",
+"tags": [
+"series",
+"quy trình"
+],
+"aliases": [
+"sketch to reality",
+"ban ve va anh that",
+"sketch real"
+],
+"action": null,
+"topic": "workflow",
+"body": "Cần hai ảnh: bản vẽ (sketch) và ảnh thật của cùng mẫu. Chọn hai ảnh ở Bước 1, mở Series page → From Sketch To Reality, gán sketch vào ô trái, ảnh thật vào ô phải."
+},
+{
+"id": "wf-production-details",
+"title": "Ảnh Production Details",
+"tags": [
+"series",
+"quy trình"
+],
+"aliases": [
+"production details",
+"chi tiet san xuat",
+"chu thich tron"
+],
+"action": null,
+"topic": "workflow",
+"body": "Một ảnh cận sản phẩm và ba chú thích tròn chỉ chi tiết (đường smock, thêu tay, cúc bọc…). Sửa ba dòng chữ chú thích trong mục Chữ; kéo ảnh để chi tiết nằm gần các chấm."
+},
+{
+"id": "wf-ready-to-ship",
+"title": "Ảnh Ready To Ship",
+"tags": [
+"series",
+"quy trình"
+],
+"aliases": [
+"ready to ship",
+"hang co san",
+"giao ngay"
+],
+"action": null,
+"topic": "workflow",
+"body": "Dùng cho hàng có sẵn giao ngay: tiêu đề READY TO SHIP, dòng phụ ghi size và số lượng thật đang có. Không ghi số lượng nếu chưa chắc."
+},
+{
+"id": "wf-qa",
+"title": "Ảnh Q&A",
+"tags": [
+"series",
+"quy trình"
+],
+"aliases": [
+"q&a",
+"hoi dap",
+"cau hoi thuong gap"
+],
+"action": null,
+"topic": "workflow",
+"body": "Mẫu Q&A (UK loạt Q&A) là trang chữ: một câu hỏi khách hay hỏi và câu trả lời ngắn từ số liệu đã chốt (MOQ, thời gian, mock-up, size). Mỗi ảnh một câu hỏi."
+},
+{
+"id": "wf-how-to-order",
+"title": "Ảnh How to order",
+"tags": [
+"series",
+"quy trình"
+],
+"aliases": [
+"how to order",
+"cach dat hang",
+"4 buoc"
+],
+"action": null,
+"topic": "workflow",
+"body": "Bốn bước: gửi ý tưởng hoặc sketch → nhận mock-up 2D miễn phí → duyệt mẫu và đặt MOQ 20 chiếc/mẫu → sản xuất 45–60 ngày và giao. Giữ đúng bốn bước này, không thêm cam kết."
+},
+{
+"id": "wf-tet",
+"title": "Chuẩn bị cho Tết và lễ Việt Nam",
+"tags": [
+"quy trình",
+"lịch"
+],
+"aliases": [
+"tet",
+"nghi tet",
+"bao khach nghi",
+"lich nghi"
+],
+"action": null,
+"topic": "workflow",
+"body": "Khách nước ngoài không biết lịch Tết: đăng một bài báo lịch nghỉ xưởng trước 3–4 tuần và nhắc thời gian sản xuất cộng thêm. Tôi sẽ nhắc bạn khi gần Tết nếu bạn mở app."
+}
+]
+}

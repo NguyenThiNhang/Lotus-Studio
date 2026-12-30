@@ -61,7 +61,8 @@ function expandTerm(idx, q) {
 function kbSearch(idx, q, limit = 5) {
   const qs = [...new Set(viTokens(q))];
   if (!qs.length || !idx.docs.length) return [];
-  const N = idx.docs.length, k1 = 1.2, b = 0.75;
+  const N = idx.docs.length, k1 = 1.2, b = 0.4;   // b thấp: mục ngắn không được lợi quá nhiều
+  const nq = viTokens(q).join(' ');
   const score = new Map(), hits = new Map();
   for (const qt of qs) {
     for (const [t, w] of expandTerm(idx, qt)) {
@@ -74,7 +75,10 @@ function kbSearch(idx, q, limit = 5) {
       }
     }
   }
-  return [...score].map(([i, s]) => ({ doc: idx.docs[i], score: hits.get(i).size === qs.length ? s * 1.8 : s }))
+  // khớp đủ mọi từ hỏi ×1.8; tiêu đề hoặc alias chứa nguyên cụm hỏi ×1.6 (cụm lệnh/alias viết đúng thắng mục chỉ nhắc tới)
+  const phrase = i => { const d = idx.docs[i]; return nq.length >= 4 && (viTokens(d.title).join(' ').includes(nq) || (d.aliases || []).some(a => viTokens(a).join(' ').includes(nq))); };
+  // doc.weight (mặc định 1) hạ ưu tiên mục phụ (từng bước hướng dẫn) để mục viết tay thắng khi ngang điểm
+  return [...score].map(([i, s]) => ({ doc: idx.docs[i], score: s * (hits.get(i).size === qs.length ? 1.8 : 1) * (phrase(i) ? 1.6 : 1) * (idx.docs[i].weight || 1) }))
     .sort((a, b) => b.score - a.score).slice(0, limit);
 }
 /** Trả lời: một mục khi vượt trội (≥1.5× mục nhì) hoặc chỉ có một; nhiều (≤3) khi sít sao; không khi trống. */
@@ -83,4 +87,53 @@ function kbAnswer(idx, q) {
   if (!r.length) return { kind: 'none' };
   if (r.length === 1 || r[0].score >= 1.5 * r[1].score) return { kind: 'one', doc: r[0].doc };
   return { kind: 'many', docs: r.map(x => x.doc) };
+}
+
+/* ---- Mục sinh lúc chạy từ dữ liệu của app, nên luôn khớp app: mùa lễ và câu chữ theo mùa, bảng màu, bố cục, kiểu chữ,
+   hoạ tiết, chủ đề hướng dẫn (và từng bước), mã lỗi của Lotus Bot, loạt bài UK, khổ. Thiếu dữ liệu nào thì bỏ qua phần đó. ---- */
+const KB_UK_SERIES = ['Teaser', 'Full image', 'Letter', 'Photo + caption', 'Why choose', 'USP', 'CTA', 'Q&A', 'How to order', 'QC', 'Product',
+  'Common problems', 'Sourcing', 'Collage', 'In store', 'Story', 'Collection', 'Swatches'];
+const KB_SERIES_HINT = { Teaser: 'bài nhá hàng trước bộ sưu tập', 'Full image': 'một ảnh toàn khung, chữ ít', Letter: 'thư ngỏ gửi boutique', 'Photo + caption': 'ảnh kèm chú thích ngắn',
+  'Why choose': 'vì sao chọn Lotus', USP: 'điểm mạnh riêng (tay nghề, MOQ, mock-up)', CTA: 'lời mời nhắn WhatsApp', 'Q&A': 'một câu hỏi, một câu trả lời', 'How to order': 'bốn bước đặt hàng',
+  QC: 'kiểm tra chất lượng', Product: 'giới thiệu một sản phẩm', 'Common problems': 'vấn đề boutique hay gặp và cách Lotus xử lý', Sourcing: 'tìm xưởng và nguồn vải', Collage: 'ghép nhiều ảnh',
+  'In store': 'sản phẩm trên kệ cửa hàng khách', Story: 'kể chuyện kiểu ghi chú iPhone', Collection: 'bộ sưu tập (Blush in Bloom)', Swatches: 'bảng mẫu vải' };
+function kbRuntimeDocs() {
+  // const/let ở mức script không nằm trên globalThis, nên đọc từng tên bằng typeof
+  const g = {
+    MARKETS: typeof MARKETS !== 'undefined' ? MARKETS : null, SK_NAMES: typeof SK_NAMES !== 'undefined' ? SK_NAMES : null, TS_NAMES: typeof TS_NAMES !== 'undefined' ? TS_NAMES : null,
+    DC_NAMES: typeof DC_NAMES !== 'undefined' ? DC_NAMES : null, BOT_HELP: typeof BOT_HELP !== 'undefined' ? BOT_HELP : null, BOT_ERRORS: typeof BOT_ERRORS !== 'undefined' ? BOT_ERRORS : null,
+    FORMATS: typeof FORMATS !== 'undefined' ? FORMATS : null,
+  };
+  const out = [], push = d => out.push({ tags: [], aliases: [], action: null, topic: 'app-data', ...d });
+  const markets = g.MARKETS || {};
+  for (const [mid, m] of Object.entries(markets)) {
+    const M = mid.toUpperCase();
+    for (const [sid, s] of Object.entries(m.seasons || {})) {
+      if (sid === 'all') continue;
+      push({ id: `season-${mid}-${sid}`, title: `Mùa ${s.name} (${M})`, tags: ['mùa', mid], aliases: [`${sid} ${mid}`, `${viNorm(s.name)} ${mid}`, 'mua le'],
+        body: `Tiêu đề gợi ý: ${(s.heads || []).join(' · ')}. Dòng phụ: ${(s.subs || []).join(' · ')}. Dòng nhỏ trên: ${(s.tops || []).join(' · ')}. Bảng màu đi kèm: ${(s.pals || []).join(', ')}. Chọn trong "Thị trường, khổ và tông màu" khi đang ở ${M}.` });
+    }
+    for (const t of m.themes || []) push({ id: `theme-${mid}-${t.id}`, title: `Tông màu ${t.name} (${M})`, tags: ['màu', mid], aliases: [`${viNorm(t.name)} ${mid}`, `bang mau ${t.id}`],
+      body: `Nền ${t.bg}, chữ ${t.fg}, nhấn ${t.accent}${t.dark ? ', nền tối (dùng logo trắng)' : ''}. Áp cho nhóm Khám phá và Series page; mẫu Canva giữ màu gốc.` });
+    const lines = m.lines || [], subs = m.subs || [], tops = m.tops || [];
+    if (lines.length) push({ id: `copy-${mid}-lines`, title: `Câu tiêu đề có sẵn (${M})`, tags: ['nội dung', mid], aliases: [`tieu de ${mid}`, `cau co san ${mid}`], body: lines.join(' · ') });
+    if (subs.length) push({ id: `copy-${mid}-subs`, title: `Dòng phụ có sẵn (${M})`, tags: ['nội dung', mid], aliases: [`dong phu ${mid}`, `sub ${mid}`], body: subs.join(' · ') });
+    if (tops.length) push({ id: `copy-${mid}-tops`, title: `Dòng nhỏ trên có sẵn (${M})`, tags: ['nội dung', mid], aliases: [`dong nho ${mid}`, `kicker ${mid}`], body: tops.join(' · ') });
+  }
+  for (const [k, v] of Object.entries(g.SK_NAMES || {})) push({ id: `layout-${k}`, title: `Bố cục ${v}`, tags: ['bố cục', 'khám phá'], aliases: [viNorm(v), `bo cuc ${k}`],
+    body: `Bố cục "${v}" trong nhóm Khám phá. Đổi riêng bố cục bằng nút ở mục "Đổi từng phần của mẫu", hoặc 🎲 để đổi cả mẫu.` });
+  for (const [k, v] of Object.entries(g.TS_NAMES || {})) push({ id: `textstyle-${k}`, title: `Kiểu chữ ${v}`, tags: ['kiểu chữ', 'khám phá'], aliases: [viNorm(v), `kieu chu ${k}`],
+    body: `Kiểu chữ "${v}" trong nhóm Khám phá: cách xếp tiêu đề, dòng phụ và dòng nhỏ trên. Đổi riêng kiểu chữ ở mục "Đổi từng phần của mẫu".` });
+  for (const [k, v] of Object.entries(g.DC_NAMES || {})) push({ id: `decor-${k}`, title: `Hoạ tiết ${v}`, tags: ['hoạ tiết', 'khám phá'], aliases: [viNorm(v), `hoa tiet ${k}`],
+    body: `Hoạ tiết "${v}" vẽ quanh ảnh hoặc nền trong nhóm Khám phá. Lấy cảm hứng từ vải và đường smock của Lotus. Đổi riêng ở mục "Đổi từng phần của mẫu".` });
+  for (const [k, h] of Object.entries(g.BOT_HELP || {})) {
+    push({ id: `help-${k}`, title: h.title, tags: ['hướng dẫn'], aliases: [viNorm(h.title), `huong dan ${k}`], action: `help:${k}`, weight: 0.9, body: (h.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n') });
+    (h.steps || []).forEach((s, i) => push({ id: `help-${k}-${i + 1}`, title: `${h.title}: bước ${i + 1}`, tags: ['hướng dẫn'], aliases: [viNorm(s).slice(0, 40), `${viNorm(h.title)} buoc ${i + 1}`], action: `help:${k}`, weight: 0.6, body: s }));
+  }
+  for (const [code, [quip, how]] of Object.entries(g.BOT_ERRORS || {})) push({ id: `error-${code}`, title: `Lỗi ${code.replace(/_/g, ' ')}`, tags: ['lỗi', 'bot'], aliases: [`loi ${code.replace(/_/g, ' ')}`, code], body: `${quip} ${how}` });
+  if (g.MARKETS) for (const s of KB_UK_SERIES) push({ id: `series-uk-${viNorm(s).replace(/[^a-z0-9]+/g, '-')}`, title: `Loạt bài ${s} (UK)`, tags: ['canva', 'uk', 'loạt'], aliases: [viNorm(s), `loat ${viNorm(s)}`],
+    body: `Loạt "${s}" trong kho mẫu Canva UK: ${KB_SERIES_HINT[s] || ''}. Bấm tên loạt ở dãy nút trên kho mẫu, hoặc bảo tôi "mở loạt ${s}".` });
+  for (const [k, [w, h]] of Object.entries(g.FORMATS || {})) push({ id: `format-${k.replace(':', '-')}`, title: `Khổ ${k} (${w}×${h})`, tags: ['khổ'], aliases: [`kho ${k}`, `${w}x${h}`],
+    body: `Khổ ${k}: ${w}×${h}, xuất gấp đôi (${w * 2}×${h * 2}). ${k === '4:5' ? 'Khổ chuẩn bài đăng của Lotus.' : k === '9:16' ? 'Cho story và Reels.' : 'Ảnh vuông.'}` });
+  return out;
 }

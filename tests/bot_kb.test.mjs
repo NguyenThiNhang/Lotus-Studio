@@ -44,3 +44,36 @@ test('kbAnswer: một / nhiều / không', () => {
   assert.equal(g.kbAnswer(idx, 'cho tôi với').kind, 'none');
   assert.equal(g.kbAnswer(idx, 'xyzxyz').kind, 'none');
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const KB = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kb', 'kb.json'), 'utf8'));
+
+test('kb.json: ≥170 mục, id duy nhất, mỗi mục ≥2 aliases', () => {
+  assert.ok(KB.docs.length >= 170, 'docs ' + KB.docs.length);
+  assert.equal(new Set(KB.docs.map(d => d.id)).size, KB.docs.length);
+  for (const d of KB.docs) assert.ok(d.aliases.length >= 2 && d.body && d.title, d.id);
+  assert.match(KB.version, /^[0-9a-f]{8}$/);
+});
+
+test('kbRuntimeDocs sinh ≥100 mục từ dữ liệu app; cộng kb.json ≥300', () => {
+  const g2 = loadSrc(['brand.js', 'gen.js', 'bot.js', 'lotus_bot.js', 'bot_kb.js'], ['kbRuntimeDocs', 'kbIndex', 'kbSearch']);
+  const rt = [...g2.kbRuntimeDocs()];
+  assert.ok(rt.length >= 100, 'runtime ' + rt.length);
+  assert.equal(new Set(rt.map(d => d.id)).size, rt.length);
+  for (const d of rt) assert.ok(d.id && d.title && d.body && d.aliases.length >= 1, JSON.stringify(d).slice(0, 80));
+  const all = [...KB.docs, ...rt];
+  assert.ok(all.length >= 300, 'tổng ' + all.length);
+  const idx = g2.kbIndex(all);
+  assert.equal(g2.kbSearch(idx, 'bat chia se link')[0].doc.id, 'canva-share-link');
+  assert.equal(g2.kbSearch(idx, 'share link')[0].doc.id, 'canva-share-link');
+  assert.match(g2.kbSearch(idx, 'valentine us')[0].doc.id, /^season-us-valentine/);
+  assert.match(g2.kbSearch(idx, 'loi share required')[0].doc.id, /err-share-required|error-share_required/);
+  assert.match(g2.kbSearch(idx, 'hoa tiet gingham')[0].doc.id, /decor-gingham/);
+});
+
+test('kbRuntimeDocs không có dữ liệu app thì trả mảng rỗng, không ném lỗi', () => {
+  const g3 = loadSrc(['bot_kb.js'], ['kbRuntimeDocs']);
+  assert.deepEqual([...g3.kbRuntimeDocs()], []);
+});
