@@ -70,6 +70,7 @@ const KEY_HELP = [
   ['Ctrl + Z', 'Hoàn tác'], ['Ctrl + Y  /  Ctrl + Shift + Z', 'Làm lại'],
   ['Ctrl + S', 'Tải ảnh đang chỉnh (JPG 2160 px)'], ['Ctrl + C', 'Chép ảnh đang chỉnh để dán vào Zalo, Messenger, Word...'],
   ['Ctrl + X', 'Cắt ảnh gốc đang chọn khỏi danh sách (đã chép sẵn)'], ['Ctrl + V', 'Dán ảnh vừa chép / chụp màn hình vào danh sách'],
+  ['/', 'Hỏi hoặc giao việc cho Lotus Bot'], ['Ctrl + K', 'Bảng lệnh nhanh: gõ việc cần làm, Enter'],
   ['Ctrl + O', 'Chọn ảnh từ máy'], ['Delete', 'Bỏ miếng che mặt cuối'], ['Mũi tên', 'Dời ảnh (giữ Shift để dời nhanh)'],
   ['+  /  −', 'Phóng to / thu nhỏ ảnh'], ['R', 'Đổi mẫu ngẫu nhiên 🎲'], ['Esc', 'Đóng hộp thoại / quay lại chọn mẫu'], ['F1 hoặc ?', 'Bảng phím tắt này'],
   ['Trong hộp Thay vải', 'Ctrl+Z / Ctrl+Y: hoàn tác vùng chọn · Ctrl+A: chọn hết · W: đũa thần · B: cọ · Ctrl+V: dán ảnh vải · Ctrl+Enter: áp dụng · Esc: huỷ']];

@@ -122,6 +122,63 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16p
 .botBody h4 { font:600 17px Alice, Georgia, serif; color:var(--navy); margin:10px 0 4px; }
 .botBody ol { margin:0; padding-left:20px; } .botBody li { margin:6px 0; font-size:14px; }
 .botResult { margin-top:10px; }
+/* ---- Lotus Bot lõi: hộp 3 thẻ, chat, bảng lệnh, trí nhớ, tour, chấm gợi ý, tạm dừng/ẩn. Màu chỉ từ bảng Lotus; chuyển động 150–220 ms ease-out ---- */
+.botPanel { display:flex; flex-direction:column; padding:10px 12px 12px; animation:pop .2s ease-out; }
+.botPanel:focus-within { border-color:var(--pink-soft); }
+.botCtl { display:flex; gap:6px; justify-content:flex-end; margin:-2px 0 4px; }
+.btn.sm { min-height:30px; padding:4px 10px; font-size:12px; border-radius:8px; }
+.botTabs { display:flex; gap:2px; border-bottom:1px solid var(--line); margin:2px 0 8px; }
+.botTab { flex:1; border:0; background:transparent; color:var(--muted); font:600 14px Jost, sans-serif; padding:8px 4px 9px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; border-radius:8px 8px 0 0; transition:color .18s ease-out, background .18s ease-out; }
+.botTab:hover { color:var(--navy); background:var(--cream); } .botTab.on { color:var(--pink); border-bottom-color:var(--pink); }
+.botTab:focus-visible, .botInput:focus-visible, .botSend:focus-visible, .chip:focus-visible, .botPaletteInput:focus-visible, .botPaletteItem:focus-visible, .botHint:focus-visible { outline:2px solid var(--pink); outline-offset:2px; }
+.botPaneHost { flex:1; min-height:0; display:flex; flex-direction:column; }
+.botPane { display:flex; flex-direction:column; gap:6px; }
+.botChat { display:flex; flex-direction:column; gap:8px; max-height:min(40vh, 360px); min-height:140px; overflow:auto; padding:4px 2px; scroll-behavior:smooth; overscroll-behavior:contain; }
+.botMsg { display:flex; gap:8px; align-items:flex-end; max-width:92%; animation:pop .18s ease-out; }
+.botMsg .botAv { flex:0 0 28px; } .botMsg p { margin:0; padding:8px 12px; font-size:14px; line-height:1.45; border-radius:14px; white-space:pre-wrap; word-break:break-word; }
+.botMsg.bot p { background:var(--cream); color:var(--navy); border-bottom-left-radius:4px; }
+.botMsg.me { align-self:flex-end; flex-direction:row-reverse; } .botMsg.me p { background:var(--navy); color:#fff; border-bottom-right-radius:4px; }
+.botChips { display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 4px; }
+.chip { border:1px solid var(--line); background:var(--white); color:var(--navy); border-radius:99px; padding:5px 11px; font:500 13px Jost, sans-serif; cursor:pointer; min-height:30px; transition:background .18s ease-out, border-color .18s ease-out, transform .15s ease-out; }
+.chip:hover { background:var(--cream); border-color:var(--pink-soft); transform:translateY(-1px); } .chip:active { transform:none; }
+.botForm { display:flex; gap:6px; align-items:center; margin-top:2px; }
+.botInput { flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:99px; font:15px Jost, sans-serif; background:var(--white); color:var(--ink); transition:border-color .18s ease-out, box-shadow .18s ease-out; }
+.botInput:focus { outline:none; border-color:var(--pink); box-shadow:0 0 0 3px rgba(211,33,92,.12); }
+.botSend { min-height:40px; padding:0 14px; border-radius:99px; font-size:14px; }
+.botMem h4 { font:600 16px Alice, Georgia, serif; color:var(--navy); margin:8px 0 2px; }
+.botMem label { display:block; font-size:13px; color:var(--muted); margin:4px 0; } .botMem label .txt { margin-top:3px; }
+.botRem { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.botRem li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; background:var(--cream); border-radius:10px; font-size:14px; color:var(--navy); }
+.botRem .x, .botTourCard .x { border:0; background:transparent; color:var(--muted); font-size:20px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:6px; } .botRem .x:hover, .botTourCard .x:hover { color:var(--pink); background:var(--white); }
+.btn.danger { color:var(--err); border-color:rgba(180,35,24,.35); }
+/* bảng lệnh Ctrl+K */
+.botPaletteWrap { position:fixed; inset:0; z-index:70; display:flex; justify-content:center; align-items:flex-start; padding-top:min(14vh, 120px); }
+.botPaletteBack { position:absolute; inset:0; background:rgba(1,30,70,.35); backdrop-filter:blur(2px); animation:fade .18s ease-out; }
+@keyframes fade { from { opacity:0; } to { opacity:1; } }
+.botPalette { position:relative; width:min(560px, calc(100vw - 24px)); background:var(--white); border:1px solid var(--line); border-radius:16px; box-shadow:0 20px 60px rgba(1,30,70,.3); overflow:hidden; animation:pop .2s ease-out; }
+.botPaletteHead { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); background:var(--cream); }
+.botPaletteInput { flex:1; min-width:0; border:0; background:transparent; font:16px Jost, sans-serif; color:var(--ink); padding:6px 0; } .botPaletteInput:focus { outline:none; }
+.botPaletteHead kbd { font:11px Jost, sans-serif; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:2px 6px; background:var(--white); }
+.botPaletteList { max-height:min(50vh, 420px); overflow:auto; padding:6px; display:flex; flex-direction:column; gap:2px; }
+.botPaletteList .sub { padding:12px; margin:0; }
+.botPaletteItem { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:transparent; color:var(--navy); padding:10px 12px; border-radius:10px; font:15px Jost, sans-serif; cursor:pointer; transition:background .15s ease-out; }
+.botPaletteItem small { color:var(--muted); font-size:12px; white-space:nowrap; }
+.botPaletteItem:hover, .botPaletteItem.on { background:var(--cream-2); } .botPaletteItem.on { box-shadow:inset 3px 0 0 var(--pink); }
+/* tour: đèn rọi khoét lỗ + thẻ lời */
+.botSpot { position:fixed; z-index:65; border-radius:12px; box-shadow:0 0 0 9999px rgba(1,30,70,.55), 0 0 0 3px var(--pink-soft); pointer-events:none; transition:left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out; }
+.botTourCard { position:fixed; z-index:66; width:min(340px, calc(100vw - 16px)); background:var(--white); border:1px solid var(--line); border-radius:16px; padding:12px 12px 10px; box-shadow:0 16px 48px rgba(1,30,70,.3); animation:pop .2s ease-out; transition:left .22s ease-out, top .22s ease-out; }
+.botTourTop { display:flex; gap:10px; align-items:flex-start; } .botTourTop .botAv { flex:0 0 40px; }
+.botTourTop p { flex:1; margin:0; font-size:14px; line-height:1.45; color:var(--navy); background:var(--cream); border-radius:14px 14px 14px 4px; padding:8px 12px; }
+.botTourFoot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; } .botTourFoot small { color:var(--muted); font-size:12px; }
+.botTourFoot .bar { margin:0; } .botTourFoot .btn { min-height:36px; padding:6px 14px; font-size:14px; }
+/* chấm gợi ý lần đầu */
+.botHint { position:fixed; z-index:59; width:14px; height:14px; border-radius:50%; border:2px solid var(--white); background:var(--pink); cursor:pointer; padding:0; box-shadow:0 0 0 0 rgba(211,33,92,.5); animation:pulse 2s ease-out infinite; transition:left .2s ease-out, top .2s ease-out; }
+@keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(211,33,92,.45); } 70% { box-shadow:0 0 0 10px rgba(211,33,92,0); } 100% { box-shadow:0 0 0 0 rgba(211,33,92,0); } }
+/* tạm dừng: bot đứng im; ẩn 24 giờ: không thấy linh vật, nút, chấm */
+body.botPaused .botMascot *, body.botPaused .botFab *, body.botPaused .botHint { animation:none !important; transition:none !important; }
+body.botHidden .botFab, body.botHidden #botMascot, body.botHidden .botHint { display:none !important; }
+@media (prefers-reduced-motion: reduce) { .botPanel, .botMsg, .botPalette, .botPaletteBack, .botTourCard, .botHint { animation:none; } .botSpot, .botTourCard, .botHint, .chip, .botTab, .botInput { transition:none; } .botChat { scroll-behavior:auto; } }
+@media (max-width:600px) { .botPanel { right:0; left:0; bottom:0; width:auto; max-height:min(82vh, 100dvh); border-radius:18px 18px 0 0; border-bottom:0; padding-bottom:max(12px, env(safe-area-inset-bottom)); } .botFab span { display:none; } .botFab { padding:6px; } .botChat { max-height:46vh; } .botPaletteWrap { padding-top:8px; } }
 @media (min-width:900px) { .editorWrap { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; } }
 @media (max-width:480px) { .range { grid-template-columns:100px 1fr 34px; } header img { height:28px; } header .name { font-size:18px; } }
 </style>

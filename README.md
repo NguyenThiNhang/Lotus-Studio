@@ -68,6 +68,28 @@ Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới v
   trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Sale không phải đăng nhập gì. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
   `worker/README.md`.
 
+- **Hỏi và giao việc (không AI)**: hộp Lotus Bot có 3 thẻ **Hỏi · Hướng dẫn · Trí nhớ** (nút nổi, phím `/`). Thẻ *Hỏi* là ô chat:
+  gõ có dấu hay không dấu đều hiểu. Hỏi thì bot tra **kho kiến thức** 170 mục (`kb/*.md` → `kb/kb.json` qua `py -X utf8 tools/build_kb.py`,
+  cộng mục sinh tự động từ dữ liệu app: mùa, tông màu, bố cục, kiểu chữ, hoạ tiết, lỗi, 18 bộ sưu tập UK) bằng BM25 tự viết có
+  sửa lỗi gõ một ký tự (`src/bot_kb.js`); trả lời kèm chip 👍/👎, *Mở hướng dẫn*, *Làm luôn*. Giao việc thì bot khớp 46 **ý định**
+  (`src/bot_intents.json`: đổi thị trường/khổ/tông, 🎲, mở mục, bật/tắt WhatsApp, chọn logo, tải N ảnh, PPTX, điền Canva, tìm mẫu,
+  xoá ảnh, hoàn tác, chép ảnh, nhắc việc, mục tiêu, huy hiệu, macro, tạm dừng/ẩn…) rồi gọi hàm của app (`src/bot_actions.js`); thiếu
+  thông tin thì hỏi lại bằng chip, việc phá hoại (xoá ảnh, xoá trí nhớ) hay tải > 12 ảnh thì xác nhận trước (`src/bot_chat.js`).
+- **Bảng lệnh Ctrl+K** (`src/bot_palette.js`): gõ vài chữ, mũi tên, Enter; gom mọi hành động, chủ đề hướng dẫn, tour và macro.
+  **Macro**: "ghi macro sáng" → làm vài lệnh qua bot → "dừng ghi" → "chạy macro sáng" phát lại (bỏ qua lệnh phá hoại).
+- **Trí nhớ trên máy** (`src/bot_memory.js`): một khoá `localStorage` (`lotus-bot:mem`), không gửi đi đâu, không lưu ảnh hay số
+  điện thoại. Nhớ việc đã làm (ảnh tải, lần điền Canva, PPTX), chủ đề đã giải thích, câu chưa trả lời được, phản hồi, macro, mục tiêu
+  ảnh mỗi ngày, streak (có một lần đóng băng mỗi 7 ngày), 14 huy hiệu, nhắc việc trong app (nổ khi app đang mở), nỗi sợ bị ném.
+  Thẻ *Trí nhớ* có **Xuất trí nhớ** (file `lotus-bot-memory.json`) và **Nhập trí nhớ** để mang sang máy khác; file sai hoặc khác
+  phiên bản bị từ chối, trí nhớ cũ giữ nguyên. **Xoá trí nhớ** quên sạch.
+- **Sự sống** (`src/bot_life.js`): lời theo giờ (sáng gợi lên bài UK, tối gợi US), lễ Việt (Tết, 8/3, 20/10, Trung thu…), rảnh tay
+  20 giây, quay lại tab, vừa copy; tâm trạng theo ngày (chưa đủ mục tiêu thì càng về chiều càng lo, đủ thì thư giãn); ngủ 23h–6h;
+  báo cáo "khi bạn đi vắng" sau 6 giờ; mỗi lời có ưu tiên và thời gian nghỉ để không lải nhải.
+- **Tour và nhắc nhẹ** (`src/bot_tour.js`): tour *lần đầu* và *điền Canva* bằng đèn rọi tự viết (bước thiếu phần tử thì bỏ qua, Esc
+  thoát, ←/→ chuyển); chấm hồng gợi ý lần đầu có nút *Đã hiểu*; nhắc nhẹ mỗi loại một lần mỗi phiên (ở một mục quá một phút, lỗi
+  hai lần, rời đi khi chưa tải ảnh). Sale có quyền **⏸ Tạm dừng** (bot đứng im, không trêu, không né) và **Ẩn 24 giờ** ngay đầu hộp;
+  phím `/` hoặc Ctrl+K gọi lại.
+
 Ngoài ra vẫn có **⬇ Tải PPTX nhiều lớp**: file `.pptx` một slide 1080×1350, mỗi lớp giữ riêng (chữ là text box đúng
 font/cỡ/màu/căn lề, ảnh là picture, hình đơn giản là shape). Kéo vào trang chủ Canva là có thiết kế sửa được, không cần Lotus Bot.
 
@@ -87,6 +109,7 @@ Bấm **⌨ Phím tắt** trong trình chỉnh (hoặc F1, `?`) để xem bảng
 | Ctrl+X | Cắt ảnh gốc đang chọn khỏi danh sách (đã chép sẵn) |
 | Ctrl+V | Dán ảnh vừa chép / ảnh chụp màn hình vào danh sách |
 | Ctrl+O | Chọn ảnh từ máy |
+| `/` · Ctrl+K | Hỏi Lotus Bot · bảng lệnh nhanh (gõ việc cần làm, Enter) |
 | Mũi tên, + / − | Dời ảnh (Shift: nhanh), phóng to / thu nhỏ |
 | R · Delete · Esc | Mẫu ngẫu nhiên · bỏ miếng che mặt cuối · quay lại / đóng |
 | Trong Thay vải | Ctrl+Z/Y vùng chọn, Ctrl+A chọn hết, W đũa thần, B cọ, Ctrl+V dán ảnh vải, Ctrl+Enter áp dụng, Esc huỷ |
