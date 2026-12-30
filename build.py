@@ -31,7 +31,7 @@ def main():
     logos = {k: uri(A / f"logo-lotus-{k}.png", "image/png") for k in ("pink", "navy", "gold", "white")}
     icon = uri(A / "icon.png", "image/png")
     html = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
-    src = {m: (ROOT / "src" / f).read_text(encoding="utf-8") for m, f in (("/*__BRAND__*/", "brand.js"), ("/*__STUDIO__*/", "studio.js"), ("/*__GEN__*/", "gen.js"), ("/*__SERIES__*/", "series.js"), ("/*__FABRIC__*/", "fabric.js"), ("/*__KEYS__*/", "keys.js"))}
+    src = {m: (ROOT / "src" / f).read_text(encoding="utf-8") for m, f in (("/*__BRAND__*/", "brand.js"), ("/*__STUDIO__*/", "studio.js"), ("/*__GEN__*/", "gen.js"), ("/*__SERIES__*/", "series.js"), ("/*__FABRIC__*/", "fabric.js"), ("/*__BLUR__*/", "blur.js"), ("/*__KEYS__*/", "keys.js"))}
     for m in ("/*__LOGOS__*/", "/*__ICON__*/", "/*__FONTS__*/", *src):
         assert m in html, m
     assert "</script" not in "".join(src.values()).lower(), "mã không được chứa thẻ </script>"
