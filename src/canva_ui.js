@@ -95,7 +95,7 @@ async function canvaGallery() {
   const search = el('input', { type: 'search', className: 'txt', placeholder: 'Tìm chữ trong mẫu (vd q&a, order, collection)…', value: CV.q, ariaLabel: 'Tìm mẫu' });
   view.append(el('div', {},
     marketChips(), waField(() => photos()),
-    el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }),
+    el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }, typeof helpButton === 'function' ? helpButton('canva-gallery') : ''),
     el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp.' }),
     catChips(), seriesBar, el('div', { className: 'bar' }, search, mkBtn('🎲 Mẫu bất kỳ', randomCanva, 'btn')), status, grid));
   status.textContent = 'Đang nạp kho mẫu…';

@@ -29,7 +29,7 @@ export function stubCanvas(w = 1, h = 1) {
 function stubEl(tag) {
   if (tag === 'canvas') return stubCanvas();
   const kids = [];
-  const e = { tagName: tag, style: { cssText: '' }, children: kids, textContent: '', value: '', checked: false, files: [],
+  const e = { tagName: tag, style: { cssText: '' }, children: kids, textContent: '', innerHTML: '', className: '', ariaLabel: '', title: '', value: '', checked: false, files: [],
     append: (...k) => kids.push(...k), appendChild: k => kids.push(k), replaceChildren: (...k) => kids.splice(0, kids.length, ...k), remove: noop,
     setAttribute: noop, getAttribute: () => null, addEventListener: noop, removeEventListener: noop, querySelector: () => null, querySelectorAll: () => [],
     focus: noop, click: noop, getBoundingClientRect: () => ({ width: 100, height: 100, left: 0, top: 0 }), setPointerCapture: noop, scrollIntoView: noop, classList: { add: noop, remove: noop, toggle: noop } };

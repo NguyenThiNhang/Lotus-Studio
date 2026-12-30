@@ -262,7 +262,7 @@ function waField(onChange) {
   const on = el('input', { type: 'checkbox', checked: PREF.wa });
   let tmr; const apply = () => { PREF.waNumber = num.value.trim(); PREF.waName = name.value.trim(); PREF.wa = on.checked; savePref(); if (PS.spec) { PS.spec.waNumber = PREF.waNumber; PS.spec.waName = PREF.waName; PS.spec.wa = PREF.wa; } clearTimeout(tmr); tmr = setTimeout(onChange, 350); };
   num.oninput = name.oninput = apply; on.onchange = apply;
-  return el('div', { className: 'field waBox' }, el('label', { textContent: 'Số WhatsApp của bạn (in lên ảnh)' }), num,
+  return el('div', { className: 'field waBox' }, el('label', { textContent: 'Số WhatsApp của bạn (in lên ảnh)' }, typeof helpButton === 'function' ? helpButton('whatsapp') : ''), num,
     el('label', { textContent: 'Tên sale (US in "Ms. Tên", UK chỉ in số)' }), name,
     el('div', { className: 'ticks' }, el('label', {}, on, ' In số này lên ảnh')),
     el('p', { className: 'sub', textContent: 'Mỗi người tự nhập số và tên của mình. App nhớ trên máy này và giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống số thì ảnh không có WhatsApp.' }));
@@ -318,7 +318,9 @@ function chips(items, current, onPick, label) {
   items.forEach(([v, t, sw]) => { const b = el('button', { type: 'button' }, ...(sw ? [el('i', { className: 'sw', style: `background:${sw}` })] : []), t); b.setAttribute('aria-pressed', v === current); b.onclick = () => onPick(v); bar.append(b); });
   return bar;
 }
-const groupBox = (title, open, ...kids) => { const d = el('details', { className: 'card', open }); d.append(el('summary', { textContent: title }), ...kids); return d; };
+const groupBox = (title, open, ...kids) => { const d = el('details', { className: 'card', open }); const sm = el('summary', { textContent: title }); const topic = GROUP_HELP[title.replace(/ \(.*$/, '')]; if (topic && typeof helpButton === 'function') sm.append(helpButton(topic)); d.append(sm, ...kids); return d; };
+/* Tiêu đề mục → chủ đề hướng dẫn của Lotus Bot (nút "?" trên summary). */
+const GROUP_HELP = { 'Ảnh': 'editor-photo', 'Ảnh trong mẫu': 'editor-photo', 'Mẫu này không có ô ảnh': 'editor-photo', 'Chữ': 'editor-text', 'Logo và WhatsApp': 'logo', 'Che mặt bé': 'cover', 'Thị trường': 'market' };
 const themeChips = (cur, pick) => chips(THEMES.map(t => [t.id, t.name, t.paper === '#FFFFFF' ? t.ink : t.paper]), cur, pick, 'Tông màu');
 const formatChips = (cur, pick) => chips(Object.keys(FORMATS).map(k => [k, k === '4:5' ? '4:5 Dọc' : k === '1:1' ? '1:1 Vuông' : '9:16 Story']), cur, pick, 'Khổ ảnh');
 
@@ -332,7 +334,7 @@ async function photos() {
     try { for (const f of list) { if (isHeic(f)) msg.replaceChildren(el('p', { textContent: 'Đang đổi ảnh HEIC ' + f.name + ' sang JPG...' })); PS.photos.push(new Photo(f.name, await readPhoto(f))); } PS.spec = null; photos(); }
     catch (e) { msg.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: e.message })); }
   };
-  const upload = el('label', { className: 'drop', htmlFor: 'files' }, el('b', { textContent: PS.photos.length ? '+ Thêm ảnh' : 'Bước 1: chọn ảnh sản phẩm của bạn' }), el('span', { textContent: 'JPG, PNG hoặc HEIC · tối đa 12 ảnh · ảnh xử lý ngay trên máy, không gửi đi đâu' }), input);
+  const upload = el('label', { className: 'drop', htmlFor: 'files' }, el('b', { textContent: PS.photos.length ? '+ Thêm ảnh' : 'Bước 1: chọn ảnh sản phẩm của bạn' }, typeof helpButton === 'function' ? helpButton('photos') : ''), el('span', { textContent: 'JPG, PNG hoặc HEIC · tối đa 12 ảnh · ảnh xử lý ngay trên máy, không gửi đi đâu' }), input);
   if (!PS.photos.length) { view.replaceChildren(upload, msg); return; }
   await loadAssets();
   const strip = el('div', { className: 'strip' }, ...PS.photos.map((p, i) => { const d = el('div', { className: 'mini' }), c = mkCanvas(84, 84); const k = Math.max(84 / p.lo.width, 84 / p.lo.height); c.getContext('2d').drawImage(p.lo, (84 - p.lo.width * k) / 2, (84 - p.lo.height * k) / 2, p.lo.width * k, p.lo.height * k);
@@ -372,7 +374,7 @@ function explore() {
   view.append(el('div', {},
     marketChips(), waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
-    el('h3', { textContent: `Bước 2: chọn mẫu — hơn ${fmtN(genCount())} kiểu kết hợp, cuộn mãi không hết` }),
+    el('h3', { textContent: `Bước 2: chọn mẫu — hơn ${fmtN(genCount())} kiểu kết hợp, cuộn mãi không hết` }, typeof helpButton === 'function' ? helpButton('templates') : ''),
     el('p', { className: 'sub', textContent: `${SK_IDS.length} bố cục × ${SHAPES_BOX.length + 2} hình cắt ảnh × ${TEXT_STYLES.length} kiểu chữ × ${DECORS.length} hoạ tiết × ${THEMES.length} bảng màu × 4 font, theo mùa lễ. Bấm vào mẫu để chỉnh; trong lúc chỉnh có nút đổi riêng từng phần.` }),
     chips(Object.entries(SEASONS).map(([k, v]) => [k, v.name]), PS.season, v => { PS.season = v; savePref(); photos(); }, 'Mùa lễ'),
     formatChips(PS.format, v => { PS.format = v; savePref(); photos(); }),
@@ -392,7 +394,7 @@ function gallery() {
   view.append(el('div', {},
     marketChips(), waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
-    el('h3', { textContent: `Bước 2: chọn mẫu (${tpl().length} bố cục × ${THEMES.length} tông màu = ${tpl().length * THEMES.length} mẫu)` }),
+    el('h3', { textContent: `Bước 2: chọn mẫu (${tpl().length} bố cục × ${THEMES.length} tông màu = ${tpl().length * THEMES.length} mẫu)` }, typeof helpButton === 'function' ? helpButton('templates') : ''),
     formatChips(PS.format, v => { PS.format = v; savePref(); photos(); }),
     themeChips(PS.theme, v => { PS.theme = v; savePref(); photos(); }),
     catChips(),
@@ -482,4 +484,6 @@ async function exportMany(specs, out) {
   } catch (e) { out.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Không tạo được ảnh: ' + e.message })); }
 }
 
-window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink; photos(); });
+window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink;
+  if (typeof botSvg === 'function') { const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Lotus Bot'; m.style.cursor = 'pointer'; m.onclick = () => openBot(''); } document.body.append(botFab()); }
+  photos(); });
