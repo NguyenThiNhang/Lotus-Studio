@@ -5,25 +5,7 @@
 const FORMATS = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
 const EXPORT_W = 1920;   // kho content KE dùng ảnh 1920 px
 
-// Màu chỉ lấy từ BRAND.md mục 2. font: 'social' = Montserrat (ảnh kho content), 'lux' = Cormorant + Jost (website)
-const THEMES = [
-  { id: 'ke', name: 'KE trắng', paper: '#FFFFFF', ink: '#1259A2', accent: '#0A7A12', font: 'social' },
-  { id: 'logo', name: 'Màu logo', paper: '#FFFFFF', ink: '#243F93', accent: '#438D41', font: 'social' },
-  { id: 'pink', name: 'Hồng phấn', paper: '#FBE9EC', ink: '#243F93', accent: '#438D41', font: 'social' },
-  { id: 'sage', name: 'Xanh xám', paper: '#E8EFE6', ink: '#1B2A4A', accent: '#438D41', font: 'social' },
-  { id: 'green', name: 'Xanh lá KE', paper: '#438D41', ink: '#FFFFFF', accent: '#FBF8F3', font: 'social', dark: true },
-  { id: 'xmas', name: 'Giáng sinh', paper: '#FFFFFF', ink: '#C84840', accent: '#438D41', font: 'social' },
-  { id: 'cream', name: 'Kem vàng', paper: '#FBF8F3', ink: '#1B2A4A', accent: '#B98E4C', font: 'lux' },
-  { id: 'navy', name: 'Navy sang', paper: '#1B2A4A', ink: '#FFFFFF', accent: '#D9BD86', font: 'lux', dark: true },
-];
-const FONTS = {
-  social: { head: '800 {s}px Montserrat, Arial, sans-serif', sub: 'italic 600 {s}px Montserrat, Arial, sans-serif', upper: true },
-  lux: { head: '600 {s}px "Cormorant Garamond", Georgia, serif', sub: 'italic 500 {s}px "Cormorant Garamond", Georgia, serif', upper: false },
-};
-// Câu chữ chỉ lấy từ BRAND.md mục 5. Câu khác do người dùng tự gõ.
-const LINES = ['NEW UPDATE', '100% HAND SMOCKING', 'HAND SMOCKING & EMBROIDERY', 'FREE 2D MOCK-UP', 'LOW MOQ · 15 PCS/STYLE', 'SHARE YOUR IDEAS WITH US', 'DIRECT FROM OUR FACTORY', 'SAMPLE & BULK PRODUCTION', 'CUSTOM YOUR COLLECTION', 'WHOLESALE SMOCKED CLOTHING'];
-const SUBS = ['You dream it - We smock it', 'For Smocked Clothing', 'Stitching sustainability into every thread', 'Worldwide shipping via FedEx/UPS', 'k-embroidery.com'];
-const TOPS = ['New Update', 'New Collection', 'Made to order'];
+// Màu, font, câu chữ: THEMES/FONTS/LINES/SUBS/TOPS đến từ src/brand.js theo thị trường đang chọn (setMarket).
 const FILTERS = {
   'Gốc': {}, 'Sáng sạch': { gain: 1.08, sat: .96, con: 1.02 }, 'Ấm': { warm: .035, sat: 1.1, con: 1.05 }, 'Mềm': { gain: 1.04, sat: .9, con: .94 },
   'Tương phản': { con: 1.18, sat: 1.05 }, 'Đậm màu': { sat: 1.22, con: 1.05 }, 'Pastel': { sat: .8, con: .95, gain: 1.06 }, 'Mát nhẹ': { warm: -.03, sat: .98 },
@@ -355,7 +337,7 @@ function explore() {
   view.append(el('div', {},
     waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
-    el('h3', { textContent: `Bước 2: chọn mẫu — hơn ${fmtN(GEN_COUNT)} kiểu kết hợp, cuộn mãi không hết` }),
+    el('h3', { textContent: `Bước 2: chọn mẫu — hơn ${fmtN(genCount())} kiểu kết hợp, cuộn mãi không hết` }),
     el('p', { className: 'sub', textContent: `${SK_IDS.length} bố cục × ${SHAPES_BOX.length + 2} hình cắt ảnh × ${TEXT_STYLES.length} kiểu chữ × ${DECORS.length} hoạ tiết × ${THEMES.length} bảng màu × 4 font, theo mùa lễ. Bấm vào mẫu để chỉnh; trong lúc chỉnh có nút đổi riêng từng phần.` }),
     chips(Object.entries(SEASONS).map(([k, v]) => [k, v.name]), PS.season, v => { PS.season = v; savePref(); photos(); }, 'Mùa lễ'),
     formatChips(PS.format, v => { PS.format = v; savePref(); photos(); }),

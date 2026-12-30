@@ -6,41 +6,7 @@ const rngOf = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2
 const pickR = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
 const R_TOP = 170;   // vùng logo phía trên (đơn vị khung 1080)
 
-// ---------- mùa lễ: bảng màu, hoạ tiết, câu chữ (khách làm collection theo dịp lễ — thông tin từ Sale) ----------
-const SEASONS = {
-  all: { name: 'Hằng ngày', pals: ['ke', 'logo', 'pink', 'sage', 'cream', 'navy', 'butter', 'blue', 'peach', 'green', 'lavender', 'mint'], motifs: ['flower', 'bow', 'heart', 'dot', 'sun'],
-    heads: LINES, subs: SUBS, tops: TOPS },
-  valentine: { name: 'Valentine', pals: ['valentine', 'pink', 'rose', 'cream', 'ke'], motifs: ['heart', 'bow'],
-    heads: ['VALENTINE COLLECTION', 'SMOCKED WITH LOVE', '100% HAND SMOCKING', 'FREE 2D MOCK-UP'], subs: ['Hand smocked with love', 'Plan your Valentine collection early', 'You dream it - We smock it'], tops: ['Valentine’s Day', 'New Collection'] },
-  stpatrick: { name: 'St. Patrick', pals: ['mint', 'green', 'ke', 'cream'], motifs: ['shamrock', 'dot'],
-    heads: ['ST. PATRICK’S DAY COLLECTION', 'LUCKY LITTLE LOOKS', 'HAND SMOCKING & EMBROIDERY'], subs: ['Hand smocked shamrocks', 'You dream it - We smock it'], tops: ['St. Patrick’s Day', 'New Collection'] },
-  easter: { name: 'Easter', pals: ['lavender', 'butter', 'mint', 'pink', 'blue'], motifs: ['egg', 'bunny', 'flower'],
-    heads: ['EASTER COLLECTION', 'BUNNIES & BLOOMS', '100% HAND SMOCKING', 'FREE 2D MOCK-UP'], subs: ['Plan your Easter collection early', 'Hand smocked for spring', 'You dream it - We smock it'], tops: ['Easter', 'Spring Collection'] },
-  mother: { name: 'Mother’s Day', pals: ['rose', 'pink', 'cream', 'peach', 'sage'], motifs: ['flower', 'heart'],
-    heads: ['MOTHER’S DAY COLLECTION', 'MADE WITH LOVE', 'HAND SMOCKING & EMBROIDERY'], subs: ['Stitched by hand, made with love', 'You dream it - We smock it'], tops: ['Mother’s Day', 'New Collection'] },
-  summer: { name: 'Mùa hè', pals: ['butter', 'blue', 'peach', 'mint', 'ke'], motifs: ['sun', 'flower', 'dot'],
-    heads: ['SUMMER COLLECTION', 'SUNNY SMOCKED STYLES', 'LOW MOQ · 15 PCS/STYLE'], subs: ['Hand smocked for summer', 'You dream it - We smock it'], tops: ['Summer', 'New Collection'] },
-  halloween: { name: 'Halloween', pals: ['halloween', 'cream', 'navy'], motifs: ['pumpkin', 'star'],
-    heads: ['HALLOWEEN COLLECTION', 'LITTLE PUMPKINS', 'CUSTOM YOUR COLLECTION'], subs: ['Hand smocked pumpkins', 'You dream it - We smock it'], tops: ['Halloween', 'New Collection'] },
-  christmas: { name: 'Giáng sinh', pals: ['xmas', 'xmasred', 'cream', 'sage', 'navy'], motifs: ['star', 'snow', 'bow'],
-    heads: ['CHRISTMAS COLLECTION', 'SHARE YOUR IDEAS WITH US', 'HOLIDAY SMOCKED STYLES'], subs: ['Plan your holiday collection early', 'You dream it - We smock it'], tops: ['Merry Christmas', 'Holiday Collection'] },
-};
-// bảng màu thêm cho mùa lễ (nền pastel theo màu vải sản phẩm; chữ vẫn là xanh/navy/xanh lá của KE)
-THEMES.push(
-  { id: 'butter', name: 'Vàng bơ', paper: '#FFF6D6', ink: '#243F93', accent: '#438D41', font: 'social' },
-  { id: 'blue', name: 'Xanh phấn', paper: '#E3EEF8', ink: '#243F93', accent: '#438D41', font: 'social' },
-  { id: 'peach', name: 'Đào', paper: '#FCE6D8', ink: '#1B2A4A', accent: '#B98E4C', font: 'lux' },
-  { id: 'lavender', name: 'Tím lavender', paper: '#EDE6F6', ink: '#243F93', accent: '#438D41', font: 'social' },
-  { id: 'mint', name: 'Bạc hà', paper: '#E3F1E1', ink: '#2F6E2E', accent: '#B98E4C', font: 'social' },
-  { id: 'rose', name: 'Hồng đất', paper: '#F6DADF', ink: '#1B2A4A', accent: '#B5485D', font: 'lux' },
-  { id: 'valentine', name: 'Valentine', paper: '#FBE3E6', ink: '#C8323C', accent: '#243F93', font: 'social' },
-  { id: 'halloween', name: 'Halloween', paper: '#FBF1E4', ink: '#1B2A4A', accent: '#D9772B', font: 'social' },
-  { id: 'xmasred', name: 'Đỏ Noel', paper: '#B8383A', ink: '#FFFFFF', accent: '#F4EEE4', font: 'social', dark: true },
-);
-// cặp font thêm (vẫn chữ hình học / chữ có chân sang như website)
-FONTS.editorial = { head: '700 {s}px "Playfair Display", Georgia, serif', sub: 'italic 600 {s}px Montserrat, Arial, sans-serif', upper: true };
-FONTS.soft = { head: '700 {s}px Quicksand, Montserrat, Arial, sans-serif', sub: 'italic 500 {s}px "Cormorant Garamond", Georgia, serif', upper: true };
-const FONT_IDS = ['social', 'social', 'lux', 'editorial', 'soft'];   // Montserrat (chuẩn KE) hay gặp nhất
+// Mùa lễ (SEASONS), bảng màu (THEMES), font (FONTS, FONT_IDS) đến từ src/brand.js theo thị trường đang chọn.
 
 // ---------- hoạ tiết vẽ bằng nét (không dùng ảnh ngoài) ----------
 const MOTIF = {
@@ -236,4 +202,4 @@ function arcText(x, g, text, cx, cy, rad, size, color) {
   x.restore();
 }
 // đếm tổ hợp (để hiện cho người dùng)
-const GEN_COUNT = SK_IDS.length * SHAPES_BOX.length * TEXT_STYLES.length * DECORS.length * THEMES.length * FONT_IDS.length;
+const genCount = () => SK_IDS.length * SHAPES_BOX.length * TEXT_STYLES.length * DECORS.length * THEMES.length * FONT_IDS.length;
