@@ -24,7 +24,10 @@ Nguồn: sheet "[AI Training Lotus] CONTENT CALENDAR"; lịch sử ChatGPT 23–
 - Không framework, không npm; `py build.py` chỉ dùng stdlib. Mã nguồn ở `src/`, `video/src/`.
 - Ảnh thật của sale, xử lý trên máy, không gửi đi đâu.
 - Font UK (Amoresa Aged, UTM Avo) là file người dùng cấp, đặt ở `assets/fonts/`, nạp qua `@font-face`; Alice từ Google Fonts.
-- Logo: PNG nền trong, 3 bản (hồng US, navy UK, trắng), người dùng cấp.
+- Logo: rút từ trang nhận diện trên Canva (xuất PNG, tách nền), 3 bản (hồng US, navy UK, trắng) nhúng sẵn trong app; sale chỉ
+  bấm nút chọn bản logo, không tải logo lên.
+- Font: Alice từ Google Fonts. Amoresa Aged và UTM Avo là font thương mại người dùng có file; app khai `@font-face` trỏ tới
+  `assets/fonts/` và có font thay thế (Great Vibes / Jost) khi chưa có file. Người dùng chép file font vào thư mục đó lúc nào cũng được.
 
 ## 4. Hướng tiếp cận đã cân nhắc
 
@@ -59,7 +62,8 @@ nền + layer, tạo design trong folder chỉ định, mở link sửa); dự p
   This or That, Fabric guide (2 cột), Your Design Team – Week Theme (US), Q&A / Notes / How to order (UK), Collection cover.
 - **Mùa lễ**: Hằng ngày, Valentine, St. Patrick (US), Easter/Spring, Mother's Day, Fourth of July (US), Summer, Back to
   School (US), Halloween, Christmas. Bảng màu mùa riêng cho US (đậm, vui) và UK (pastel cổ điển).
-- **Câu chữ có sẵn**: lấy đúng từ Canva của page chính (xem BRAND.md); **không có số** cho tới khi chốt MOQ/TAT/giá.
+- **Câu chữ có sẵn**: lấy đúng từ Canva của page chính (xem BRAND.md). Số liệu (người dùng giao cho app tự chốt, lấy bản mới nhất
+  trên Canva 12/2026): **MOQ 20 pcs/style**, **TAT 45–60 ngày**, size NB–12Y, free 2D mock-up. **Không in giá.**
 
 ### 5.3 Tính năng mới nhỏ
 - Nút **Làm mờ** (cọ, bán kính, độ mờ) cho ảnh feedback: mờ mềm, không khối màu.
