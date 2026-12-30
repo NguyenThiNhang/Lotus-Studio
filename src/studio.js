@@ -482,10 +482,18 @@ async function exportMany(specs, out) {
       items.push(el('div', {}, el('img', { src: url, alt: 'Ảnh đã tạo theo mẫu ' + s.layout }), el('a', { className: 'btn line', style: 'margin-top:6px', href: url, download: name, textContent: 'Tải về' })));
       await new Promise(r => setTimeout(r));
     }
+    if (typeof memLog === 'function' && items.length) memLog('export', { n: items.length, market: PS.market, layout: specs[0].layout, tpl: specs[0].tpl || specs[0].id || '' });   // trí nhớ bot: không lưu ảnh
+    if (typeof streakTouch === 'function') streakTouch();
     out.replaceChildren(el('h3', { textContent: `Đã tạo ${items.length} ảnh (${EXPORT_W} px)` }), el('p', { className: 'sub', textContent: 'Bấm Tải về. Điện thoại không tải được thì nhấn giữ ảnh rồi chọn Lưu ảnh.' }), el('div', { className: 'grid' }, ...items));
   } catch (e) { out.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Không tạo được ảnh: ' + e.message })); }
 }
 
 window.addEventListener('DOMContentLoaded', () => { view = document.getElementById('view'); const h = document.getElementById('hdrLogo'); if (h) h.src = LOTUS_LOGOS.pink;
   if (typeof botSvg === 'function') { const fab = botFab(); document.body.append(fab); const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Gõ đầu Lotus Bot thử xem'; m.style.cursor = 'pointer'; botInteractive(m, fab); } }
+  if (typeof memLoad === 'function') {   // Lotus Bot nhớ: nỗi sợ bị ném, nhắc việc trong app, lần cuối thấy bạn
+    if (typeof setThrows === 'function') setThrows(memLoad().mascot.fear || 0);
+    const tick = () => { memSet('lastSeen', Date.now()); const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') botBubble(m, '⏰ ' + r.at + ' · ' + r.text); if (typeof toast === 'function') toast('⏰ ' + r.text); } };
+    setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); });
+    if (typeof botLifeStart === 'function') botLifeStart();
+  }
   photos(); });

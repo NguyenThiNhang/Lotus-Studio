@@ -68,6 +68,7 @@ function lotusBotFillBox(s, page, out) {
       const title = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '');
       const blob = await pptxForSpec(s); if (work.say) { work.say('Đã đóng gói, đang gõ cửa Canva…'); work.set(0.5); }
       const r = await fillViaBot(blob, title, inp.value); if (work.done) work.done();
+      if (typeof memLog === 'function') memLog('fill', { page: r.page_number, appended: !!r.appended });
       res.replaceChildren(botResult(r));
     } catch (e) { res.replaceChildren(botError(e)); }
     finally { go.disabled = false; }

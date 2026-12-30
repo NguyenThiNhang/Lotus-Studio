@@ -136,6 +136,7 @@ async function pptxForSpec(s) {
   const env = canvaEnv(s, PS.photos, PS.assets, true), d = derive(page, { ...s, waNumber: s.wa === false ? '' : s.waNumber }, env);
   env.raster = rasterEl(env);
   const bytes = await buildPptx(d, env, exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, ''));
+  if (typeof memLog === 'function') memLog('pptx', { tpl: s.tpl });
   return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
 }
 function canvaExportButtons(s, page, out) {

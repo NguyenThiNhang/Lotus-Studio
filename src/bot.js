@@ -191,6 +191,8 @@ const BOT_WORK = ['Hò dô, kéo thanh tải nào!', 'Xây từng viên một, k
 /* ---- Sợ ---- */
 let throwCount = 0;
 const setThrows = n => { throwCount = n; };
+/** Ghi vào trí nhớ (nếu có): bộ đếm ném/xoa/gõ và mức sợ hiện tại, để lần sau mở app bot vẫn nhớ. */
+const memMascot = (k, inc) => { if (typeof memLoad !== 'function') return; const m = memLoad(); m.mascot[k] = (m.mascot[k] || 0) + inc; m.mascot.fear = throwCount; memSave(); };
 const isScared = () => throwCount >= 3;
 function tapQuip(n) { if (isScared()) return pick(BOT_SCARED); return pick(BOT_TAPS[n >= 6 ? 2 : n >= 3 ? 1 : 0]); }
 const hoverQuip = () => pick(isScared() ? BOT_SCARED : BOT_HOVER);
@@ -232,7 +234,7 @@ function botBubble(host, text) {
 }
 /** Gõ đầu: host rụt lại (class bonk), bong bóng cà khịa theo số lần gõ. */
 function botTap(host, n) {
-  host.classList.remove('bonk'); host.classList.add('bonk'); setTimeout(() => host.classList.remove('bonk'), 500);
+  host.classList.remove('bonk'); host.classList.add('bonk'); setTimeout(() => host.classList.remove('bonk'), 500); memMascot('taps', 1);
   return botBubble(host, tapQuip(n));
 }
 
@@ -249,7 +251,7 @@ function petDetector() {
 }
 /** Được xoa: lim dim, má hồng, toả 6–8 hạt hương bay lên, một câu dịu dàng; bớt sợ một bậc. Sau 2,5 s về nét mặt thường. */
 function botPet(host) {
-  throwCount = Math.max(0, throwCount - 1);
+  throwCount = Math.max(0, throwCount - 1); memMascot('pets', 1);
   const size = host.getBoundingClientRect().width || 30;
   host.innerHTML = botSvg(size, 'sleepy');
   const r = host.getBoundingClientRect(), n = 6 + Math.floor(Math.random() * 3);
@@ -330,7 +332,7 @@ function botInteractive(host, fab) {
     if (!d.lifted) { tapCount++; document.body.append(botTap(host, tapCount)); if (tapCount >= 6 && !isScared()) host.innerHTML = botSvg(30, 'tease'); return; }
     const [vx, vy] = throwVelocity(d.samples), r = host.getBoundingClientRect();
     if (Math.hypot(vx, vy) < 0.15) return;   // thả nhẹ: về chỗ
-    throwCount++; botFly(host, vx, vy, [r.left + (e.clientX - d.x0), r.top + (e.clientY - d.y0)]);
+    throwCount++; memMascot('throws', 1); botFly(host, vx, vy, [r.left + (e.clientX - d.x0), r.top + (e.clientY - d.y0)]);
   };
   host.addEventListener('pointerup', release); host.addEventListener('pointercancel', release);
   host.addEventListener('click', e => e.preventDefault());
