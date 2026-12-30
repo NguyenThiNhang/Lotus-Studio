@@ -1,5 +1,5 @@
-/* Bộ sinh mẫu KE Studio: mỗi mẫu = bố cục × hình cắt ảnh × kiểu chữ × hoạ tiết × bảng màu × font × mùa.
-   Mỗi trục đều theo nhận diện KE (BRAND.md): logo cố định, màu sản phẩm, hoạ tiết may thêu (smock, chỉ khâu, vỏ sò, Swiss dot).
+/* Bộ sinh mẫu Lotus Studio (gốc: KE Studio): mỗi mẫu = bố cục × hình cắt ảnh × kiểu chữ × hoạ tiết × bảng màu × font × mùa.
+   Mỗi trục theo nhận diện Lotus (BRAND.md, src/brand.js theo thị trường): logo cố định, hoạ tiết hoa sen, ngọc trai, ren, smock, chỉ khâu, vỏ sò, Swiss dot.
    Hàng triệu tổ hợp; cùng một "seed" luôn ra cùng một mẫu. */
 
 const rngOf = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -23,6 +23,26 @@ const MOTIF = {
   star(x, s) { x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .22 : s * .5, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); },
   snow(x, s) { x.save(); x.lineWidth = s * .07; x.lineCap = 'round'; x.strokeStyle = x.fillStyle; for (let i = 0; i < 6; i++) { x.save(); x.rotate(i * Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -s * .5); x.moveTo(0, -s * .3); x.lineTo(-s * .12, -s * .42); x.moveTo(0, -s * .3); x.lineTo(s * .12, -s * .42); x.stroke(); x.restore(); } x.restore(); },
 };
+// hoạ tiết Lotus: hoa sen nét mảnh (như logo), ngọc trai, tulip, nhánh lá, lá, cây thông, cờ, dây cờ, táo, vương miện, ren
+Object.assign(MOTIF, {
+  lotus(x, s) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = s * .08; x.lineCap = 'round';
+    for (const a of [-1, -.5, 0, .5, 1]) { x.save(); x.translate(0, s * .4); x.rotate(a * .55); x.beginPath(); x.ellipse(0, -s * .45, s * .2, s * .45, 0, 0, 7); x.stroke(); x.restore(); }
+    x.beginPath(); x.moveTo(-s * .72, s * .3); x.quadraticCurveTo(0, s * .78, s * .72, s * .3); x.stroke(); x.restore(); },
+  pearl(x, s) { x.beginPath(); x.arc(0, 0, s * .35, 0, 7); x.fill(); x.save(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(-s * .12, -s * .12, s * .12, 0, 7); x.fill(); x.restore(); },
+  tulip(x, s) { x.beginPath(); x.moveTo(0, s * .1); x.lineTo(-s * .4, -s * .2); x.lineTo(-s * .3, -s * .55); x.lineTo(0, -s * .3); x.lineTo(s * .3, -s * .55); x.lineTo(s * .4, -s * .2); x.closePath(); x.fill();
+    x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = s * .08; x.beginPath(); x.moveTo(0, s * .1); x.lineTo(0, s * .6); x.stroke(); x.restore(); },
+  sprig(x, s) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = s * .07; x.beginPath(); x.moveTo(0, s * .6); x.quadraticCurveTo(s * .1, 0, 0, -s * .6); x.stroke();
+    for (const [k, i] of [[-1, 0], [1, 1], [-1, 2], [1, 3]]) { x.save(); x.translate(k * s * .12, s * .35 - i * s * .25); x.rotate(k * -.9); x.beginPath(); x.ellipse(0, 0, s * .22, s * .1, 0, 0, 7); x.fill(); x.restore(); } x.restore(); },
+  leaf(x, s) { x.save(); x.rotate(-.6); x.beginPath(); x.ellipse(0, 0, s * .22, s * .5, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = s * .05; x.beginPath(); x.moveTo(0, -s * .4); x.lineTo(0, s * .4); x.stroke(); x.restore(); },
+  tree(x, s) { for (let i = 0; i < 3; i++) { const y = -s * .45 + i * s * .22, w = s * .25 + i * s * .12; x.beginPath(); x.moveTo(0, y - s * .2); x.lineTo(-w, y + s * .18); x.lineTo(w, y + s * .18); x.closePath(); x.fill(); } x.fillRect(-s * .06, s * .2, s * .12, s * .22); },
+  flag(x, s) { x.fillRect(-s * .6, -s * .4, s * 1.2, s * .8); x.save(); x.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 1; i < 6; i += 2) x.fillRect(-s * .6, -s * .4 + i * s * .8 / 6, s * 1.2, s * .8 / 6); x.fillRect(-s * .6, -s * .4, s * .5, s * .4); x.restore();
+    x.save(); x.fillStyle = 'rgba(255,255,255,.95)'; x.fillRect(-s * .6, -s * .4, s * .5, s * .4); x.restore(); x.save(); x.globalAlpha = .55; x.fillRect(-s * .6, -s * .4, s * .5, s * .4); x.restore(); },
+  bunting(x, s) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = s * .05; x.beginPath(); x.moveTo(-s, -s * .3); x.quadraticCurveTo(0, s * .05, s, -s * .3); x.stroke(); x.restore();
+    for (const dx of [-.6, 0, .6]) { x.beginPath(); x.moveTo(dx * s - s * .22, -s * .28 + Math.abs(dx) * s * .02 + (dx ? 0 : s * .08)); x.lineTo(dx * s + s * .22, -s * .28 + Math.abs(dx) * s * .02 + (dx ? 0 : s * .08)); x.lineTo(dx * s, s * .25 + (dx ? 0 : s * .08)); x.closePath(); x.fill(); } },
+  apple(x, s) { x.beginPath(); x.arc(-s * .16, s * .05, s * .36, 0, 7); x.arc(s * .16, s * .05, s * .36, 0, 7); x.fill(); x.fillRect(-s * .04, -s * .5, s * .08, s * .22); x.save(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(s * .18, -s * .4, s * .18, s * .08, -.6, 0, 7); x.fill(); x.restore(); },
+  crown(x, s) { x.beginPath(); x.moveTo(-s * .55, s * .35); x.lineTo(-s * .6, -s * .3); x.lineTo(-s * .25, 0); x.lineTo(0, -s * .5); x.lineTo(s * .25, 0); x.lineTo(s * .6, -s * .3); x.lineTo(s * .55, s * .35); x.closePath(); x.fill(); },
+  lace(x, s) { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; x.beginPath(); x.arc(Math.cos(a) * s * .38, Math.sin(a) * s * .38, s * .11, 0, 7); x.fill(); } x.save(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(0, 0, s * .16, 0, 7); x.fill(); x.restore(); },
+});
 const motif = (x, name, cx, cy, s, color, rot = 0) => { x.save(); x.translate(cx, cy); x.rotate(rot); x.fillStyle = color; (MOTIF[name] || MOTIF.dot)(x, s); x.restore(); };
 
 // ---------- hình cắt ảnh ----------
@@ -79,16 +99,27 @@ const SKELETONS = {
   'frame-ring': (W, H, s) => ({ photos: [{ x: 80, y: R_TOP, w: W - 160, h: H - R_TOP - H * .24, shape: s === 'scallop' ? 'scallop' : 'rect' }], head: true, text: { x: 80, y: H - H * .22, w: W - 160, h: H * .19, on: 'paper' } }),
   'hero-square': (W, H, s) => { const d = Math.min(W - 200, H - R_TOP - 240); return { head: true, photos: [{ x: 100, y: Math.max(R_TOP, (H - d) / 2 - 60), w: d, h: d, shape: s }], text: { x: 70, y: Math.max(R_TOP, (H - d) / 2 - 60) + d + 20, w: W - 140, h: H - (Math.max(R_TOP, (H - d) / 2 - 60) + d + 20) - 40, on: 'paper' } }; },
 };
+// bố cục theo series của page Lotus (sketch|real, callout chi tiết, 2 cột, cover dải giữa, dải màu trên, 3 ảnh dọc, thẻ feedback, giấy ghi chú)
+Object.assign(SKELETONS, {
+  'sketch-real': (W, H) => { const w = (W - 130) / 2, h = H - R_TOP - H * .3; return { head: true, photos: [{ x: 50, y: R_TOP, w, h, shape: 'round' }, { x: W - 50 - w, y: R_TOP, w, h, shape: 'round' }], labels: ['SKETCH', 'REALITY'], arrow: true, text: { x: 60, y: R_TOP + h + 20, w: W - 120, h: H * .3 - R_BOT - 30, on: 'paper' } }; },
+  'callouts': (W, H, s) => { const pw = W * .6, ph = H - R_TOP - H * .26; return { head: true, photos: [{ x: 50, y: R_TOP, w: pw, h: ph, shape: s === 'arch' ? 'arch' : 'round' }], callouts: [0, 1, 2].map(i => ({ x: W - 110, y: R_TOP + ph * (.22 + i * .28), tx: 50 + pw * (.75 - i * .12), ty: R_TOP + ph * (.3 + i * .2) })), text: { x: 60, y: R_TOP + ph + 16, w: W - 120, h: H * .26 - R_BOT - 26, on: 'paper' } }; },
+  'column-two': (W, H, s) => { const th = H * .16, y = R_TOP + th + 10, w = (W - 130) / 2, h = H - y - R_BOT - 30; return { head: true, text: { x: 60, y: R_TOP, w: W - 120, h: th, on: 'paper' }, photos: [{ x: 50, y, w, h, shape: s === 'scallop' ? 'soft' : s }, { x: W - 50 - w, y, w, h, shape: s === 'scallop' ? 'soft' : s }], labels: ['A', 'B'] }; },
+  'cover-band': (W, H) => ({ photos: [{ x: 0, y: 0, w: W, h: H }], text: { x: 0, y: H * .4, w: W, h: H * .22, on: 'paper', band: true }, full: true }),
+  'ribbon-top': (W, H, s) => { const rh = R_TOP + H * .11; return { ribbon: rh, text: { x: 60, y: R_TOP - 30, w: W - 120, h: H * .11 + 20, on: 'ink' }, photos: [{ x: 40, y: rh + 24, w: W - 80, h: H - rh - 24 - R_BOT - 30, shape: s === 'arch' ? 'round' : s }] }; },
+  'strip-tall': (W, H) => { const n = 3, g = 16, h = (H - R_TOP - R_BOT - 30 - g * (n - 1)) / n, w = W * .5; return { head: true, photos: [0, 1, 2].map(i => ({ x: 40, y: R_TOP + i * (h + g), w, h, shape: 'round' })), text: { x: w + 80, y: R_TOP, w: W - w - 120, h: H - R_TOP - R_BOT - 30, on: 'paper' } }; },
+  'feedback-card': (W, H, s, r) => { const th = H * .17; return { head: true, text: { x: 60, y: R_TOP, w: W - 120, h: th, on: 'paper' }, photos: [{ x: 110, y: R_TOP + th + 30, w: W - 220, h: H - R_TOP - th - 30 - R_BOT - 110, mat: true, rot: (r() - .5) * .06 }] }; },
+  'notes': (W, H, s) => ({ head: true, ruled: true, photos: [{ x: W * .56, y: R_TOP + 20, w: W * .44 - 50, h: (H - R_TOP) * .48, shape: ['circle', 'scallop', 'heart'].includes(s) ? 'soft' : s }], text: { x: 50, y: R_TOP, w: W * .56 - 80, h: H - R_TOP - R_BOT - 40, on: 'paper', align: 'left' } }),
+});
 const SK_IDS = Object.keys(SKELETONS);
-const SK_NAMES = { 'full-bottom': 'Toàn ảnh – chữ dưới', 'full-middle': 'Toàn ảnh – chữ giữa', 'full-top': 'Toàn ảnh – chữ trên', 'full-corner': 'Toàn ảnh – chữ góc', window: 'Cửa sổ', 'window-wide': 'Cửa sổ rộng', 'side-left': 'Chữ trái', 'side-right': 'Chữ phải', 'top-photo': 'Ảnh trên', 'bottom-photo': 'Ảnh dưới', polaroid: 'Polaroid', 'polaroid-two': '2 Polaroid', duo: '2 ảnh', 'duo-stack': '2 ảnh chồng', trio: '3 ảnh', 'hero-three': '1 lớn 3 nhỏ', 'grid-four': '4 ô', 'circles-three': '3 tròn', 'circles-scallop': '3 vỏ sò', 'arches-two': '2 vòm', 'big-circle': 'Tròn lớn', diagonal: 'Chéo', filmstrip: 'Dải phim', stamps: 'Tem thư', magazine: 'Tạp chí', 'frame-ring': 'Khung giấy', 'hero-square': 'Vuông giữa' };
+const SK_NAMES = { 'full-bottom': 'Toàn ảnh – chữ dưới', 'full-middle': 'Toàn ảnh – chữ giữa', 'full-top': 'Toàn ảnh – chữ trên', 'full-corner': 'Toàn ảnh – chữ góc', window: 'Cửa sổ', 'window-wide': 'Cửa sổ rộng', 'side-left': 'Chữ trái', 'side-right': 'Chữ phải', 'top-photo': 'Ảnh trên', 'bottom-photo': 'Ảnh dưới', polaroid: 'Polaroid', 'polaroid-two': '2 Polaroid', duo: '2 ảnh', 'duo-stack': '2 ảnh chồng', trio: '3 ảnh', 'hero-three': '1 lớn 3 nhỏ', 'grid-four': '4 ô', 'circles-three': '3 tròn', 'circles-scallop': '3 vỏ sò', 'arches-two': '2 vòm', 'big-circle': 'Tròn lớn', diagonal: 'Chéo', filmstrip: 'Dải phim', stamps: 'Tem thư', magazine: 'Tạp chí', 'frame-ring': 'Khung giấy', 'hero-square': 'Vuông giữa', 'sketch-real': 'Sketch | Reality', callouts: 'Chi tiết có số', 'column-two': 'Hai cột A | B', 'cover-band': 'Cover dải giữa', 'ribbon-top': 'Dải màu trên', 'strip-tall': '3 ảnh dọc', 'feedback-card': 'Thẻ feedback', notes: 'Giấy ghi chú' };
 
 // ---------- kiểu chữ ----------
-const TEXT_STYLES = ['stack', 'box', 'ribbon', 'pill', 'label', 'underline', 'badge', 'rule', 'tag', 'script', 'arc', 'bands'];
-const TS_NAMES = { stack: 'Xếp tầng', box: 'Khung trắng', ribbon: 'Ruy băng', pill: 'Viên thuốc', label: 'Nhãn chỉ khâu', underline: 'Gạch chân smock', badge: 'Huy hiệu tròn', rule: 'Thanh dọc', tag: 'Thẻ treo', script: 'Chữ nghiêng lớn', arc: 'Chữ vòng cung', bands: 'Hai dải màu' };
+const TEXT_STYLES = ['stack', 'box', 'ribbon', 'pill', 'label', 'underline', 'badge', 'rule', 'tag', 'script', 'arc', 'bands', 'editorial', 'caption'];
+const TS_NAMES = { stack: 'Xếp tầng', box: 'Khung trắng', ribbon: 'Ruy băng', pill: 'Viên thuốc', label: 'Nhãn chỉ khâu', underline: 'Gạch chân smock', badge: 'Huy hiệu tròn', rule: 'Thanh dọc', tag: 'Thẻ treo', script: 'Chữ nghiêng lớn', arc: 'Chữ vòng cung', bands: 'Hai dải màu', editorial: 'Tạp chí có gạch', caption: 'Chú thích nhỏ' };
 // ---------- hoạ tiết ----------
-const DECORS = ['none', 'stripes', 'gingham', 'swissdot', 'smock', 'stitch', 'scallop', 'confetti', 'corners', 'ricrac', 'bow', 'lace'];
-const DC_NAMES = { none: 'Trơn', stripes: 'Sọc', gingham: 'Kẻ ô', swissdot: 'Chấm Swiss dot', smock: 'Đường smock', stitch: 'Viền chỉ khâu', scallop: 'Viền vỏ sò', confetti: 'Rắc hoạ tiết', corners: 'Hoạ tiết góc', ricrac: 'Viền ric-rac', bow: 'Nơ', lace: 'Ren chấm' };
-const PAPER_DECOR = new Set(['stripes', 'gingham', 'swissdot', 'confetti', 'lace']);
+const DECORS = ['none', 'stripes', 'gingham', 'swissdot', 'smock', 'stitch', 'scallop', 'confetti', 'corners', 'ricrac', 'bow', 'lace', 'pearls', 'lotuscorner', 'scalloptop', 'ruled'];
+const DC_NAMES = { none: 'Trơn', stripes: 'Sọc', gingham: 'Kẻ ô', swissdot: 'Chấm Swiss dot', smock: 'Đường smock', stitch: 'Viền chỉ khâu', scallop: 'Viền vỏ sò', confetti: 'Rắc hoạ tiết', corners: 'Hoạ tiết góc', ricrac: 'Viền ric-rac', bow: 'Nơ', lace: 'Ren chấm', pearls: 'Hàng ngọc trai', lotuscorner: 'Hoa sen góc', scalloptop: 'Vỏ sò đầu ảnh', ruled: 'Giấy kẻ dòng' };
+const PAPER_DECOR = new Set(['stripes', 'gingham', 'swissdot', 'confetti', 'lace', 'pearls', 'ruled']);
 
 function genSpec(seed, season = 'all', format = '1:1', keep = {}) {
   const r = rngOf(seed), S = SEASONS[season] || SEASONS.all;
@@ -115,6 +146,9 @@ function drawGen(g, x, spec) {
   if (spec.decor === 'confetti') { const rects = [...L.photos, L.text].map(p => [p.x - 30, p.y - 30, p.w + 60, p.h + 60]); let n = 0;
     for (let k = 0; k < 400 && n < 26; k++) { const cx = r() * W, cy = R_TOP * .2 + r() * H, s = 22 + r() * 26; if (cy < R_TOP && Math.abs(cx - W / 2) < W * .22) continue; if (rects.some(([a, b, w, h]) => cx > a && cx < a + w && cy > b && cy < b + h)) continue;
       motif(x, spec.motif, cx, cy, s, n % 3 ? accentSoft : hexA(t.ink, dark ? .4 : .22), (r() - .5) * .8); n++; } }
+  if (spec.decor === 'pearls') { x.fillStyle = soft; for (const xx of [30, W - 30]) for (let yy = R_TOP + 20; yy < H - R_BOT; yy += 40) motif(x, 'pearl', xx, yy, 30, soft); }
+  if (spec.decor === 'ruled' || L.ruled) { x.save(); x.strokeStyle = soft; x.lineWidth = 2; for (let yy = R_TOP + 40; yy < H - R_BOT; yy += 44) { x.beginPath(); x.moveTo(40, yy); x.lineTo(W - 40, yy); x.stroke(); } x.restore(); }
+  if (L.ribbon) g.fill(dark ? t.accent : t.ink, 0, 0, W, L.ribbon);
   if (spec.decor === 'lace') { x.fillStyle = soft; for (const yy of [0, H]) for (let xx = 0; xx <= W; xx += 40) { x.beginPath(); x.arc(xx, yy, 18, 0, 7); x.fill(); x.save(); x.fillStyle = t.paper; x.beginPath(); x.arc(xx, yy, 7, 0, 7); x.fill(); x.restore(); } }
   // 2) ảnh
   for (const p of L.photos) {
@@ -126,8 +160,17 @@ function drawGen(g, x, spec) {
     g.pic(p.x, p.y, p.w, p.h, p.poly ? xx => { p.poly.forEach((q, i) => i ? xx.lineTo(q[0], q[1]) : xx.moveTo(q[0], q[1])); xx.closePath(); } : xx => shapePath(xx, p.shape || 'rect', p.x, p.y, p.w, p.h));
     x.restore();
   }
+  // 2b) nhãn dưới ảnh (SKETCH | REALITY, A | B), mũi tên, callout có số, dải giấy giữa ảnh phủ kín
+  if (L.labels) L.photos.forEach((p, i) => { if (!L.labels[i] || !g.showText) return; const lb = L.labels[i], w = g.width(lb, 24) + 44, cx = p.x + p.w / 2, y = p.y + p.h - 22; g.pill(dark ? t.paper : t.ink, cx - w / 2, y - 20, w, 40); g.text(lb, cx, y, { size: 24, maxW: w, lines: 1, color: dark ? t.ink : t.paper }); });
+  if (L.arrow && L.photos.length > 1) { const p = L.photos[0], q = L.photos[1]; g.text('→', (p.x + p.w + q.x) / 2, p.y + p.h / 2, { size: 56, maxW: 80, lines: 1, color: t.ink }); }
+  if (L.callouts && g.showText) { const parts = String(spec.b2 || '').includes('|') ? spec.b2.split('|').map(v => v.trim()) : [];
+    L.callouts.forEach((c, i) => { x.save(); x.strokeStyle = t.ink; x.lineWidth = 3; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(c.x, c.y); x.lineTo(c.tx, c.ty); x.stroke(); x.setLineDash([]); x.fillStyle = t.paper; x.beginPath(); x.arc(c.tx, c.ty, 9, 0, 7); x.fill(); x.lineWidth = 3; x.stroke(); x.restore();
+      x.save(); x.fillStyle = dark ? t.paper : t.ink; x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 10; x.beginPath(); x.arc(c.x, c.y, 30, 0, 7); x.fill(); x.restore();
+      g.text(String(i + 1), c.x, c.y, { size: 30, maxW: 50, lines: 1, color: dark ? t.ink : t.paper });
+      if (parts[i]) g.text(parts[i], c.x, c.y + 54, { kind: 'sub', size: 22, maxW: 170, lines: 1, color: t.ink }); }); }
+  if (L.text.band && L.full && g.showText) { x.save(); x.globalAlpha = .94; g.fill(t.paper, 0, L.text.y, W, L.text.h); x.restore(); }
   // 3) hoạ tiết nổi
-  const T0 = L.text, onPhoto = T0.on === 'photo', patterned = PAPER_DECOR.has(spec.decor) && spec.decor !== 'confetti';
+  const T0 = L.text, onPhoto = T0.on === 'photo' || T0.on === 'ink', patterned = PAPER_DECOR.has(spec.decor) && spec.decor !== 'confetti';
   if (spec.decor === 'stitch') { x.save(); x.strokeStyle = L.full ? '#FFFFFF' : t.accent; x.lineWidth = 4; x.setLineDash([18, 12]); x.strokeRect(26, 26, W - 52, H - 52); x.restore(); }
   if (spec.decor === 'scallop') {   // viền vỏ sò: dải giấy 4 cạnh + hàng nửa hình tròn lấn vào trong
     const rr = 16, inset = 22; x.save(); x.fillStyle = L.full ? '#FFFFFF' : t.paper;
@@ -137,6 +180,8 @@ function drawGen(g, x, spec) {
     for (let yy = inset + rr; yy <= H - inset; yy += rr * 2) { x.moveTo(inset + rr, yy); x.arc(inset, yy, rr, 0, 7); x.moveTo(W - inset + rr, yy); x.arc(W - inset, yy, rr, 0, 7); }
     x.fill(); x.restore(); }
   if (spec.decor === 'corners') { const s = 46, c = L.full ? 'rgba(255,255,255,.92)' : t.accent; [[70, H - 70], [W - 70, H - 70], [70, R_TOP + 40], [W - 70, R_TOP + 40]].forEach(([cx, cy], i) => motif(x, spec.motif, cx, cy, s, c, (i - 1.5) * .3)); }
+  if (spec.decor === 'lotuscorner') { const c = L.full ? 'rgba(255,255,255,.55)' : hexA(t.accent, .5); motif(x, 'lotus', 90, H - R_BOT - 80, 90, c, -.2); motif(x, 'lotus', W - 90, H - R_BOT - 80, 90, c, .2); }
+  if (spec.decor === 'scalloptop' && L.head) { x.save(); x.fillStyle = t.accent; x.beginPath(); for (let xx = 0; xx <= W; xx += 36) { x.moveTo(xx + 18, R_TOP - 12); x.arc(xx, R_TOP - 12, 18, 0, Math.PI); } x.fill(); x.restore(); }
   if (spec.decor === 'bow') { const p = L.photos[0]; motif(x, 'bow', p.x + p.w / 2, p.y + 6, 64, L.full ? '#FFFFFF' : t.ink); }
   if (spec.decor === 'smock' || spec.decor === 'ricrac') { const y0 = Math.min(T0.y - 26, H - 40); smockBand(x, 60, y0, W - 120, spec.decor === 'smock' ? [t.accent, t.ink] : [t.accent], spec.decor === 'smock'); }
   // 4) chữ
@@ -156,13 +201,21 @@ function drawText(g, x, spec, R, onPhoto, patterned, F, r) {
   if (!g.showText) return;
   if (R.h < 90) R = { ...R, y: R.y + R.h - 90, h: 90 };   // vùng chữ tối thiểu
   const t = g.t, W = g.W, st = spec.tstyle || 'stack', cx = R.x + R.w / 2, light = '#FFFFFF';
-  const boxCol = onPhoto ? 'rgba(255,255,255,.88)' : patterned ? hexA(t.paper, .93) : null;
+  const onInk = R.on === 'ink';   // chữ trên dải màu đậm: chữ sáng, không khung
+  const boxCol = onInk ? null : onPhoto ? 'rgba(255,255,255,.88)' : patterned ? hexA(t.paper, .93) : null;
   const inkOn = onPhoto && !boxCol ? light : t.ink, accOn = onPhoto && !boxCol ? light : t.accent;
   const H3 = (top, head, sub, y0, h, o = {}) => {   // ba dòng: nhỏ nghiêng / IN HOA / nghiêng
     const lines = [top && ['sub', top, .22], ['head', head, .45], sub && ['sub', sub, .3]].filter(Boolean), tot = lines.reduce((n, l) => n + l[2], 0);
     let yy = y0; lines.forEach(([kind, s, k]) => { const hh = h * k / tot; g.text(s, o.align === 'left' ? R.x + 30 : cx, yy + hh / 2, { kind, size: kind === 'head' ? Math.min(86, hh * .62) : Math.min(54, hh * .5), maxW: R.w - 60, lines: kind === 'head' ? 2 : 1, color: kind === 'head' ? (o.ink || t.ink) : (o.acc || t.accent), align: o.align }); yy += hh; });
   };
-  const top = r() < .5 ? spec.top : '', head = spec.a, sub = spec.b2;
+  const top = r() < .5 ? spec.top : '', head = spec.a, sub = spec.b2, dark = t.dark;
+  if (onInk) { H3(top, head, sub, R.y, R.h, { ink: dark ? t.ink : '#FFFFFF', acc: dark ? t.ink : t.paper }); return; }
+  if (st === 'editorial') { if (boxCol) g.round(boxCol, R.x, R.y, R.w, R.h, 14); const ink = boxCol ? t.ink : inkOn, acc = boxCol ? t.accent : accOn;
+    g.text(head, cx, R.y + R.h * .36, { size: Math.min(72, R.h * .3), maxW: R.w - 60, lines: 2, color: ink }); g.fill(acc, cx - 60, R.y + R.h * .66, 120, 3);
+    g.text(sub, cx, R.y + R.h * .84, { kind: 'sub', size: Math.min(40, R.h * .16), maxW: R.w - 60, lines: 1, color: acc }); return; }
+  if (st === 'caption') { const y = R.y + R.h * .5, size = Math.min(36, R.h * .3); if (boxCol) g.round(boxCol, R.x, y - size * 1.4, Math.min(R.w, g.width(head, size) + g.width(sub, size * .7, 'sub') + 120), size * 2.8, 12);
+    const ink = boxCol ? t.ink : inkOn, acc = boxCol ? t.accent : accOn; x.save(); x.fillStyle = acc; x.beginPath(); x.arc(R.x + 30, y, 9, 0, 7); x.fill(); x.restore();
+    g.text(head, R.x + 54, y - size * .5, { size, maxW: R.w - 90, lines: 1, align: 'left', color: ink }); g.text(sub, R.x + 54, y + size * .6, { kind: 'sub', size: size * .7, maxW: R.w - 90, lines: 1, align: 'left', color: acc }); return; }
   if (st === 'box' || ((st === 'stack' || st === 'underline' || st === 'script') && boxCol)) {
     const pad = 20; g.round(boxCol || hexA(t.paper, .92), R.x, R.y, R.w, R.h, st === 'box' ? 0 : 18);
     if (st === 'script') { g.text(sub, cx, R.y + R.h * .38, { kind: 'sub', size: Math.min(76, R.h * .32), maxW: R.w - 60, lines: 2 }); g.text(head, cx, R.y + R.h * .78, { size: Math.min(40, R.h * .16), maxW: R.w - 60, lines: 1 }); return; }
