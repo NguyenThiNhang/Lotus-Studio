@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSrc } from './load.mjs';
 
-const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'canva_ui.js'];
+const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'canva_ui.js', 'pptx.js'];
 const PAGE = { src: 'uk:17', w: 1080, h: 1350, bg: { color: '#fff' }, meta: { family: 'f', title: 'q&a', series: 'Q&A', roles: { 0: 'photo', 1: 'logo', 2: 'wa' } },
   els: [{ t: 'rect', x: 0, y: 0, w: 600, h: 700, img: { id: 'MAHp', box: [0, 0, 600, 700, 0] } }, { t: 'rect', x: 367, y: 1155, w: 345, h: 152, img: { id: 'MAHbcSnobCk', box: [0, 0, 345, 152, 0] } },
     { t: 'text', x: 0, y: 900, w: 400, h: 30, runs: [{ s: '{{wa}}', f: 'YAHWvG0rN-U,1', sz: 23, c: '#000', al: 'start', lh: 1 }] },

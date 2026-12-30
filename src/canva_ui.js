@@ -45,14 +45,19 @@ function remapPhotos(s, i) {
   for (const [slot, idx] of Object.entries(s.photos)) { if (idx === i) continue; out[slot] = idx > i ? idx - 1 : idx; }
   s.photos = out; syncMain(s);
 }
+/** Môi trường vẽ cho một spec Canva: ảnh đã chỉnh theo ô, logo theo bản chọn, bitmap hoạ tiết, màu ghost. */
+function canvaEnv(spec, photos, assets, hi, edited) {
+  if (!edited) { edited = []; for (const [slot, idx] of Object.entries(spec.photos || {})) { const p = photos[idx]; if (p && !edited[idx]) { const t = spec.trans[slot] || TR0(); edited[idx] = p.edited(spec, { rot: t.rot || 0, flip: false }, hi); } } }
+  const th = THEMES[0], logos = (assets && assets.logos) || {};
+  return { photos: edited, logoImg: logos[spec.logo] || logos[MARKET.logo] || null, assets: CANVA_ASSETS, ghost: hi ? null : '#011E46', paper: th.paper, ink: th.ink, market: MARKET };
+}
 function renderCanva(spec, photos, assets, scale, hi) {
   const page = findPage(spec.tpl), c = mkCanvas(1080 * scale, 1350 * scale), x = c.getContext('2d', { willReadFrequently: true });
   x.scale(scale, scale);
   if (!page) { x.fillStyle = '#FDFAF0'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#011E46'; x.font = '500 40px Jost, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Mẫu ' + spec.tpl + ' chưa nạp', 540, 675); return c; }
   const edited = [];
   for (const [slot, idx] of Object.entries(spec.photos || {})) { const p = photos[idx]; if (p && !edited[idx]) { const t = spec.trans[slot] || TR0(); edited[idx] = p.edited(spec, { rot: t.rot || 0, flip: false }, hi); } }
-  const th = THEMES[0], logos = (assets && assets.logos) || {};
-  const env = { photos: edited, logoImg: logos[spec.logo] || logos[MARKET.logo] || null, assets: CANVA_ASSETS, ghost: hi ? null : '#011E46', paper: th.paper, ink: th.ink, market: MARKET };
+  const env = canvaEnv(spec, photos, assets, hi, edited);
   const d = derive(page, { ...spec, waNumber: spec.wa === false ? '' : spec.waNumber }, env);
   drawPage(x, d, 1, env);
   (spec.covers || []).forEach(cv => drawCover(x, cv, 1080, 1350));
