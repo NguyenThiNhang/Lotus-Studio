@@ -55,3 +55,33 @@ test('buildPptx: slide 1080x1350, chu la text box giu font/co/mau/can, rect mau 
   assert.match(txt('[Content_Types].xml'), /Extension="png"/);
   assert.match(txt('docProps/core.xml'), /Lotus uk17/);
 });
+
+// kiểm tra XML không lỗi cú pháp: không có '<' lồng trong thẻ, thẻ mở/đóng cân
+function wellFormed(xml) {
+  assert.doesNotMatch(xml, /<[^>]*</, 'the "<" nam trong the: ' + (xml.match(/<[^>]*</) || [''])[0].slice(0, 80));
+  const stack = [];
+  for (const m of xml.matchAll(/<(\/?)([\w:.-]+)[^>]*?(\/?)>/g)) {
+    if (m[0].startsWith('<?')) continue;
+    if (m[1]) assert.equal(stack.pop(), m[2], 'the dong khong khop: ' + m[0]); else if (!m[3]) stack.push(m[2]);
+  }
+  assert.deepEqual(stack, [], 'the chua dong');
+}
+test('review: hinh co vien ra XML hop le; nhom xoay thanh 1 picture; nen thieu bitmap giu mau nen; shape co chu khong ve chu 2 lan', async () => {
+  const circle = { t: 'shape', x: 10, y: 10, w: 64, h: 64, vb: [64, 64], paths: [{ d: 'M32 0A32 32 0 1 0 32 64A32 32 0 1 0 32 0z', fill: '#ffffff', st: [3, '#79000d'] }] };
+  const page = { src: 'us2:17', w: 1080, h: 1350, bg: { color: '#011e46', img: { id: 'MAHbgmissing', box: [0, 0, 1080, 1350, 0] } }, meta: { roles: {} }, els: [
+    circle, { ...circle, op: .5, x: 100 },
+    { t: 'group', x: 200, y: 200, w: 400, h: 300, rot: -6.11, kids: [{ t: 'rect', x: 200, y: 200, w: 100, h: 100, fill: '#ff0000' }, { t: 'text', x: 300, y: 200, w: 200, h: 50, runs: [{ s: 'in group', f: 'x', sz: 20, c: '#000', al: 'start', lh: 1 }] }] },
+    { t: 'shape', x: 0, y: 900, w: 300, h: 100, vb: [100, 40], paths: [{ d: 'M0 0L100 0L80 40L0 40z', fill: '#f0c485' }], runs: [{ s: 'ribbon', f: 'x', sz: 20, c: '#000', al: 'center', lh: 1 }] }] };
+  const rasterCalls = [];
+  const env = { photos: [], assets: {}, raster: async (el) => { rasterCalls.push(el); return { png: PNG1, w: 1, h: 1 }; } };
+  const files = unzip(await g.buildPptx(page, env, 'T')), s = new TextDecoder().decode(files.get('ppt/slides/slide1.xml'));
+  wellFormed(s);
+  assert.match(s, /<a:ln w="28575"><a:solidFill><a:srgbClr val="79000D">(<\/a:srgbClr>)<\/a:solidFill><\/a:ln>/);
+  assert.match(s, /<a:ln w="28575"><a:solidFill><a:srgbClr val="79000D"><a:alpha val="50000"\/><\/a:srgbClr><\/a:solidFill><\/a:ln>/);
+  assert.ok(rasterCalls.some(e => e.t === 'group'), 'nhom xoay duoc raster nguyen khoi'); assert.doesNotMatch(s, /in group/, 'chu trong nhom xoay khong thanh text box rieng');
+  assert.match(s, /<a:xfrm rot="-366600">/, 'picture nhom giu goc xoay');
+  assert.match(s, /<p:bg><p:bgPr><a:solidFill><a:srgbClr val="011E46"\/>/, 'nen thieu bitmap → mau nen'); assert.doesNotMatch(s, /rIdBg/);
+  assert.ok(!rasterCalls.some(e => e._bg), 'khong raster nen khi chua co bitmap');
+  const ribbon = rasterCalls.find(e => e.t === 'shape' && e.paths[0].d.startsWith('M0 0L100')); assert.ok(ribbon && !(ribbon.runs && ribbon.runs.length), 'shape raster khong kem chu');
+  assert.equal((s.match(/<a:t>ribbon<\/a:t>/g) || []).length, 1);
+});

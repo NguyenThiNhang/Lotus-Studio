@@ -214,10 +214,15 @@ def family_sig(page):
     return parts[0] + '|' + ' '.join(parts[1:])
 
 
-def title_of(page):
+def title_of(page, roles=None):
+    """Chữ to nhất làm tiêu đề; bỏ phần tử có vai trò wa/price (không để số WhatsApp hay giá lọt vào tiêu đề)."""
+    roles = roles or {}
     best, size = '', -1
-    for el in page['els']:
-        for cand in [el] + list(el.get('kids', []) or []):
+    for i, el in enumerate(page['els']):
+        for j, cand in enumerate([el] + list(el.get('kids', []) or [])):
+            key = str(i) if j == 0 else '%d.%d' % (i, j - 1)
+            if roles.get(key) in ('wa', 'price'):
+                continue
             for r in cand.get('runs', []) or []:
                 if r['s'].strip() and r['sz'] > size:
                     size, best = r['sz'], _text(cand)
@@ -290,7 +295,7 @@ def main(src_root, out_dir):
             prev = page
             roles = roles_for(page, logos.get(market, set()), usage)
             roles.update(roles_ov.get(src, {}))
-            meta = {'market': market, 'family': family_sig(page), 'title': title_of(page), 'series': series.get(src, ''), 'roles': roles,
+            meta = {'market': market, 'family': family_sig(page), 'title': title_of(page, roles), 'series': series.get(src, ''), 'roles': roles,
                     'n': len(page['els'])}
             if reason:
                 meta['skip'] = reason

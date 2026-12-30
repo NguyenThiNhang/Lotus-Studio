@@ -36,7 +36,7 @@ function stubEl(tag) {
   return e;
 }
 
-export function loadSrc(files, names, storage = {}) {
+export function loadSrc(files, names, storage = {}, extra = {}) {
   const store = new Map(Object.entries(storage));
   const localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() };
   const document = { createElement: stubEl, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], body: stubEl('body'), head: stubEl('head'),
@@ -48,7 +48,7 @@ export function loadSrc(files, names, storage = {}) {
     URL: { createObjectURL: () => 'blob:x', revokeObjectURL: noop }, performance: { now: () => 0 }, requestAnimationFrame: f => setTimeout(f, 0),
     Path2D: class Path2D { constructor(d) { this.d = d; this.parts = []; } addPath(p, m) { this.parts.push([p, m]); } rect() {} roundRect() {} },
     DOMMatrix: class DOMMatrix { constructor(a) { this.a = a; } },
-    LOTUS_LOGOS: { pink: 'data:,', navy: 'data:,', gold: 'data:,', white: 'data:,' }, KE_LOGO: 'data:,' };
+    LOTUS_LOGOS: { pink: 'data:,', navy: 'data:,', gold: 'data:,', white: 'data:,' }, KE_LOGO: 'data:,', ...extra };
   sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
   sandbox.window.addEventListener = noop;
   // __out nhận một hàm đọc biến lúc gọi, nên g.THEMES luôn là giá trị hiện tại (sau setMarket) chứ không phải bản chụp lúc nạp

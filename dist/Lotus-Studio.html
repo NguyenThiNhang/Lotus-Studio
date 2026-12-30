@@ -648,11 +648,11 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const store = { get(k, d) { try { const v = localStorage.getItem('lotus-studio:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lotus-studio:' + k, JSON.stringify(v)); } catch (e) {} } };
 const PREF = { market: 'us', format: '4:5', theme: null, logoPos: 'top', logoSize: 30, logo: null, footer: true, wa: true, waNumber: '', waName: '', ...store.get('pref', {}) };
 setMarket(PREF.market);
-const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, canvaWorker: PREF.canvaWorker || '' });
+const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, canvaWorker: PREF.canvaWorker || '', canvaSid: PREF.canvaSid || '' });
 const EXPLORE = '✨ Khám phá';
 const CANVA = '🎨 Mẫu Canva';   // kho mẫu lấy từ layer Canva (canva_ui.js), nhóm mặc định
 // theme lưu từ lần trước có thể thuộc thị trường kia (hoặc app cũ): không có thì lấy theme đầu của thị trường
-const PS = { photos: [], assets: null, spec: null, cat: CANVA, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
+const PS = { photos: [], assets: null, spec: null, cat: (typeof location !== 'undefined' && String(location.protocol).startsWith('file')) ? EXPLORE : CANVA, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
 if (!SEASONS[PS.season]) PS.season = 'all';
 const newSpec = id => { const t = T.find(v => v.id === id) || {}; return { layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
   a: t.a || LINES[Math.max(0, tpl().findIndex(v => v.id === id)) % LINES.length], b2: t.b2 || SUBS[0], top: t.top || TOPS[0], ts: 100, showText: true, main: 0,
@@ -1663,7 +1663,7 @@ function textXml(el, id) {
   return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(el, el.rot)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>${body}</p:txBody></p:sp>`;
 }
 function shapeXml(el, id, prst, fill, st) {
-  const ln = st && st[0] ? `<a:ln w="${pxToEmu(st[0])}"><a:solidFill><a:srgbClr val="${HEX(st[1])}"${alphaOf(el)}</a:srgbClr></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
+  const ln = st && st[0] ? `<a:ln w="${pxToEmu(st[0])}"><a:solidFill><a:srgbClr val="${HEX(st[1])}">${alphaOf(el)}</a:srgbClr></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
   const fl = fill ? `<a:solidFill><a:srgbClr val="${HEX(fill)}">${alphaOf(el)}</a:srgbClr></a:solidFill>` : '<a:noFill/>';
   return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(el, el.rot)}<a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fl}${ln}</p:spPr></p:sp>`;
 }
@@ -1685,7 +1685,7 @@ async function buildPptx(page, env, title) {
   const walk = async (els) => {
     for (const el of els) {
       if (!el || !el.t) continue;
-      if (el.t === 'group') { await walk(el.kids || []); continue; }
+      if (el.t === 'group') { if (el.rot) await addPic(el); else await walk(el.kids || []); continue; }   // nhóm xoay: giữ nguyên khối thành 1 picture (góc xoay áp cho cả nhóm)
       if (el.t === 'text') { shapes.push(textXml(el, id++)); continue; }
       if (el.t === 'rect' && !el.img) { shapes.push(shapeXml(el, id++, 'rect', el.fill, el.st)); continue; }
       if (el.t === 'rect' && el.img && el.img.empty) { shapes.push(shapeXml({ ...el, op: .5 }, id++, 'rect', env.paper || '#EFE9DF', null)); continue; }
@@ -1694,12 +1694,12 @@ async function buildPptx(page, env, title) {
       if (prst && !el.runs) { shapes.push(shapeXml(el, id++, prst, el.paths[0].fill, el.paths[0].st)); continue; }
       if (el.t === 'line') { const a = el.a, b = el.b, bb = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) };
         shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id++}" name="Line"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${b[1] < a[1] ? ' flipV="1"' : ''}${b[0] < a[0] ? ' flipH="1"' : ''}><a:off x="${pxToEmu(bb.x)}" y="${pxToEmu(bb.y)}"/><a:ext cx="${pxToEmu(bb.w)}" cy="${pxToEmu(bb.h)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${pxToEmu(el.st ? el.st[0] : 1)}"><a:solidFill><a:srgbClr val="${HEX(el.st ? el.st[1] : '#000')}"/></a:solidFill></a:ln></p:spPr></p:cxnSp>`); continue; }
-      await addPic(el);
+      await addPic(el.runs ? { ...el, runs: [] } : el);   // chữ của shape đi riêng thành text box, không vẽ 2 lần
       if (el.t === 'shape' && el.runs && el.runs.length) shapes.push(textXml({ ...el, runs: el.runs.map(r => ({ ...r, al: 'center' })) }, id++));
     }
   };
   let bg = '';
-  if (page.bg && page.bg.img) { const r = env.raster ? await env.raster({ t: 'rect', x: 0, y: 0, w: page.w, h: page.h, img: page.bg.img, _bg: true }, page) : null;
+  if (page.bg && page.bg.img && env.assets && env.assets[elKey(page.bg.img)]) { const r = env.raster ? await env.raster({ t: 'rect', x: 0, y: 0, w: page.w, h: page.h, img: page.bg.img, _bg: true }, page) : null;
     if (r && r.png) { const n = media.length + 1; media.push({ name: `ppt/media/image${n}.png`, data: r.png }); rels.push(`<Relationship Id="rIdBg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${n}.png"/>`);
       bg = `<p:bg><p:bgPr><a:blipFill><a:blip r:embed="rIdBg"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>`; } }
   if (!bg && page.bg && page.bg.color) bg = `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${HEX(page.bg.color)}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`;
@@ -1767,6 +1767,16 @@ function canvaExportButtons(s, page, out) {
 
 const workerBase = () => String(PREF.canvaWorker || '').trim().replace(/\/+$/, '');
 const setWorkerBase = u => { PREF.canvaWorker = String(u || '').trim().replace(/\/+$/, ''); savePref(); };
+/* Phiên Canva: Worker trả mã phiên (sid) cho app qua postMessage từ cửa sổ đăng nhập; app lưu và gửi kèm Authorization Bearer.
+   Không dựa vào cookie bên thứ ba (Firefox/Safari chặn cookie của workers.dev khi gọi từ github.io). */
+function onCanvaAuthMessage(ev) {
+  const base = workerBase(); if (!base) return;
+  const ok = ev.origin === base.replace(/^(https?:\/\/[^/]+).*$/, '$1');
+  if (!ok || !ev.data || typeof ev.data.lotusCanvaSid !== 'string') return;
+  PREF.canvaSid = ev.data.lotusCanvaSid; savePref();
+  if (typeof toast === 'function') toast('Đã kết nối Canva, bấm "Gửi vào Canva" lần nữa');
+}
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('message', onCanvaAuthMessage);
 
 /** Gửi blob PPTX lên Worker → {edit_url, design_id}. Lỗi 401: err.authUrl = trang đăng nhập Canva của Worker. */
 async function pushToCanva(blob, title, opts = {}) {
@@ -1774,10 +1784,11 @@ async function pushToCanva(blob, title, opts = {}) {
   if (!base) throw new Error('Chưa cấu hình địa chỉ Worker "Gửi vào Canva" (mục Cài đặt bên dưới). Bạn vẫn tải PPTX rồi nhập vào Canva bằng tay được.');
   const f = opts.fetch || ((...a) => fetch(...a));
   const fd = new FormData(); fd.set('title', String(title).slice(0, 50)); fd.set('file', blob, String(title).slice(0, 50) + '.pptx');
-  let r; try { r = await f(base + '/import', { method: 'POST', body: fd, credentials: 'include' }); }
+  const headers = PREF.canvaSid ? { Authorization: 'Bearer ' + PREF.canvaSid } : {};
+  let r; try { r = await f(base + '/import', { method: 'POST', body: fd, headers, credentials: 'include' }); }
   catch (e) { throw new Error('Không gọi được Worker (' + base + '): ' + e.message); }
   let j = {}; try { j = await r.json(); } catch (e) {}
-  if (r.status === 401) { const err = new Error('Cần đăng nhập Canva'); err.authUrl = j.auth_url || base + '/auth/start'; throw err; }
+  if (r.status === 401) { PREF.canvaSid = ''; savePref(); const err = new Error('Cần đăng nhập Canva'); err.authUrl = (j.auth_url || base + '/auth/start') + (typeof location !== 'undefined' && location.origin ? '?origin=' + encodeURIComponent(location.origin) : ''); throw err; }
   if (!r.ok) throw new Error(j.detail || j.error || ('Worker trả lỗi ' + r.status));
   return j;
 }
@@ -1793,7 +1804,7 @@ function canvaPushButton(s, page, out) {
     } catch (e) {
       if (e.authUrl) {
         const w = window.open(e.authUrl, 'lotus-canva-auth', 'width=560,height=720');
-        out.replaceChildren(el('p', { className: 'sub', role: 'alert', textContent: 'Đăng nhập Canva trong cửa sổ vừa mở (lần đầu), đóng nó lại rồi bấm "Gửi vào Canva" lần nữa.' }),
+        out.replaceChildren(el('p', { className: 'sub', role: 'alert', textContent: 'Đăng nhập Canva trong cửa sổ vừa mở (lần đầu). Xong, cửa sổ tự đóng; bấm "Gửi vào Canva" lần nữa.' }),
           w ? '' : el('p', {}, el('a', { className: 'btn line', href: e.authUrl, target: '_blank', rel: 'noopener', textContent: 'Mở trang đăng nhập Canva' })));
       } else out.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Không gửi được vào Canva: ' + e.message }));
     }

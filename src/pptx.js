@@ -51,7 +51,7 @@ function textXml(el, id) {
   return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(el, el.rot)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>${body}</p:txBody></p:sp>`;
 }
 function shapeXml(el, id, prst, fill, st) {
-  const ln = st && st[0] ? `<a:ln w="${pxToEmu(st[0])}"><a:solidFill><a:srgbClr val="${HEX(st[1])}"${alphaOf(el)}</a:srgbClr></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
+  const ln = st && st[0] ? `<a:ln w="${pxToEmu(st[0])}"><a:solidFill><a:srgbClr val="${HEX(st[1])}">${alphaOf(el)}</a:srgbClr></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
   const fl = fill ? `<a:solidFill><a:srgbClr val="${HEX(fill)}">${alphaOf(el)}</a:srgbClr></a:solidFill>` : '<a:noFill/>';
   return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(el, el.rot)}<a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fl}${ln}</p:spPr></p:sp>`;
 }
@@ -73,7 +73,7 @@ async function buildPptx(page, env, title) {
   const walk = async (els) => {
     for (const el of els) {
       if (!el || !el.t) continue;
-      if (el.t === 'group') { await walk(el.kids || []); continue; }
+      if (el.t === 'group') { if (el.rot) await addPic(el); else await walk(el.kids || []); continue; }   // nhóm xoay: giữ nguyên khối thành 1 picture (góc xoay áp cho cả nhóm)
       if (el.t === 'text') { shapes.push(textXml(el, id++)); continue; }
       if (el.t === 'rect' && !el.img) { shapes.push(shapeXml(el, id++, 'rect', el.fill, el.st)); continue; }
       if (el.t === 'rect' && el.img && el.img.empty) { shapes.push(shapeXml({ ...el, op: .5 }, id++, 'rect', env.paper || '#EFE9DF', null)); continue; }
@@ -82,12 +82,12 @@ async function buildPptx(page, env, title) {
       if (prst && !el.runs) { shapes.push(shapeXml(el, id++, prst, el.paths[0].fill, el.paths[0].st)); continue; }
       if (el.t === 'line') { const a = el.a, b = el.b, bb = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) };
         shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id++}" name="Line"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${b[1] < a[1] ? ' flipV="1"' : ''}${b[0] < a[0] ? ' flipH="1"' : ''}><a:off x="${pxToEmu(bb.x)}" y="${pxToEmu(bb.y)}"/><a:ext cx="${pxToEmu(bb.w)}" cy="${pxToEmu(bb.h)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${pxToEmu(el.st ? el.st[0] : 1)}"><a:solidFill><a:srgbClr val="${HEX(el.st ? el.st[1] : '#000')}"/></a:solidFill></a:ln></p:spPr></p:cxnSp>`); continue; }
-      await addPic(el);
+      await addPic(el.runs ? { ...el, runs: [] } : el);   // chữ của shape đi riêng thành text box, không vẽ 2 lần
       if (el.t === 'shape' && el.runs && el.runs.length) shapes.push(textXml({ ...el, runs: el.runs.map(r => ({ ...r, al: 'center' })) }, id++));
     }
   };
   let bg = '';
-  if (page.bg && page.bg.img) { const r = env.raster ? await env.raster({ t: 'rect', x: 0, y: 0, w: page.w, h: page.h, img: page.bg.img, _bg: true }, page) : null;
+  if (page.bg && page.bg.img && env.assets && env.assets[elKey(page.bg.img)]) { const r = env.raster ? await env.raster({ t: 'rect', x: 0, y: 0, w: page.w, h: page.h, img: page.bg.img, _bg: true }, page) : null;
     if (r && r.png) { const n = media.length + 1; media.push({ name: `ppt/media/image${n}.png`, data: r.png }); rels.push(`<Relationship Id="rIdBg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${n}.png"/>`);
       bg = `<p:bg><p:bgPr><a:blipFill><a:blip r:embed="rIdBg"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>`; } }
   if (!bg && page.bg && page.bg.color) bg = `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${HEX(page.bg.color)}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`;

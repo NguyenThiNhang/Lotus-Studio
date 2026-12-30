@@ -32,15 +32,16 @@ Workers, miễn phí) giữ secret, lo đăng nhập Canva (OAuth + PKCE) cho t�
 
 ## Sale dùng
 
-Bấm **☁ Gửi vào Canva**. Lần đầu hiện cửa sổ đăng nhập Canva (tài khoản Canva của sale); đóng cửa sổ rồi bấm lại.
-Thiết kế xuất hiện trong *Dự án* của sale, app đưa link mở thẳng. Phiên giữ 30 ngày trên Worker (KV), token làm mới tự động.
+Bấm **☁ Gửi vào Canva**. Lần đầu hiện cửa sổ đăng nhập Canva (tài khoản Canva của sale); xong cửa sổ tự đóng và báo về app
+(`postMessage`), bấm lại là gửi. Thiết kế xuất hiện trong *Dự án* của sale, app đưa link mở thẳng. Phiên giữ 30 ngày trên Worker (KV),
+token làm mới tự động. App gửi mã phiên bằng header `Authorization: Bearer`, không dựa vào cookie bên thứ ba (Firefox/Safari chặn).
 
 ## Các đường
 
 | Đường | Việc |
 |---|---|
-| `GET /auth/start` | sinh PKCE + state, chuyển sang Canva đăng nhập |
-| `GET /auth/callback` | đổi code lấy token, đặt cookie `sid` (HttpOnly, Secure, SameSite=None) |
+| `GET /auth/start?origin=<origin app>` | sinh PKCE + state (ghim vào cookie `oauth_state` chống login-CSRF), chuyển sang Canva đăng nhập |
+| `GET /auth/callback` | kiểm tra state + cookie, đổi code lấy token, trả `sid` cho app qua `postMessage` (và cookie `sid` dự phòng) |
 | `POST /import` (multipart `file`, `title`, `folder_id?`) | gọi Canva `POST /v1/imports`, chờ job, trả `{edit_url, design_id}`; chưa đăng nhập → `401 {auth_url}` |
 | `GET /me` | kiểm tra phiên |
 | `POST /logout` | xoá phiên |

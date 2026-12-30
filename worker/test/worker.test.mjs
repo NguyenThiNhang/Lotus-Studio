@@ -64,3 +64,26 @@ test('/import: token het han → refresh bang Basic auth roi goi tiep', async ()
   assert.equal(calls[1][1].headers['Authorization'], 'Bearer NEW');
   assert.equal(JSON.parse(await e.SESSIONS.get('sess:S2')).refresh_token, 'RT2');
 });
+test('review: state gan voi trinh duyet (cookie oauth_state); callback tra sid cho app qua postMessage; /import nhan Authorization Bearer', async () => {
+  const e = env();
+  const st = await worker.fetch(req('/auth/start?origin=https://nguyenthinhang.github.io'), e);
+  const sc = st.headers.get('set-cookie') || ''; assert.match(sc, /oauth_state=/); assert.match(sc, /HttpOnly/);
+  const state = new URL(st.headers.get('location')).searchParams.get('state'), stateCookie = sc.split(';')[0];
+  const fakeFetch = async (url) => { if (url === 'https://api.canva.com/rest/v1/oauth/token') return new Response(JSON.stringify({ access_token: 'AT', refresh_token: 'RT', expires_in: 14400 }), { status: 200 }); throw new Error('unexpected ' + url); };
+  // khong co cookie state → tu choi (login CSRF)
+  const bad = await worker.fetch(req('/auth/callback?code=C&state=' + state), e, { fetch: fakeFetch, sleep: async () => {} });
+  assert.equal(bad.status, 400);
+  const st2 = await worker.fetch(req('/auth/start?origin=https://nguyenthinhang.github.io'), e);
+  const state2 = new URL(st2.headers.get('location')).searchParams.get('state'), cookie2 = (st2.headers.get('set-cookie') || '').split(';')[0];
+  const ok = await worker.fetch(req('/auth/callback?code=C&state=' + state2, { headers: { cookie: cookie2 } }), e, { fetch: fakeFetch, sleep: async () => {} });
+  assert.equal(ok.status, 200); const html = await ok.text();
+  const m = html.match(/postMessage\(\{\s*lotusCanvaSid:\s*"([^"]+)"\s*\},\s*"([^"]+)"\)/); assert.ok(m, 'co postMessage sid'); assert.equal(m[2], 'https://nguyenthinhang.github.io');
+  assert.match(ok.headers.get('set-cookie'), /oauth_state=;.*Max-Age=0/);
+  const r = await worker.fetch(req('/me', { headers: { origin: 'https://nguyenthinhang.github.io', authorization: 'Bearer ' + m[1] } }), e, { fetch: fakeFetch, sleep: async () => {} });
+  assert.equal(r.status, 200);
+  const pre = await worker.fetch(req('/import', { method: 'OPTIONS', headers: { origin: 'https://nguyenthinhang.github.io' } }), e);
+  assert.match(pre.headers.get('access-control-allow-headers'), /authorization/i);
+  // origin khong duoc phep trong ?origin → dung origin cho phep dau tien
+  const st3 = await worker.fetch(req('/auth/start?origin=https://evil.example'), e);
+  assert.equal(st3.status, 302);
+});

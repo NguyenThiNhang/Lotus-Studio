@@ -21,6 +21,7 @@ for (const m of ['uk', 'us']) {
       g.drawPage(ctx, d, .25, env);
       assert.ok(named(ctx, 'fillRect').length + named(ctx, 'drawImage').length + named(ctx, 'fill').length + named(ctx, 'fillText').length > 0, p.src + ' ve ra gi do');
       slots += g.photoSlots(p);
+      assert.doesNotMatch(p.meta.title || '', /whatsapp|\+84 ?\d|[$£€] ?\d/i, p.src + ' tieu de nhay cam: ' + p.meta.title);
       for (const f of g.textFields(p)) { texts++; assert.doesNotMatch(f.text, /whatsapp|\+84 ?\d|[$£€] ?\d/i, p.src + ' con chu nhay cam: ' + f.text); }
       const walk = els => els.forEach(el => { (el.runs || []).forEach(r => fonts.add(String(r.f).split(',')[0])); if (el.kids) walk(el.kids); });
       walk(p.els);

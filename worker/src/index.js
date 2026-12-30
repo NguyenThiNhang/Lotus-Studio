@@ -20,8 +20,9 @@ export function parseCookies(h) {
 }
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 const allowed = (env, origin) => !!origin && String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean).includes(origin.replace(/\/+$/, ''));
-const cors = origin => ({ 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-headers': 'content-type', 'vary': 'Origin' });
-const withHeaders = (res, h) => { const r = new Response(res.body, res); for (const [k, v] of Object.entries(h)) r.headers.set(k, v); return r; };
+const cors = origin => ({ 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', 'vary': 'Origin' });
+const allowedList = env => String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+const STATE_COOKIE = 'oauth_state';
 
 async function tokenRequest(env, deps, form) {
   const r = await deps.fetch(CANVA_API + '/oauth/token', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.CANVA_CLIENT_ID + ':' + env.CANVA_CLIENT_SECRET), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString() });
@@ -60,29 +61,38 @@ export default {
   async fetch(request, env, ctx) {
     const deps = ctx && typeof ctx.fetch === 'function' ? ctx : { fetch: (...a) => globalThis.fetch(...a), sleep: ms => new Promise(r => setTimeout(r, ms)) };
     const url = new URL(request.url), origin = request.headers.get('origin'), self = url.origin;
+    if (!env.SESSIONS || !env.CANVA_CLIENT_ID || !env.CANVA_CLIENT_SECRET) return json({ error: 'worker_not_configured', detail: 'Thiếu KV SESSIONS hoặc secret CANVA_CLIENT_ID / CANVA_CLIENT_SECRET (xem worker/README.md)' }, 500);
     if (url.pathname === '/auth/start') {
       const { verifier, challenge } = await pkce(), state = rand(24);
-      await env.SESSIONS.put('pkce:' + state, JSON.stringify({ verifier, t: Date.now() }), { expirationTtl: 600 });
+      const want = (url.searchParams.get('origin') || '').replace(/\/+$/, ''), list = allowedList(env), appOrigin = list.includes(want) ? want : (list[0] || '');
+      await env.SESSIONS.put('pkce:' + state, JSON.stringify({ verifier, appOrigin, t: Date.now() }), { expirationTtl: 600 });
       const q = new URLSearchParams({ code_challenge: challenge, code_challenge_method: 'S256', scope: SCOPES, response_type: 'code', client_id: env.CANVA_CLIENT_ID, state, redirect_uri: self + '/auth/callback' });
-      return new Response(null, { status: 302, headers: { location: CANVA_AUTH + '?' + q } });
+      // state còn được ghim vào trình duyệt này bằng cookie (chống login-CSRF: kẻ khác không thể ép trình duyệt này nhận phiên Canva của họ)
+      return new Response(null, { status: 302, headers: { location: CANVA_AUTH + '?' + q, 'set-cookie': `${STATE_COOKIE}=${state}; Path=/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax` } });
     }
     if (url.pathname === '/auth/callback') {
       const code = url.searchParams.get('code'), state = url.searchParams.get('state');
       const raw = state && await env.SESSIONS.get('pkce:' + state);
-      if (!code || !raw) return new Response('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Đóng cửa sổ này và bấm Gửi vào Canva lại.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      const bound = parseCookies(request.headers.get('cookie'))[STATE_COOKIE] === state;
+      if (!code || !raw || !bound) return new Response('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Đóng cửa sổ này và bấm Gửi vào Canva lại.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       await env.SESSIONS.delete('pkce:' + state);
       let tok; try { tok = await tokenRequest(env, deps, { grant_type: 'authorization_code', code, code_verifier: JSON.parse(raw).verifier, redirect_uri: self + '/auth/callback' }); }
       catch (e) { return new Response('Không lấy được token Canva: ' + e.message, { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8' } }); }
+      const appOrigin = JSON.parse(raw).appOrigin || allowedList(env)[0] || '';
       const sid = rand(32);
       await env.SESSIONS.put('sess:' + sid, JSON.stringify(tok), { expirationTtl: 60 * 60 * 24 * 30 });
-      const html = '<!doctype html><meta charset="utf-8"><title>Lotus · Canva</title><body style="font:16px system-ui;padding:32px;text-align:center"><h2>Đã kết nối Canva ✓</h2><p>Đóng cửa sổ này rồi bấm <b>Gửi vào Canva</b> lần nữa.</p><script>setTimeout(()=>window.close(),1500)</script>';
-      return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'set-cookie': `${COOKIE}=${sid}; Path=/; Max-Age=${60 * 60 * 24 * 30}; HttpOnly; Secure; SameSite=None` } });
+      const html = `<!doctype html><meta charset="utf-8"><title>Lotus · Canva</title><body style="font:16px system-ui;padding:32px;text-align:center"><h2>Đã kết nối Canva ✓</h2><p>Cửa sổ này tự đóng; quay lại app và bấm <b>Gửi vào Canva</b> lần nữa.</p><script>try{if(window.opener)window.opener.postMessage({lotusCanvaSid:${JSON.stringify(sid)}},${JSON.stringify(appOrigin)});}catch(e){}setTimeout(()=>window.close(),1200)</script>`;
+      const h = new Headers({ 'content-type': 'text/html; charset=utf-8' });
+      h.append('set-cookie', `${COOKIE}=${sid}; Path=/; Max-Age=${60 * 60 * 24 * 30}; HttpOnly; Secure; SameSite=None`);   // dự phòng cho trình duyệt còn cho cookie bên thứ ba
+      h.append('set-cookie', `${STATE_COOKIE}=; Path=/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+      return new Response(html, { status: 200, headers: h });
     }
     // các route còn lại gọi từ app (cross-origin): chỉ cho origin đã khai
     if (!allowed(env, origin)) return json({ error: 'forbidden_origin' }, 403);
     const h = cors(origin);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    const sid = parseCookies(request.headers.get('cookie'))[COOKIE];
+    const auth = request.headers.get('authorization') || '', m = /^Bearer\s+([A-Za-z0-9_-]{20,})$/.exec(auth);
+    const sid = m ? m[1] : parseCookies(request.headers.get('cookie'))[COOKIE];
     if (url.pathname === '/logout') { if (sid) await env.SESSIONS.delete('sess:' + sid); return json({ ok: true }, 200, h); }
     let s; try { s = await session(env, deps, sid); } catch (e) { s = null; }
     if (!s) return json({ error: 'login', auth_url: self + '/auth/start' }, 401, h);

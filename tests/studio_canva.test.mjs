@@ -41,3 +41,7 @@ test('canvaPages loc theo series va chu; remapPhotos khi bo anh', () => {
   const s = { layout: 'canva', photos: { 0: 2, 1: 0, 2: 1 }, main: 2 };
   g.remapPhotos(s, 1); assert.deepEqual({ ...s.photos }, { 0: 1, 1: 0 }); assert.equal(s.main, 1);
 });
+test('review: mo tu file:// thi nhom mac dinh la Kham pha (kho Canva can fetch)', () => {
+  const g2 = loadSrc(['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'canva_ui.js'], ['PS', 'CANVA', 'EXPLORE'], {}, { location: { href: 'file:///C:/x/Lotus-Studio.html', protocol: 'file:', search: '' } });
+  assert.equal(g2.PS.cat, g2.EXPLORE);
+});

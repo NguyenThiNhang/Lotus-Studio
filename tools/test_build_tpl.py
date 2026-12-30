@@ -98,6 +98,8 @@ class Skip(unittest.TestCase):
     def test_family_and_title(self):
         p = prune_page(page([text_el('small', 20), text_el('BIG TITLE', 90), img_el('MAHp', 0, 0, 500, 500)]), 'uk:7')
         self.assertEqual(title_of(p), 'BIG TITLE')
+        p2 = prune_page(page([text_el('whatsapp: +84 84 444 4867', size=60), text_el('Real title', size=30)]), 'uk:44')
+        self.assertEqual(title_of(p2, {'0': 'wa'}), 'Real title')
         self.assertEqual(family_sig(p), 'bg|text@2,2:12x2 text@2,2:12x2 rect@0,0:12x12')
 
 
