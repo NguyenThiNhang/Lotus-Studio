@@ -6429,7 +6429,7 @@
 "5": "photo"
 },
 "n": 10,
-"skip": "thu-cong"
+"skip": "ghi-chu-noi-bo"
 },
 "us2:345": {
 "market": "us",
@@ -6483,7 +6483,7 @@
 "0": "photo"
 },
 "n": 2,
-"skip": "thu-cong"
+"skip": "ghi-chu-noi-bo"
 },
 "us2:350": {
 "market": "us",
@@ -6494,7 +6494,7 @@
 "0": "photo"
 },
 "n": 2,
-"skip": "thu-cong"
+"skip": "ghi-chu-noi-bo"
 },
 "us2:351": {
 "market": "us",
@@ -6620,8 +6620,7 @@
 "1": "logo",
 "4": "decor"
 },
-"n": 5,
-"skip": "nhan-dien"
+"n": 5
 },
 "us1:2": {
 "market": "us",
@@ -8426,8 +8425,7 @@
 "8": "decor",
 "9": "decor"
 },
-"n": 10,
-"skip": "tieng-viet"
+"n": 10
 },
 "us1:144": {
 "market": "us",
@@ -8502,8 +8500,7 @@
 "2": "photo",
 "3": "photo"
 },
-"n": 6,
-"skip": "tieng-viet"
+"n": 6
 },
 "us1:150": {
 "market": "us",
@@ -10291,7 +10288,7 @@
 "18": "decor"
 },
 "n": 21,
-"skip": "thu-cong"
+"skip": "tem-in"
 },
 "us1:289": {
 "market": "us",

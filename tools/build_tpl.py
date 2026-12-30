@@ -3,12 +3,13 @@
 usage: py tools/build_tpl.py <canva_root> <out_dir>
   -> <out_dir>/uk.json, <out_dir>/us.json (mang trang), <out_dir>/catalog.json (meta theo src)
 Doc them tpl/catalog.overrides.json (neu co): {"logos": {"uk": [...], "us": [...]}, "series": {"uk:17": "Q&A", "uk:17-21": "Q&A"},
-"skip": ["us2:344"], "roles": {"uk:44": {"3": "wa"}}}.
+"skip": {"us2:344": "ghi-chu"}, "roles": {"uk:44": {"3": "wa"}}}.
 """
 import json, os, re, sys, glob, collections
 
 SOURCES = [('uk', 'uk'), ('us', 'us2'), ('us', 'us1')]
-VI = re.compile('[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]', re.I)
+# chỉ các chữ riêng của tiếng Việt (bỏ à á è é ì í ò ó ù ú ý vì có trong tiếng Pháp/Tây Ban Nha: appliqué, café)
+VI = re.compile('[ăâđêôơưảãạằắẳẵặầấẩẫậẻẽẹềếểễệỉĩịỏõọồốổỗộờớởỡợủũụừứửữựỷỹỵ]', re.I)
 PHONE = re.compile(r'\+?\d[\d .-]{8,}\d')
 PRICE = re.compile(r'[$£€]\s?\d|\d\s?[$£€]|\bprice\b|\bgiá\b|\busd\b|\bgbp\b', re.I)
 GRID = 40
@@ -273,7 +274,7 @@ def main(src_root, out_dir):
     ov = load_overrides(out_dir)
     logos = {m: set(v) for m, v in (ov.get('logos') or {}).items()}
     series = expand_series(ov.get('series'))
-    skip_ov = set(ov.get('skip') or [])
+    skip_ov = dict(ov.get('skip') or {})
     roles_ov = ov.get('roles') or {}
     usage = usage_counts(src_root)
     catalog, out = {}, {'uk': [], 'us': []}
@@ -285,7 +286,7 @@ def main(src_root, out_dir):
             src = '%s:%d' % (d, n)
             with open(fp, encoding='utf-8') as f:
                 page = prune_page(json.load(f), src)
-            reason = 'thu-cong' if src in skip_ov else ('nhan-dien' if n == 1 else skip_reason(page, prev))
+            reason = skip_ov[src] if src in skip_ov else skip_reason(page, prev)
             prev = page
             roles = roles_for(page, logos.get(market, set()), usage)
             roles.update(roles_ov.get(src, {}))

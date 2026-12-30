@@ -10,7 +10,8 @@ Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, E
 
 1. **Chọn ảnh**: JPG, PNG hoặc HEIC (ảnh iPhone), tối đa 12 ảnh.
 2. **Chọn thị trường** 🇺🇸 US hoặc 🇬🇧 UK: đổi cả bảng màu, font, logo, câu chữ, mùa lễ và kho mẫu. App nhớ lựa chọn trên máy.
-3. **Chọn mẫu** ở nhóm **✨ Khám phá** (mặc định): bộ sinh mẫu ghép bố cục × hình cắt ảnh × kiểu chữ × hoạ tiết × bảng màu × font theo mùa lễ của thị trường; cuộn xuống là sinh thêm, không bao giờ hết. Trong lúc chỉnh, mục **Đổi từng phần của mẫu** có nút đổi riêng từng trục.
+3. **Chọn mẫu** ở nhóm **🎨 Mẫu Canva** (mặc định): 61 trang UK và 845 trang US lấy thẳng từ ba thiết kế Canva của page chính
+   (xem mục *Kho mẫu Canva* bên dưới). Lọc theo loạt bài (UK), tìm chữ, hoặc bấm 🎲. Nhóm **✨ Khám phá**: bộ sinh mẫu ghép bố cục × hình cắt ảnh × kiểu chữ × hoạ tiết × bảng màu × font theo mùa lễ của thị trường; cuộn xuống là sinh thêm, không bao giờ hết. Trong lúc chỉnh, mục **Đổi từng phần của mẫu** có nút đổi riêng từng trục.
    - Hoạ tiết Lotus: hoa sen, ngọc trai, ren, nơ, chỉ khâu, Swiss dot, kẻ ô gingham, hoa nhỏ, cùng hình theo mùa.
    - Nhóm **Series page** là các kiểu bài của page chính, tách riêng US và UK: From Sketch To Reality, Production Details, Wholesale Shipments, Customer Feedback, Ready To Ship, This or That, Fabric guide, Your Design Team (US), Q&A / Notes / How to order (UK), Collection cover…
 4. **Chỉnh**:
@@ -22,6 +23,38 @@ Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, E
 5. **Tải ảnh này**: ảnh JPG 2160×2700 (khổ 4:5 mặc định; có 1:1 và 9:16). Có nút áp dụng cùng mẫu cho cả loạt ảnh.
 
 Trên điện thoại: mở link rồi *Thêm vào màn hình chính*. Không tải được thì nhấn giữ ảnh, chọn *Lưu ảnh*.
+
+## Kho mẫu Canva
+
+Ba thiết kế Canva của Lotus ("[US] IG Post 2" 361 trang, "IG Post" US 490 trang, "[UK] IG Post" 63 trang) được đọc **từng
+layer** qua Canva API: toạ độ, cỡ, xoay, độ mờ, font, cỡ chữ, màu, căn lề, giãn dòng, giãn chữ, bullet, hình cắt, ảnh nền, thứ tự
+lớp. App vẽ lại y nguyên (`src/canvas_tpl.js`) từ dữ liệu `tpl/uk.json`, `tpl/us.json`; "phái sinh" chỉ là: thay ảnh của bạn vào
+**ô ảnh**, sửa chữ trong **ô chữ** (giữ font, cỡ, màu, căn lề), chọn **bản logo**, điền **WhatsApp** vào đúng chỗ mẫu gốc in số.
+Chữ có giá trong mẫu gốc bị bỏ trống; số WhatsApp của page chính không nằm trong dữ liệu.
+
+- `tools/build_tpl.py ../canva tpl` sinh lại dữ liệu từ JSON trích xuất (`canva/<uk|us2|us1>/pNNN.json`, ngoài repo), gán vai trò
+  từng lớp (ảnh / logo / hoạ tiết / WhatsApp / giá) theo luật + `tpl/catalog.overrides.json`; `tpl/catalog.json` liệt kê mọi trang
+  và lý do trang bị bỏ (trang nhận diện, trang trống, ghi chú tiếng Việt nội bộ, tem in, trùng).
+- **Hoạ tiết** (icon, khung, giấy, băng dính… của thư viện Canva) không lấy được qua API ở độ phân giải thật. Khi chưa có bitmap, app
+  vẽ ô nét đứt mờ lúc xem trước và **bỏ qua khi xuất**. Để có đủ hoạ tiết: trong Canva xuất thiết kế ra **PPTX** (Chia sẻ → Tải
+  xuống → PPTX), rồi chạy `py tools/pptx_assets.py <file.pptx> tpl/uk.json uk` (và `tpl/us.json us2` / `us1`); bitmap vào
+  `assets/canva/`, app tự nạp qua `assets/canva/manifest.json`. Lưu ý: phần tử thư viện Canva có giấy phép nội dung của Canva,
+  chỉ dùng để dựng mẫu của Lotus; cân nhắc trước khi đưa thư mục này lên kho công khai.
+- Font: Alice nhúng sẵn; UTM Avo, Amoresa Aged là font thương mại, chép vào `assets/fonts/` (BRAND.md mục 4). Vài font Canva ít dùng
+  được thay bằng font cùng nhóm (bảng `FONT_REFS` trong `src/canvas_tpl.js`; tên thật đọc được từ PPTX xuất ra, ghi trong manifest).
+- Kho này chỉ chạy trên bản web (GitHub Pages) vì nạp `tpl/*.json` bằng `fetch`; bản một file `dist/Lotus-Studio.html` báo rõ và vẫn
+  có các nhóm mẫu cũ.
+
+## Gửi vào Canva
+
+Trong trình sửa mẫu Canva có hai nút:
+
+- **⬇ Tải PPTX nhiều lớp**: file `.pptx` một slide 1080×1350, mỗi lớp giữ riêng (chữ là text box đúng font/cỡ/màu/căn lề, ảnh là
+  picture, hình đơn giản là shape). Vào Canva → *Tạo thiết kế* → *Nhập tệp* (hoặc kéo file vào trang chủ Canva) là có thiết kế sửa
+  được. Không cần cài gì.
+- **☁ Gửi vào Canva**: tự nhập file đó vào Canva của sale qua Canva Connect API, trả link mở thẳng. Cần một Worker Cloudflare làm cầu
+  nối (giữ client secret, đăng nhập Canva một lần cho mỗi sale): xem `worker/README.md`; quản trị deploy rồi dán URL Worker vào mục
+  *Cài đặt "Gửi vào Canva"* trong app.
 
 ## Thay vải giữ nếp gấp
 
@@ -87,7 +120,7 @@ Sửa `src/brand.js` (màu, font, câu chữ, mùa của từng thị trường)
 py build.py
 ```
 
-Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lotus-Studio.html` (và `index.html` cho GitHub Pages), chỉ dùng thư viện có sẵn của Python. Kiểm tra dữ liệu và mẫu bằng `node --test tests/` (Node 20+, không cần npm).
+Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lotus-Studio.html` (và `index.html` cho GitHub Pages), chỉ dùng thư viện có sẵn của Python. Kiểm tra dữ liệu và mẫu bằng `node --test tests/ worker/test/` (Node 20+, không cần npm) và `py -m unittest discover -s tools -p "test_*.py"`.
 
 | Tệp | Vai trò |
 |---|---|
@@ -97,6 +130,14 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 | `assets/icon.png` | Biểu tượng app (hoa sen) |
 | `src/brand.js` | Dữ liệu hai thị trường US/UK và `setMarket` |
 | `src/studio.js` | Xử lý ảnh, mẫu cố định chung, giao diện chỉnh |
+| `src/canvas_tpl.js` | Vẽ lại trang Canva từ dữ liệu layer, bố cục chữ, phái sinh (`derive`) |
+| `src/canva_ui.js` | Nhóm 🎨 Mẫu Canva: nạp `tpl/`, thư viện, trình sửa ô ảnh / ô chữ |
+| `src/pptx.js` | Xuất PPTX nhiều lớp (zip tự viết) |
+| `src/canva_push.js` | Nút Gửi vào Canva, cài đặt địa chỉ Worker |
+| `tpl/` | Dữ liệu mẫu Canva (`uk.json`, `us.json`, `catalog.json`, `catalog.overrides.json`) |
+| `tools/` | `build_tpl.py` (sinh `tpl/`), `pptx_assets.py` (lấy hoạ tiết từ PPTX), test Python |
+| `worker/` | Cloudflare Worker cầu nối Canva (OAuth PKCE, `/import`) + README cài đặt |
+| `assets/canva/` | Bitmap hoạ tiết lấy từ PPTX xuất của Canva (tạo bằng `tools/pptx_assets.py`, chưa có trong repo) |
 | `src/series.js` | Mẫu cố định theo series page, gắn thị trường |
 | `src/gen.js` | Bộ sinh mẫu: bố cục, hình cắt ảnh, kiểu chữ, hoạ tiết, hình nhỏ. Cùng một số `seed` luôn ra cùng một mẫu |
 | `src/blur.js` | Nút làm mờ |

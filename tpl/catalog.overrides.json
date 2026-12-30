@@ -9,6 +9,6 @@
     "uk:35-37": "Full image", "uk:38-42": "Common problems", "uk:43": "Sourcing", "uk:44": "Collage", "uk:45": "In store",
     "uk:46-52": "Story", "uk:53-60": "Collection", "uk:61": "Full image", "uk:62-63": "Swatches"
   },
-  "skip": ["us2:344", "us2:349", "us2:350", "us1:288"],
+  "skip": { "uk:1": "nhan-dien", "us2:1": "nhan-dien", "us2:344": "ghi-chu-noi-bo", "us2:349": "ghi-chu-noi-bo", "us2:350": "ghi-chu-noi-bo", "us1:288": "tem-in" },
   "roles": {}
 }

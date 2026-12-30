@@ -124,6 +124,14 @@ UK: Traditional Hand-Smocked Childrenswear (cover script) · From Sketch To Real
 
 Sản phẩm: US – Bishop, chest smock, A-line, bubble, sets, longall/shortall, loungewear, pyjamas (motif theo mùa, lettering). UK – traditional smocked dress, bubble, romper, babygrow, pyjamas, coat, sibling sets (diamond smocking, floral, geometric, petticoat, taffeta).
 
+### 6.1 Kho mẫu Canva (từ 30/12/2026)
+
+Toàn bộ trang của ba thiết kế Canva được đưa vào app dưới dạng dữ liệu layer (`tpl/`), xem README mục *Kho mẫu Canva*. UK chia loạt:
+Teaser · Full image · Letter · Photo + caption · Why choose · USP · CTA · Q&A · How to order · QC · Product · Common problems ·
+Sourcing · Collage · In store · Story (kiểu iPhone Notes) · Collection (Blush in Bloom) · Swatches. US gồm hai thiết kế (us2 mới hơn,
+us1 cũ hơn), chưa gắn loạt, lọc bằng tìm chữ. Logo nhận diện trong dữ liệu: UK `MAHbcSnobCk` (vàng), `MAHbcakFnUg`, `MAHbcZk6xCU`;
+US `MAG9iGvu_9I`, `MAHfL5rEYNQ` và ba ảnh logo phụ `MAGNiPg5Lek`, `MAHWu56fEtw`, `MAHMn0qckQM` (suy từ vị trí/tỉ lệ, chưa xem được ảnh).
+
 ## 7. Số liệu đã chốt (in lên ảnh)
 
 | Số liệu | Giá trị | Nguồn |

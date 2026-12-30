@@ -92,7 +92,8 @@ class Skip(unittest.TestCase):
         b = prune_page(page([text_el('same')]), 'uk:4')
         self.assertEqual(skip_reason(b, a), 'trung')
         self.assertIsNone(skip_reason(prune_page(page([text_el('Q&A')]), 'uk:5'), a))
-        self.assertEqual(skip_reason(prune_page(page([text_el('Tem dán size')]), 'uk:6'), None), 'tieng-viet')
+        self.assertEqual(skip_reason(prune_page(page([text_el('Tem dán sản phẩm')]), 'uk:6'), None), 'tieng-viet')
+        self.assertIsNone(skip_reason(prune_page(page([text_el('Hand appliqué café')]), 'uk:7'), None))
 
     def test_family_and_title(self):
         p = prune_page(page([text_el('small', 20), text_el('BIG TITLE', 90), img_el('MAHp', 0, 0, 500, 500)]), 'uk:7')
