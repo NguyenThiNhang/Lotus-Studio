@@ -31,7 +31,7 @@ function botSvg(size = 48, mood = 'happy') {
 
 const BOT_HELP = {
   photos: { title: 'Chọn ảnh sản phẩm', quip: 'Không có ảnh thì tôi vẽ bằng niềm tin à? Cho tôi vài tấm trước đã.',
-    steps: ['Bấm vào khung "Bước 1: chọn ảnh sản phẩm" rồi chọn ảnh trong máy, mỗi lần tối đa 12 ảnh.', 'Ảnh chụp bằng iPhone (HEIC) cũng được, app tự đổi sang JPG.', 'Ảnh chỉ xử lý ngay trên máy bạn, không gửi đi đâu cả.', 'Muốn bỏ ảnh nào thì bấm dấu × ở góc ảnh nhỏ.', 'Thêm ảnh sau cũng được: bấm "+ Thêm ảnh" ở trên cùng.'] },
+    steps: ['Bấm vào khung "Bước 1: chọn ảnh sản phẩm" rồi chọn ảnh trong máy, mỗi lần tối đa 12 ảnh.', 'Ảnh chụp bằng iPhone (HEIC) cũng được, app tự đổi sang JPG.', 'Ảnh chỉ xử lý ngay trên máy bạn, không gửi đi đâu cả, trừ khi bạn bấm nhờ Lotus Bot gửi mẫu vào Canva (lúc đó file mẫu có ảnh đi tới Worker Lotus và Canva).', 'Muốn bỏ ảnh nào thì bấm dấu × ở góc ảnh nhỏ.', 'Thêm ảnh sau cũng được: bấm "+ Thêm ảnh" ở trên cùng.'] },
   market: { title: 'Thị trường US / UK', quip: 'Khách Mỹ mà thấy chữ "colour" là biết ngay gửi nhầm, nên nhìn kỹ nút này nhé.',
     steps: ['Bấm US hoặc UK ở ngay dưới dãy ảnh.', 'US: nền kem hồng, logo hồng, dòng WhatsApp in "Ms. Tên".', 'UK: nền navy đỏ vàng, logo UK, chỉ in số, không in tên.', 'Kho mẫu Canva và bộ mẫu Khám phá đổi theo thị trường luôn.', 'App nhớ thị trường bạn chọn cho lần sau.'] },
   whatsapp: { title: 'Số WhatsApp và tên sale', quip: 'Số đẹp đến mấy mà gõ thiếu một chữ số thì khách gọi… cho ai đó khác. Kiểm tra giúp tôi.',
@@ -53,7 +53,7 @@ const BOT_HELP = {
   pptx: { title: 'Tải PPTX nhiều lớp', quip: 'File này mở trong Canva là tách từng lớp, không phải ảnh dán chết đâu.',
     steps: ['Bấm "Tải PPTX nhiều lớp" ở hàng nút trên ảnh xem trước.', 'Mở canva.com, kéo file vừa tải vào trang chủ (hoặc Tạo thiết kế → Nhập tệp).', 'Canva mở thành thiết kế mới, mỗi lớp sửa riêng được.', 'Cách này không cần Lotus Bot, chỉ cần tài khoản Canva bất kỳ.'] },
   'canva-fill': { title: 'Nhờ Lotus Bot điền vào Canva', quip: 'Tôi chỉ điền vào trang trống, trang nào đã có nội dung tôi không dám đụng, hứa.',
-    steps: ['Mở thiết kế Canva của bạn, bật chia sẻ "Bất kỳ ai có link → Có thể chỉnh sửa" (xem mục "Bật chia sẻ link").', 'Copy link thiết kế, dán vào ô "Link thiết kế Canva của bạn".', 'Bấm "Nhờ Lotus Bot điền vào Canva".', 'Tôi tìm trang trống đầu tiên, điền mẫu này vào đó, rồi báo số trang.', 'Không có trang trống thì tôi thêm trang mới vào cuối.', 'Bấm "Mở trong Canva" để xem và sửa tiếp.'] },
+    steps: ['Mở thiết kế Canva của bạn, bật chia sẻ "Bất kỳ ai có link → Có thể chỉnh sửa" (xem mục "Bật chia sẻ link").', 'Copy link thiết kế, dán vào ô "Link thiết kế Canva của bạn".', 'Bấm "Nhờ Lotus Bot điền vào Canva".', 'Tôi tìm trang trống đầu tiên, chèn mẫu này vào đúng chỗ đó rồi báo số trang; trang trống cũ nằm ngay sau, tôi không tự xoá trang nào.', 'Không có trang trống (hoặc 40 trang đầu đều có nội dung) thì tôi thêm trang mới vào cuối.', 'Bấm "Mở trong Canva" để xem và sửa tiếp.'] },
   'share-link': { title: 'Bật chia sẻ link sửa được', quip: 'Khoá cửa rồi bảo tôi vào dọn nhà là hơi khó. Mở khoá kiểu này nhé.',
     steps: ['Trong Canva, mở thiết kế, bấm nút "Chia sẻ" ở góc trên bên phải.', 'Ở phần "Liên kết cộng tác", chọn "Bất kỳ ai có liên kết".', 'Chọn quyền "Có thể chỉnh sửa" (không phải "Có thể xem").', 'Bấm "Sao chép liên kết" rồi dán vào app.', 'Mỗi thiết kế chỉ cần bật một lần; muốn khoá lại thì đổi về "Chỉ bạn".'] },
   video: { title: 'Tạo video ngắn', quip: 'Ảnh đẹp rồi thì làm luôn video, thuật toán thích mấy thứ nhúc nhích.',

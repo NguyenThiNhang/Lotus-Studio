@@ -58,8 +58,8 @@ Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới v
 - **Điền mẫu vào Canva của sale**: trong trình sửa mẫu Canva, sale dán link thiết kế Canva của mình (đã bật *Chia sẻ → Bất kỳ ai có
   liên kết → Có thể chỉnh sửa*) rồi bấm **🪷 Nhờ Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot
   (`worker/`); Worker dùng một tài khoản Canva cố định của Lotus, tìm **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo
-  số trang. Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè trang đã có nội dung.** Sale không phải đăng
-  nhập gì. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
+  số trang. Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè hay xoá trang nào**: trang trống cũ nằm ngay sau
+  trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Sale không phải đăng nhập gì. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
   `worker/README.md`.
 
 Ngoài ra vẫn có **⬇ Tải PPTX nhiều lớp**: file `.pptx` một slide 1080×1350, mỗi lớp giữ riêng (chữ là text box đúng

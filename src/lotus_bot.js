@@ -18,7 +18,8 @@ async function fillViaBot(blob, title, designUrl, opts = {}) {
   let r; try { r = await f(base + '/fill', { method: 'POST', body: fd }); } catch (e) { throw botErr('network', 'Không gọi được Lotus Bot: ' + e.message); }
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (!r.ok || !j.ok) throw botErr(j.error || 'canva_failed', j.detail || ('Lotus Bot trả lỗi ' + r.status));
-  return j;
+  // link mở Canva dựng từ id đã kiểm tra, không dùng chuỗi Worker trả về làm href
+  return { ...j, edit_url: 'https://www.canva.com/design/' + parseDesignId(designUrl) + '/edit' };
 }
 
 /* Lời Lotus Bot theo mã lỗi: trêu nhẹ tình huống, rồi chỉ cách. */
@@ -27,6 +28,9 @@ const BOT_ERRORS = {
   bad_link: ['Link này mà là Canva thì tôi là hoa hồng.', 'Mở thiết kế trong Canva, copy link trên thanh địa chỉ (có chữ /design/) rồi dán lại nhé.'],
   share_required: ['Khoá cửa rồi bảo tôi vào dọn nhà là hơi khó.', 'Trong Canva: Chia sẻ → Bất kỳ ai có liên kết → Có thể chỉnh sửa → Sao chép liên kết, rồi dán lại.'],
   design_not_found: ['Tôi tìm mãi không thấy thiết kế này, chắc nó trốn.', 'Kiểm tra lại link, hoặc thiết kế đã bị xoá hay chuyển sang tài khoản khác.'],
+  design_blocked: ['Đây là mẫu gốc của Lotus, tôi không dám điền vào đó đâu.', 'Dán link thiết kế riêng của bạn nhé.'],
+  insert_unverified: ['Canva bảo xong mà số trang lại khác tôi tính, nên tôi dừng lại cho chắc.', 'Mở thiết kế xem đã có trang mới chưa rồi hãy thử lại, kẻo bị đúp.'],
+  too_many: ['Hôm nay bạn nhờ tôi hơi nhiều, tay tôi mỏi rồi.', 'Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva.'],
   unsupported_design: ['Thiết kế này không phải loại trang cố định, tôi không điền được.', 'Dùng thiết kế kiểu Bài đăng Instagram / Áp phích (có trang) nhé.'],
   bot_not_ready: ['Tôi chưa được quản trị đăng nhập Canva, tay chân còn bị trói.', 'Báo quản trị Lotus Studio mở link đăng nhập Lotus Bot một lần là xong.'],
   canva_busy: ['Canva đang bận hoặc hết lượt hôm nay, tôi gõ cửa mà không ai mở.', 'Thử lại sau vài phút nhé.'],
@@ -41,7 +45,7 @@ function botError(e) {
 }
 function botResult(r) {
   const where = r.appended ? `Thiết kế không còn trang trống nên tôi thêm trang ${r.page_number} ở cuối.` : `Tôi điền vào trang ${r.page_number} (trang trống đầu tiên).`;
-  const extra = r.kept_blank ? ' Trang trống cũ tôi để nguyên cho chắc, bạn xoá tay nếu muốn.' : '';
+  const extra = r.kept_blank ? ` Trang trống cũ giờ nằm ngay sau (trang ${r.page_number + 1}); tôi không tự xoá trang nào cho chắc, bạn xoá tay nếu muốn.` : '';
   return el('div', { className: 'botResult' }, botSay('wink', 'Xong rồi, không đụng vào trang nào có sẵn đâu.'),
     el('p', { className: 'sub', textContent: where + extra }),
     el('p', {}, el('a', { className: 'btn', href: r.edit_url, target: '_blank', rel: 'noopener', textContent: 'Mở trong Canva ↗' })));
@@ -49,12 +53,12 @@ function botResult(r) {
 
 /** Ô dán link + nút gọi Lotus Bot, đặt dưới các nút xuất của mẫu Canva. Không có địa chỉ bot → chỉ hướng dẫn (và vẫn tải PPTX được). */
 function lotusBotFillBox(s, page, out) {
-  const inp = el('input', { type: 'url', className: 'txt', value: PREF.canvaLink || '', placeholder: 'https://www.canva.com/design/…/edit', ariaLabel: 'Link thiết kế Canva của bạn' });
+  const inp = el('input', { type: 'url', id: 'canvaLink', className: 'txt', value: PREF.canvaLink || '', placeholder: 'https://www.canva.com/design/…/edit', ariaLabel: 'Link thiết kế Canva của bạn' });
   inp.onchange = () => { PREF.canvaLink = inp.value.trim(); savePref(); };
   const res = el('div');
   const head = el('div', { className: 'bar' }, el('b', { textContent: '🪷 Lotus Bot điền mẫu này vào Canva của bạn' }), helpButton('canva-fill'));
   const box = el('div', { className: 'field waBox' }, head,
-    el('label', { textContent: 'Link thiết kế Canva của bạn (đã bật "Bất kỳ ai có link → Có thể chỉnh sửa")' }, helpButton('share-link')), inp);
+    el('label', { htmlFor: 'canvaLink', textContent: 'Link thiết kế Canva của bạn (đã bật "Bất kỳ ai có link → Có thể chỉnh sửa")' }, helpButton('share-link')), inp);
   if (!botUrl()) { box.append(botSay('happy', 'Bản này chưa bật Lotus Bot, nên tạm thời bạn tải PPTX rồi kéo vào Canva nhé. Bấm "?" tôi chỉ cách.'), res); return box; }
   const go = mkBtn('🪷 Nhờ Lotus Bot điền vào Canva', async () => {
     PREF.canvaLink = inp.value.trim(); savePref();

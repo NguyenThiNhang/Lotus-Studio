@@ -18,6 +18,7 @@ function canva(blanks, opts = {}) {
     if (u.pathname === '/rest/v1/designs/DAHcWtjYV7E/pages') {
       if (opts.pages403) return J({ code: 'permission_denied' }, 403);
       const off = Number(u.searchParams.get('offset') || 1), lim = Number(u.searchParams.get('limit') || 50);
+      if (off > st.pages.length) return J({ code: 'offset_too_large', message: 'offset too large' }, 400);
       return J({ items: st.pages.slice(off - 1, off - 1 + lim) });
     }
     if (u.pathname === '/rest/v1/imports') return J({ job: { id: 'I1', status: 'success', result: { designs: [{ id: 'DTEMP00001', title: 'tmp', urls: { edit_url: 'e' } }] } } });
@@ -30,7 +31,7 @@ function canva(blanks, opts = {}) {
       renumber();
       return J({ job: { id: 'M' + st.merges, status: 'in_progress' } });
     }
-    if (u.pathname.startsWith('/rest/v1/merges/M')) return J({ job: { id: u.pathname.split('/').pop(), status: 'success', result: { design: { id: 'DAHcWtjYV7E', title: 'Bai dang thang 1', page_count: st.pages.length } } } });
+    if (u.pathname.startsWith('/rest/v1/merges/M')) return J({ job: { id: u.pathname.split('/').pop(), status: 'success', result: { design: { id: 'DAHcWtjYV7E', title: 'Bai dang thang 1', page_count: opts.reportCount != null ? opts.reportCount : st.pages.length } } } });
     if (u.pathname === '/rest/v1/folders/move') return new Response(null, { status: 204 });
     throw new Error('unexpected ' + url);
   };
@@ -39,53 +40,56 @@ function canva(blanks, opts = {}) {
 const ops = c => c.calls.filter(([u, i]) => u === API + '/merges' && i.method === 'POST').map(([, i]) => JSON.parse(i.body).operations[0]);
 const args = { designId: 'DAHcWtjYV7E', file: new Uint8Array([80, 75]), title: 'Lotus_UK_c17' };
 
-test('trang 3 trong → nhap PPTX, chen sau trang 2, kiem tra lai, xoa trang 4 (trang trong cu) → page_number 3', async () => {
+test('trang 3 trong → nhap PPTX, chen sau trang 2, KHONG xoa gi (thumbnail khong chung minh duoc trang trong) → page_number 3, kept_blank', async () => {
   const c = canva([false, false, true, false]);
   const r = await fillDesign(c.deps, 'AT', args);
-  assert.deepEqual({ ...r }, { ok: true, design_id: 'DAHcWtjYV7E', page_number: 3, appended: false, kept_blank: false, title: 'Bai dang thang 1', edit_url: 'https://www.canva.com/design/DAHcWtjYV7E/edit' });
-  const o = ops(c); assert.equal(o.length, 2);
+  assert.deepEqual({ ...r }, { ok: true, design_id: 'DAHcWtjYV7E', page_number: 3, appended: false, kept_blank: true, title: 'Bai dang thang 1', page_count: 5 });
+  const o = ops(c); assert.equal(o.length, 1);
   assert.deepEqual(o[0], { type: 'insert_pages', source: { type: 'design', design_id: 'DTEMP00001' }, after_page_number: 2 });
-  assert.deepEqual(o[1], { type: 'delete_pages', page_numbers: [4] });
   const mergeBody = JSON.parse(c.calls.find(([u, i]) => u === API + '/merges' && i.method === 'POST')[1].body);
   assert.equal(mergeBody.type, 'modify_existing_design'); assert.equal(mergeBody.design_id, 'DAHcWtjYV7E');
-  assert.equal(c.st.pages.length, 4); assert.equal(c.st.pages[2].id, 'new');
+  assert.equal(c.st.pages.length, 5); assert.equal(c.st.pages[2].id, 'new'); assert.equal(c.st.pages[3].id, 'p3');
   const imp = c.calls.find(([u]) => u === API + '/imports')[1]; assert.equal(imp.headers['Authorization'], 'Bearer AT');
-  // thumbnail: chi tai toi trang trong dau tien (1, 2, 3), khong tai trang 4 truoc khi chen
-  const thumbs = c.calls.filter(([u]) => u.startsWith('https://thumb/')).map(([u]) => u.split('/')[3]);
-  assert.deepEqual(thumbs.slice(0, 3), ['1', '2', '3']);
+  const thumbs = c.calls.filter(([u]) => u.startsWith('https://thumb/'));
+  assert.deepEqual(thumbs.map(([u]) => u.split('/')[3]), ['1', '2', '3']);   // chi tai toi trang trong dau tien
+  assert.ok(thumbs.every(([, i]) => i && i.signal), 'tai thumbnail co timeout (AbortSignal)');
+  assert.equal(c.calls.filter(([u]) => u.startsWith(API + '/designs/DAHcWtjYV7E/pages')).length, 1, 'khong liet ke lai sau khi chen');
 });
-test('khong trang nao trong → chen cuoi (khong after_page_number), khong xoa, appended, page_number = n+1', async () => {
+test('khong trang nao trong → chen cuoi (khong after_page_number), appended, page_number = n+1', async () => {
   const c = canva([false, false]);
   const r = await fillDesign(c.deps, 'AT', args);
-  assert.equal(r.appended, true); assert.equal(r.page_number, 3); assert.equal(r.kept_blank, false);
+  assert.equal(r.appended, true); assert.equal(r.page_number, 3); assert.equal(r.kept_blank, false); assert.equal(r.page_count, 3);
   const o = ops(c); assert.equal(o.length, 1); assert.equal(o[0].type, 'insert_pages'); assert.equal('after_page_number' in o[0], false);
 });
-test('sau khi chen so trang khong tang dung 1 → KHONG xoa, kept_blank', async () => {
-  const c = canva([true, false], { insertNoop: true });
-  const r = await fillDesign(c.deps, 'AT', args);
-  assert.equal(r.kept_blank, true); assert.equal(r.page_number, 1); assert.equal(ops(c).length, 1);
-});
-test('sau khi chen, trang tai vi tri p+1 khong con trong → KHONG xoa', async () => {
-  const c = canva([true, false]);
-  // thumbnail cua trang trong tra noi dung o lan kiem tra thu hai
-  let seen = 0; const f = c.deps.fetch;
-  c.deps.fetch = async (url, init) => { if (url === 'https://thumb/1/BLANK') { seen++; if (seen > 1) return new Response('CONTENT'); } return f(url, init); };
-  const r = await fillDesign(c.deps, 'AT', args);
-  assert.equal(r.kept_blank, true); assert.equal(ops(c).length, 1);
+test('merge bao thanh cong nhung page_count khong tang dung 1 → loi insert_unverified (khong bao "da dien")', async () => {
+  const c = canva([true, false], { reportCount: 2 });
+  await assert.rejects(fillDesign(c.deps, 'AT', args), e => e instanceof CanvaError && e.code === 'insert_unverified');
 });
 test('thumbnail loi (403) → trang do coi la co noi dung, tiep trang sau', async () => {
   const c = canva([true, true], { thumbFail: '1' });
   const r = await fillDesign(c.deps, 'AT', args);
   assert.equal(r.page_number, 2); assert.equal(r.appended, false);
 });
-test('pages 403 → CanvaError share_required; phan trang >200 trang goi 2 lan', async () => {
+test('pages 403 → share_required; 403 o /imports → canva_failed (khong doi sang share_required)', async () => {
   const c = canva([false], { pages403: true });
   await assert.rejects(fillDesign(c.deps, 'AT', args), e => e instanceof CanvaError && e.code === 'share_required');
+  const c2 = canva([true]); const f = c2.deps.fetch;
+  c2.deps.fetch = async (url, init) => (url === API + '/imports' ? J({ code: 'permission_denied', message: 'scope' }, 403) : f(url, init));
+  await assert.rejects(fillDesign(c2.deps, 'AT', args), e => e instanceof CanvaError && e.code === 'canva_failed');
+});
+test('phan trang: dung 200 trang → offset 201 tra 400 offset_too_large = het danh sach, khong loi; 250 trang goi 2 lan', async () => {
+  const exact = canva(Array.from({ length: 200 }, () => false));
+  const r = await fillDesign(exact.deps, 'AT', args); assert.equal(r.appended, true); assert.equal(r.page_number, 201);
   const big = canva(Array.from({ length: 250 }, (_, i) => i === 249));
-  const r = await fillDesign(big.deps, 'AT', args);
-  assert.equal(r.page_number, 250);
+  const r2 = await fillDesign(big.deps, 'AT', { ...args, maxScan: 300 }); assert.equal(r2.page_number, 250);
   const lists = big.calls.filter(([u]) => u.startsWith(API + '/designs/DAHcWtjYV7E/pages')).map(([u]) => new URL(u).searchParams.get('offset'));
-  assert.deepEqual(lists.slice(0, 2), ['1', '201']);
+  assert.deepEqual(lists, ['1', '201']);
+});
+test('maxScan: qua so trang quet toi da ma chua thay trang trong → chen cuoi, khong tai them thumbnail', async () => {
+  const c = canva(Array.from({ length: 60 }, (_, i) => i === 55));
+  const r = await fillDesign(c.deps, 'AT', { ...args, maxScan: 40 });
+  assert.equal(r.appended, true); assert.equal(r.page_number, 61);
+  assert.equal(c.calls.filter(([u]) => u.startsWith('https://thumb/')).length, 40);
 });
 test('tempFolderId → don thiet ke tam vao thu muc; loi don bo qua', async () => {
   const c = canva([true]);

@@ -1,7 +1,7 @@
 /* Lotus Bot — Worker Cloudflare cho Lotus Studio: dien mau vao trang trong cua thiet ke Canva ma sale dan link.
    Chay bang MOT phien Canva co dinh (quan tri dang nhap mot lan): /auth/start?key=<ADMIN_KEY> → Canva OAuth (PKCE) →
    /auth/callback luu KV bot:session. App goi GET /status va POST /fill (multipart file, title, design_url).
-   Secrets: CANVA_CLIENT_ID, CANVA_CLIENT_SECRET, ADMIN_KEY. Vars: ALLOWED_ORIGIN (phan cach dau phay), TEMP_FOLDER_ID (tuy chon). KV: SESSIONS. */
+   Secrets: CANVA_CLIENT_ID, CANVA_CLIENT_SECRET, ADMIN_KEY. Vars: ALLOWED_ORIGIN (phan cach dau phay), TEMP_FOLDER_ID, BLOCKED_DESIGNS (id mau goc, khong dien), RATE_LIMIT (/IP/gio, mac dinh 30), MAX_SCAN (trang quet toi da, 40). KV: SESSIONS. */
 import { CANVA_API, CanvaError, fillDesign } from './fill.js';
 import { parseDesignId } from './blank.js';
 
@@ -32,16 +32,26 @@ async function tokenRequest(env, deps, form) {
   if (!r.ok || !j.access_token) throw new Error('Canva token: ' + (j.code || r.status) + ' ' + (j.message || ''));
   return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000 - 60000 };
 }
-/** Phien Canva co dinh cua Lotus Bot: tu refresh khi het han (refresh token xoay, luu lai). Khong co / refresh loi → null. */
-export async function botSession(env, deps) {
-  const raw = await env.SESSIONS.get(SESSION_KEY); if (!raw) return null;
-  let s; try { s = JSON.parse(raw); } catch (e) { return null; }
-  if (s.expires_at <= Date.now()) {
+/** Phien Canva co dinh cua Lotus Bot: tu refresh khi het han hoac con duoi minTtl ms (refresh token xoay, luu lai).
+    Refresh loi → doc lai KV: worker khac co the vua refresh xong (tranh dua); van khong co → null. */
+export async function botSession(env, deps, { minTtl = 0 } = {}) {
+  const read = async () => { const raw = await env.SESSIONS.get(SESSION_KEY); if (!raw) return null; try { return JSON.parse(raw); } catch (e) { return null; } };
+  let s = await read(); if (!s) return null;
+  if (s.expires_at <= Date.now() + minTtl) {
     try { s = { ...s, ...(await tokenRequest(env, deps, { grant_type: 'refresh_token', refresh_token: s.refresh_token })) }; }
-    catch (e) { return null; }
+    catch (e) { const again = await read(); return again && again.access_token !== s.access_token && again.expires_at > Date.now() ? again : null; }
     await env.SESSIONS.put(SESSION_KEY, JSON.stringify(s));
   }
   return s;
+}
+const listVar = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+/** Gioi han so lan /fill moi IP moi gio (KV, dem mem): chong lam dung URL Worker (khong co dang nhap phia sale). */
+async function rateLimited(env, request) {
+  const limit = Number(env.RATE_LIMIT || 30); if (!(limit > 0)) return false;
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown', key = 'rl:' + ip + ':' + Math.floor(Date.now() / 3600e3);
+  const n = Number(await env.SESSIONS.get(key) || 0) + 1;
+  await env.SESSIONS.put(key, String(n), { expirationTtl: 3600 });
+  return n > limit;
 }
 
 export default {
@@ -76,13 +86,15 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (url.pathname === '/status') return json({ ready: !!(await botSession(env, deps)) }, 200, h);
     if (url.pathname === '/fill' && request.method === 'POST') {
-      const s = await botSession(env, deps);
+      if (await rateLimited(env, request)) return json({ error: 'too_many', detail: 'Nhieu yeu cau qua trong mot gio, thu lai sau' }, 429, h);
+      const s = await botSession(env, deps, { minTtl: 10 * 60e3 });   // mot lan dien co the mat vai phut: lam moi truoc neu sap het han
       if (!s) return json({ error: 'bot_not_ready', detail: 'Lotus Bot chua duoc quan tri dang nhap Canva' }, 503, h);
       let fd; try { fd = await request.formData(); } catch (e) { return json({ error: 'bad_form', detail: 'Form khong hop le' }, 400, h); }
       const file = fd.get('file'), title = String(fd.get('title') || 'Lotus Studio'), designId = parseDesignId(String(fd.get('design_url') || ''));
       if (!file || typeof file.arrayBuffer !== 'function') return json({ error: 'no_file', detail: 'Thieu file PPTX' }, 400, h);
       if (!designId) return json({ error: 'bad_link', detail: 'Link khong phai link thiet ke Canva' }, 400, h);
-      try { return json(await fillDesign(deps, s.access_token, { designId, file: await file.arrayBuffer(), title, tempFolderId: env.TEMP_FOLDER_ID || '' }), 200, h); }
+      if (listVar(env.BLOCKED_DESIGNS).includes(designId)) return json({ error: 'design_blocked', detail: 'Thiet ke nay la mau goc cua Lotus, Lotus Bot khong dien vao' }, 403, h);
+      try { return json(await fillDesign(deps, s.access_token, { designId, file: await file.arrayBuffer(), title, tempFolderId: env.TEMP_FOLDER_ID || '', maxScan: Number(env.MAX_SCAN) || undefined }), 200, h); }
       catch (e) {
         if (e instanceof CanvaError) return json({ error: e.code, detail: e.detail }, e.status, h);
         return json({ error: 'canva_failed', detail: e.message }, 502, h);

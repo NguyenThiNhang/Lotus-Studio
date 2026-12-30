@@ -15,8 +15,9 @@ test('parseDesignId: link Canva → id; link khac → null', () => {
 test('fillViaBot: gui multipart file,title,design_url toi <base>/fill, khong Authorization; tra JSON ket qua', async () => {
   const g = boot(); g.setBotUrl('https://lotus-bot.example.workers.dev/');
   const calls = [];
-  const r = await g.fillViaBot(new Blob(['x']), 'Lotus_UK_c17', 'https://www.canva.com/design/DAHcWtjYV7E/edit', { fetch: async (url, init) => { calls.push([url, init]); return { ok: true, status: 200, json: async () => ({ ok: true, page_number: 3, appended: false, kept_blank: false, edit_url: 'https://www.canva.com/design/DAHcWtjYV7E/edit' }) }; } });
+  const r = await g.fillViaBot(new Blob(['x']), 'Lotus_UK_c17', 'https://www.canva.com/design/DAHcWtjYV7E/edit', { fetch: async (url, init) => { calls.push([url, init]); return { ok: true, status: 200, json: async () => ({ ok: true, page_number: 3, appended: false, kept_blank: true, edit_url: 'https://evil.example/x' }) }; } });
   assert.equal(r.page_number, 3);
+  assert.equal(r.edit_url, 'https://www.canva.com/design/DAHcWtjYV7E/edit', 'edit_url dung tu id da kiem tra, khong tin chuoi Worker tra');
   assert.equal(calls[0][0], 'https://lotus-bot.example.workers.dev/fill'); assert.equal(calls[0][1].method, 'POST');
   assert.ok(!calls[0][1].headers || !calls[0][1].headers.Authorization); assert.notEqual(calls[0][1].credentials, 'include');
   const fd = calls[0][1].body; assert.ok(fd instanceof FormData); assert.equal(fd.get('title'), 'Lotus_UK_c17'); assert.equal(fd.get('design_url'), 'https://www.canva.com/design/DAHcWtjYV7E/edit'); assert.ok(fd.get('file'));
@@ -35,6 +36,7 @@ test('lotusBotFillBox: o link nho PREF.canvaLink, nut ? share-link; khong co dia
   const box = g.lotusBotFillBox({ tpl: 'uk-1', main: 0, photos: {}, texts: {}, covers: [] }, { id: 'uk-1', els: [], meta: {} }, g.el('div'));
   const nodes = flat(box);
   const inp = nodes.find(n => n.tagName === 'input'); assert.ok(inp, 'co o link'); assert.equal(inp.value, 'https://www.canva.com/design/DAHcWtjYV7E/edit');
+  const lab = nodes.find(n => n.tagName === 'label'); assert.ok(lab && lab.htmlFor && lab.htmlFor === inp.id, 'label tro dung o link (htmlFor = id), nut ? khong thanh control cua label');
   assert.ok(nodes.some(n => n.tagName === 'button' && n.className === 'help'), 'co nut ? huong dan');
   assert.ok(!nodes.some(n => typeof n.textContent === 'string' && /Nhờ Lotus Bot/.test(n.textContent)), 'chua cau hinh → khong co nut goi bot');
   assert.match(textOf(box), /Lotus Bot/);

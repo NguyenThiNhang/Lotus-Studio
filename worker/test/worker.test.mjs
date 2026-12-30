@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { pkce, b64url, parseCookies, botSession } from '../src/index.js';
 
 const ORIGIN = 'https://nguyenthinhang.github.io';
-const env = () => ({ CANVA_CLIENT_ID: 'cid', CANVA_CLIENT_SECRET: 'sec', ADMIN_KEY: 'k-admin', ALLOWED_ORIGIN: ORIGIN, SESSIONS: mem() });
+const env = () => ({ CANVA_CLIENT_ID: 'cid', CANVA_CLIENT_SECRET: 'sec', ADMIN_KEY: 'k-admin', ALLOWED_ORIGIN: ORIGIN, BLOCKED_DESIGNS: 'DAHcWtjYV7E, DAG9uJleEgY', SESSIONS: mem() });
 function mem() { const m = new Map(); return { get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, delete: async k => { m.delete(k); } }; }
 const req = (path, init = {}) => new Request('https://w.example' + path, init);
 const deps = (fetch) => ({ fetch, sleep: async () => {} });
@@ -71,4 +71,27 @@ test('/fill: chua dang nhap → 503 bot_not_ready; co phien nhung thieu file →
   const bad = fd(); bad.set('design_url', 'https://example.com/x');
   r = await worker.fetch(req('/fill', { method: 'POST', body: bad, headers: { origin: ORIGIN } }), e, deps(tokenOk)); assert.equal(r.status, 400); assert.equal((await r.json()).error, 'bad_link');
   assert.equal((await worker.fetch(req('/import', { method: 'POST', headers: { origin: ORIGIN } }), e)).status, 404);   // route cu khong con
+});
+
+test('botSession: sap het han (trong minTtl) → refresh truoc; refresh loi nhung KV da co token moi (worker khac vua refresh) → dung token moi', async () => {
+  const e = env(); await e.SESSIONS.put('bot:session', JSON.stringify({ access_token: 'SOON', refresh_token: 'RT', expires_at: Date.now() + 5 * 60e3 }));
+  const s0 = await botSession(e, deps(async () => { throw new Error('khong duoc goi'); }));   // minTtl mac dinh 0: con han → khong refresh
+  assert.equal(s0.access_token, 'SOON');
+  const s1 = await botSession(e, deps(async () => new Response(JSON.stringify({ access_token: 'NEW', refresh_token: 'RT2', expires_in: 14400 }), { status: 200 })), { minTtl: 10 * 60e3 });
+  assert.equal(s1.access_token, 'NEW');
+  await e.SESSIONS.put('bot:session', JSON.stringify({ access_token: 'OLD', refresh_token: 'RT', expires_at: Date.now() - 1 }));
+  const f = async () => { await e.SESSIONS.put('bot:session', JSON.stringify({ access_token: 'OTHER', refresh_token: 'RT9', expires_at: Date.now() + 3600e3 })); return new Response('{"code":"invalid_grant"}', { status: 400 }); };
+  assert.equal((await botSession(e, deps(f))).access_token, 'OTHER');
+});
+test('/fill: thiet ke trong BLOCKED_DESIGNS → 403 design_blocked, khong goi Canva', async () => {
+  const e = env(); await e.SESSIONS.put('bot:session', JSON.stringify({ access_token: 'AT', refresh_token: 'RT', expires_at: Date.now() + 3600e3 }));
+  const fd = new FormData(); fd.set('title', 'T'); fd.set('design_url', 'https://www.canva.com/design/DAG9uJleEgY/edit'); fd.set('file', new Blob([1]), 'a.pptx');
+  const r = await worker.fetch(req('/fill', { method: 'POST', body: fd, headers: { origin: ORIGIN } }), e, deps(async () => { throw new Error('khong duoc goi'); }));
+  assert.equal(r.status, 403); assert.equal((await r.json()).error, 'design_blocked');
+});
+test('/fill: gioi han so lan moi IP moi gio (RATE_LIMIT) → 429 too_many', async () => {
+  const e = { ...env(), RATE_LIMIT: '2' }; await e.SESSIONS.put('bot:session', JSON.stringify({ access_token: 'AT', refresh_token: 'RT', expires_at: Date.now() + 3600e3 }));
+  const call = () => { const fd = new FormData(); fd.set('design_url', 'https://example.com/x'); fd.set('file', new Blob([1]), 'a.pptx'); return worker.fetch(req('/fill', { method: 'POST', body: fd, headers: { origin: ORIGIN, 'cf-connecting-ip': '1.2.3.4' } }), e, deps(tokenOk)); };
+  assert.equal((await call()).status, 400); assert.equal((await call()).status, 400);
+  const r = await call(); assert.equal(r.status, 429); assert.equal((await r.json()).error, 'too_many');
 });

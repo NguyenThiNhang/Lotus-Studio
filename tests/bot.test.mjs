@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadSrc } from './load.mjs';
 
 const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'bot.js', 'canva_ui.js', 'pptx.js'];
-const boot = () => loadSrc(FILES, ['BOT_HELP', 'botSvg', 'botSay', 'helpButton', 'botPanel', 'botFab', 'BOT_MOODS'], { 'lotus-studio:pref': '{"market":"uk"}' });
+const boot = () => loadSrc(FILES, ['BOT_HELP', 'botSvg', 'botSay', 'helpButton', 'botPanel', 'botFab', 'BOT_MOODS', 'GROUP_HELP', 'groupBox'], { 'lotus-studio:pref': '{"market":"uk"}' });
 const TOPICS = ['photos', 'market', 'whatsapp', 'templates', 'canva-gallery', 'editor-photo', 'editor-text', 'logo', 'cover', 'export', 'pptx', 'canva-fill', 'share-link', 'video'];
 const textOf = n => (typeof n === 'string' ? n : (n.textContent || '') + (n.children || []).map(textOf).join(' '));
 
@@ -43,4 +43,18 @@ test('botPanel: hop co linh vat, o tim, danh sach chu de, noi dung buoc cua chu 
   assert.ok(txt.includes(g.BOT_HELP['share-link'].quip));
   for (const t of TOPICS) assert.ok(txt.includes(g.BOT_HELP[t].title), 'danh sach thieu ' + t);
   const fab = g.botFab(); assert.equal(fab.className, 'botFab'); assert.ok(fab.ariaLabel.includes('Lotus Bot'));
+});
+
+test('GROUP_HELP: moi tieu de groupBox trong studio.js / canva_ui.js co chu de hop le → summary co nut ?', () => {
+  const g = boot();
+  const titles = ['Cắt, xoay, lật', 'Màu và ánh sáng', 'Chữ', 'Thị trường, khổ và tông màu', 'Logo và WhatsApp', 'Che mặt bé', 'Đổi từng phần của mẫu', 'Ảnh trong mẫu (3 ô)', 'Mẫu này không có ô ảnh', 'Chữ (4 ô)', 'Màu và ánh sáng ảnh', 'Thị trường'];
+  for (const t of titles) {
+    const topic = g.GROUP_HELP[t.replace(/ \(.*$/, '')]; assert.ok(topic && g.BOT_HELP[topic], 'tieu de khong co chu de: ' + t);
+    const box = g.groupBox(t, false); const sm = box.children[0]; assert.ok(sm.children.some(c => c.className === 'help'), 'khong co nut ? o ' + t);
+  }
+  for (const k of Object.keys(g.GROUP_HELP)) assert.ok(g.BOT_HELP[g.GROUP_HELP[k]], 'GROUP_HELP tro toi chu de khong co: ' + k);
+});
+test('loi huong dan ve quyen rieng tu noi ro: anh chi roi may khi nho Lotus Bot gui vao Canva', () => {
+  const g = boot();
+  assert.ok(g.BOT_HELP.photos.steps.some(s => /Lotus Bot|Canva/.test(s) && /không gửi|rời máy/.test(s)), 'buoc ve rieng tu phai nhac ngoai le Lotus Bot');
 });
