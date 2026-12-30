@@ -87,7 +87,7 @@ class BotChat {
     }
     let text; try { text = await a.run(slots, this.ctx, this); } catch (e) { return say('dizzy', 'Ôi, việc này làm tôi vấp: ' + (e && e.message || e)); }
     if (text && typeof text === 'object') return text;   // hành động tự trả reply
-    if (this.onRun) this.onRun(intent.id, slots);
+    if (this.onRun) this.onRun(intent.id, slots); else if (typeof macroRecordStep === 'function') macroRecordStep(intent.id, slots);
     this.log('action', { id: intent.id, slots });
     return say(a.mood || 'happy', text || 'Xong.', { action: intent.id, undo: !a.destructive && intent.id !== 'undo' && intent.id !== 'redo' && !!this.actions.undo });
   }

@@ -94,6 +94,7 @@ window.addEventListener('keydown', e => {
   const help = document.getElementById('keyHelp');
   if (help) { if (k === 'escape') { help.remove(); e.preventDefault(); } return; }
   if (window.FX_KEYS && document.querySelector('.fxModal')) { if (window.FX_KEYS(e, mod, k)) e.preventDefault(); return; }
+  if (mod && k === 'k') { e.preventDefault(); if (typeof openPalette === 'function') openPalette(); return; }   // bảng lệnh Lotus Bot
   if (mod && k === 's') { e.preventDefault(); saveNow(); return; }
   if (mod && k === 'o') { e.preventDefault(); document.getElementById('files')?.click(); return; }
   if (textTyping() && mod && ['z', 'y', 'x', 'c', 'v', 'a'].includes(k)) return;   // để ô chữ tự xử lý
