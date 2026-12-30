@@ -82,7 +82,7 @@ function tools(x, spec, W, H, photos, hi) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0], F = FONTS[spec.font] || FONTS[t.font], showText = spec.showText !== false;
   let slot = 0;
   const up = s => F.upper ? String(s).toUpperCase() : s;
-  const g = { W, H, t, a: spec.a, b: spec.b2, c: spec.top, showText, head: false, full: false,
+  const g = { W, H, B: H - R_BOT, ctx: x, t, a: spec.a, b: spec.b2, c: spec.top, showText, head: false, full: false,
     fill(c, a, b, w, h) { x.fillStyle = c; x.fillRect(a, b, w, h); },
     grad(a, b, w, h, c1, c2) { const v = x.createLinearGradient(0, b, 0, b + h); v.addColorStop(0, c1); v.addColorStop(1, c2); x.fillStyle = v; x.fillRect(a, b, w, h); },
     band() { g.fill(t.dark ? t.paper : '#FFFFFF', 0, 0, W, SAFE); g.head = true; },   // dải đầu ảnh chứa logo
@@ -138,62 +138,53 @@ function tools(x, spec, W, H, photos, hi) {
 
 /* Các mẫu: [id, nhóm, vẽ]. Mỗi mẫu là một bố cục; tông màu và khổ ảnh chọn riêng. */
 const T = [];
-const add = (id, cat, draw) => T.push({ id, cat, draw });
-const KE = 'Kiểu kho KE', FULL = 'Toàn ảnh', BAND = 'Dải chữ', FRAME = 'Khung', SPLIT = 'Chia đôi', SHAPE = 'Hình khối', GRID = 'Ghép ảnh', SPEC = 'Thông tin';
+const add = (id, cat, draw, o = {}) => T.push({ id, cat, draw, market: o.market, a: o.a, b2: o.b2, top: o.top });
+// mẫu của thị trường đang chọn (mẫu không gắn market dùng cho cả hai)
+const tpl = () => T.filter(t => !t.market || t.market === MARKET.id);
+const SERIES = 'Series page', FULL = 'Toàn ảnh', BAND = 'Dải chữ', FRAME = 'Khung', SPLIT = 'Chia đôi', SHAPE = 'Hình khối', GRID = 'Ghép ảnh', SPEC = 'Thông tin';
 const WHITE_BOX = 'rgba(255,255,255,.86)';
-// --- đúng kiểu ảnh trong kho content KE ---
-add('ke-banner', KE, g => { g.pic(0, 0, g.W, g.H); const h = g.H * .3, y = g.H * .5 - h / 2; if (g.showText) g.fill(WHITE_BOX, 34, y, g.W - 68, h);
-  g.text(g.c, g.W / 2, y + h * .2, { kind: 'sub', size: 66, maxW: g.W - 180, lines: 1 }); g.text(g.a, g.W / 2, y + h * .52, { size: 84, maxW: g.W - 150, lines: 1 }); g.text(g.b, g.W / 2, y + h * .82, { kind: 'sub', size: 42, maxW: g.W - 180, lines: 1 }); });
-add('ke-slogan', KE, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.grad(0, g.H - 200, g.W, 200, 'rgba(255,255,255,0)', 'rgba(255,255,255,.78)'); g.text(g.b, g.W / 2, g.H - 70, { kind: 'sub', size: 46, maxW: g.W - 160, lines: 1 }); });
-add('ke-plain', KE, g => g.pic(0, 0, g.W, g.H));
-add('ke-stripes', KE, g => { g.stripes(g.t.dark ? g.t.paper : '#FFFFFF', g.t.dark ? 'rgba(255,255,255,.18)' : g.t.ink + '22', 0, 0, g.W, g.H); g.round('#FFFFFF', 70, SAFE + 10, g.W - 140, g.H - SAFE - 230, 10); g.pic(100, SAFE + 40, g.W - 200, g.H - SAFE - 290, 6);
-  g.text(g.a, g.W / 2, g.H - 120, { size: 70, maxW: g.W - 160, lines: 1, color: g.t.dark ? '#FFFFFF' : g.t.ink }); g.text(g.b, g.W / 2, g.H - 52, { kind: 'sub', size: 34, maxW: g.W - 160, lines: 1, color: g.t.dark ? g.t.accent : g.t.accent }); });
-add('ke-gingham', KE, g => { g.gingham(g.t.dark ? '#438D41' : g.t.ink, 0, 0, g.W, g.H); g.round('#FFFFFF', 60, SAFE, g.W - 120, g.H - SAFE - 60, 18); g.pic(90, SAFE + 30, g.W - 180, g.H - SAFE - 250, 12);
-  g.text(g.a, g.W / 2, g.H - 150, { size: 64, maxW: g.W - 200, lines: 1 }); g.text(g.b, g.W / 2, g.H - 92, { kind: 'sub', size: 34, maxW: g.W - 200, lines: 1 }); });
-add('ke-scallop', KE, g => { g.fill(g.t.paper, 0, 0, g.W, g.H); const d = Math.min(g.W - 160, g.H - SAFE - 250); g.pic((g.W - d) / 2, SAFE + 20, d, d, 'scallop');
-  g.text(g.a, g.W / 2, SAFE + d + 90, { size: 72, maxW: g.W - 140, lines: 1 }); g.text(g.b, g.W / 2, SAFE + d + 160, { kind: 'sub', size: 40, maxW: g.W - 140, lines: 1 }); });
 // --- toàn ảnh ---
-add('full-bottom', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.grad(0, g.H * .6, g.W, g.H * .4, 'rgba(27,42,74,0)', 'rgba(27,42,74,.82)'); g.text(g.a, g.W / 2, g.H - 170, { size: 80, maxW: g.W - 140, color: '#fff' }); g.text(g.b, g.W / 2, g.H - 66, { kind: 'sub', size: 40, maxW: g.W - 140, lines: 1, color: '#fff' }); });
-add('full-center', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.fill('rgba(27,42,74,.38)', 0, 0, g.W, g.H); g.text(g.a, g.W / 2, g.H / 2, { size: 100, maxW: g.W - 160, lines: 3, color: '#fff' }); g.text(g.b, g.W / 2, g.H / 2 + 170, { kind: 'sub', size: 44, maxW: g.W - 200, lines: 1, color: '#fff' }); });
-add('full-tag', FULL, g => { g.pic(0, 0, g.W, g.H); g.chip(g.b, 56, g.H - 130, { size: 34, bg: 'rgba(255,255,255,.9)', color: g.t.accent === '#FBF8F3' ? '#243F93' : g.t.accent }); });
-add('full-rule', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) { g.grad(0, g.H * .55, g.W, g.H * .45, 'rgba(0,0,0,0)', 'rgba(0,0,0,.55)'); g.fill('#438D41', 70, g.H - 270, 10, 180); } g.text(g.a, 108, g.H - 205, { size: 60, maxW: g.W - 180, align: 'left', color: '#fff', lines: 2 }); g.text(g.b, 108, g.H - 112, { kind: 'sub', size: 36, maxW: g.W - 180, align: 'left', color: '#fff', lines: 1 }); });
-add('full-corner', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.poly(g.t.paper, [[g.W, g.H - 380], [g.W, g.H], [g.W - 380, g.H]]); g.text(g.a, g.W - 140, g.H - 92, { size: 32, maxW: 210, lines: 3 }); });
+add('full-bottom', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.grad(0, g.B * .6, g.W, g.B * .4, 'rgba(1,30,70,0)', 'rgba(1,30,70,.82)'); g.text(g.a, g.W / 2, g.B - 170, { size: 80, maxW: g.W - 140, color: '#fff' }); g.text(g.b, g.W / 2, g.B - 66, { kind: 'sub', size: 40, maxW: g.W - 140, lines: 1, color: '#fff' }); });
+add('full-center', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.fill('rgba(1,30,70,.38)', 0, 0, g.W, g.H); g.text(g.a, g.W / 2, g.B / 2, { size: 100, maxW: g.W - 160, lines: 3, color: '#fff' }); g.text(g.b, g.W / 2, g.B / 2 + 170, { kind: 'sub', size: 44, maxW: g.W - 200, lines: 1, color: '#fff' }); });
+add('full-tag', FULL, g => { g.pic(0, 0, g.W, g.H); g.chip(g.b, 56, g.B - 130, { size: 34, bg: 'rgba(255,255,255,.9)', color: g.t.dark ? g.t.ink : g.t.accent }); });
+add('full-rule', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) { g.grad(0, g.B * .55, g.W, g.B * .45, 'rgba(0,0,0,0)', 'rgba(0,0,0,.55)'); g.fill(g.t.accent, 70, g.B - 270, 10, 180); } g.text(g.a, 108, g.B - 205, { size: 60, maxW: g.W - 180, align: 'left', color: '#fff', lines: 2 }); g.text(g.b, 108, g.B - 112, { kind: 'sub', size: 36, maxW: g.W - 180, align: 'left', color: '#fff', lines: 1 }); });
+add('full-corner', FULL, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.poly(g.t.paper, [[g.W, g.B - 380], [g.W, g.B], [g.W - 380, g.B]]); g.text(g.a, g.W - 140, g.B - 92, { size: 32, maxW: 210, lines: 3 }); });
 // --- dải chữ ---
-add('band-bottom', BAND, g => { const h = 200; g.pic(0, 0, g.W, g.H - h); g.fill(g.t.paper, 0, g.H - h, g.W, h); g.fill(g.t.accent, 0, g.H - h, g.W, 8); g.text(g.a, g.W / 2, g.H - h * .58, { size: 70, maxW: g.W - 140, lines: 1 }); g.text(g.b, g.W / 2, g.H - h * .2, { kind: 'sub', size: 36, maxW: g.W - 140, lines: 1 }); });
-add('band-mid', BAND, g => { const h = 180; g.pic(0, 0, g.W, g.H); if (g.showText) g.fill(WHITE_BOX, 0, g.H * .62, g.W, h); g.text(g.a, g.W / 2, g.H * .62 + h * .42, { size: 70, maxW: g.W - 120, lines: 1 }); g.text(g.b, g.W / 2, g.H * .62 + h * .78, { kind: 'sub', size: 34, maxW: g.W - 120, lines: 1 }); });
-add('band-pill', BAND, g => { g.pic(0, 0, g.W, g.H); if (g.showText) { const w = Math.min(g.width(g.a, 50) + 130, g.W - 80); g.pill(g.t.paper, (g.W - w) / 2, g.H - 200, w, 110); } g.text(g.a, g.W / 2, g.H - 145, { size: 50, maxW: g.W - 200, lines: 1 }); });
-add('band-double', BAND, g => { const h = 120; g.pic(0, 0, g.W, g.H); if (g.showText) { g.fill(g.t.paper, 0, g.H - h * 2 - 50, g.W, h); g.fill(g.t.dark ? '#FFFFFF' : g.t.ink, 0, g.H - h - 50, g.W, h); } g.text(g.a, g.W / 2, g.H - h * 1.5 - 50, { size: 58, maxW: g.W - 120, lines: 1 }); g.text(g.b, g.W / 2, g.H - h / 2 - 50, { kind: 'sub', size: 42, maxW: g.W - 120, lines: 1, color: g.t.dark ? g.t.paper : '#FFFFFF' }); });
-add('band-side', BAND, g => { const w = 250; g.band(); g.pic(0, SAFE, g.W - w, g.H - SAFE); g.fill(g.t.paper, g.W - w, SAFE, w, g.H - SAFE); g.fill(g.t.accent, g.W - w, SAFE, 8, g.H - SAFE); g.text(g.a, g.W - w / 2 + 3, (SAFE + g.H) / 2, { size: 44, maxW: w - 40, lines: 6 }); });
+add('band-bottom', BAND, g => { const h = 200; g.pic(0, 0, g.W, g.B - h); g.fill(g.t.paper, 0, g.B - h, g.W, h); g.fill(g.t.accent, 0, g.B - h, g.W, 8); g.text(g.a, g.W / 2, g.B - h * .58, { size: 70, maxW: g.W - 140, lines: 1 }); g.text(g.b, g.W / 2, g.B - h * .2, { kind: 'sub', size: 36, maxW: g.W - 140, lines: 1 }); });
+add('band-mid', BAND, g => { const h = 180; g.pic(0, 0, g.W, g.H); if (g.showText) g.fill(WHITE_BOX, 0, g.B * .62, g.W, h); g.text(g.a, g.W / 2, g.B * .62 + h * .42, { size: 70, maxW: g.W - 120, lines: 1 }); g.text(g.b, g.W / 2, g.B * .62 + h * .78, { kind: 'sub', size: 34, maxW: g.W - 120, lines: 1 }); });
+add('band-pill', BAND, g => { g.pic(0, 0, g.W, g.H); if (g.showText) { const w = Math.min(g.width(g.a, 50) + 130, g.W - 80); g.pill(g.t.paper, (g.W - w) / 2, g.B - 200, w, 110); } g.text(g.a, g.W / 2, g.B - 145, { size: 50, maxW: g.W - 200, lines: 1 }); });
+add('band-double', BAND, g => { const h = 120; g.pic(0, 0, g.W, g.H); if (g.showText) { g.fill(g.t.paper, 0, g.B - h * 2 - 50, g.W, h); g.fill(g.t.dark ? '#FFFFFF' : g.t.ink, 0, g.B - h - 50, g.W, h); } g.text(g.a, g.W / 2, g.B - h * 1.5 - 50, { size: 58, maxW: g.W - 120, lines: 1 }); g.text(g.b, g.W / 2, g.B - h / 2 - 50, { kind: 'sub', size: 42, maxW: g.W - 120, lines: 1, color: g.t.dark ? g.t.paper : '#FFFFFF' }); });
+add('band-side', BAND, g => { const w = 250; g.band(); g.pic(0, SAFE, g.W - w, g.B - SAFE); g.fill(g.t.paper, g.W - w, SAFE, w, g.B - SAFE); g.fill(g.t.accent, g.W - w, SAFE, 8, g.B - SAFE); g.text(g.a, g.W - w / 2 + 3, (SAFE + g.B) / 2, { size: 44, maxW: w - 40, lines: 6 }); });
 // --- khung ---
-add('frame-white', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(30, SAFE, g.W - 60, g.H - SAFE - 30); });
-add('frame-polaroid', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(70, SAFE + 30, g.W - 140, g.H - SAFE - 280); g.text(g.a, g.W / 2, g.H - 160, { size: 62, maxW: g.W - 160, lines: 1 }); g.text(g.b, g.W / 2, g.H - 82, { kind: 'sub', size: 38, maxW: g.W - 160, lines: 1 }); });
-add('frame-line', FRAME, g => { g.pic(0, 0, g.W, g.H); g.box('#fff', 44, SAFE, g.W - 88, g.H - SAFE - 44, 4); g.text(g.a, g.W / 2, g.H - 130, { size: 66, maxW: g.W - 170, color: '#fff', stroke: '#1B2A4A' }); });
-add('frame-corners', FRAME, g => { g.pic(0, 0, g.W, g.H); const l = 110, m = 52, c = '#FFFFFF'; [[m, SAFE, 1, 1], [g.W - m, SAFE, -1, 1], [m, g.H - m, 1, -1], [g.W - m, g.H - m, -1, -1]].forEach(([a, b, u, v]) => { g.fill(c, u > 0 ? a : a - l, v > 0 ? b : b - 10, l, 10); g.fill(c, u > 0 ? a : a - 10, v > 0 ? b : b - l, 10, l); }); g.text(g.a, g.W / 2, g.H - 150, { size: 60, maxW: g.W - 240, color: '#fff', stroke: '#1B2A4A' }); });
-add('frame-card', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.round(g.t.accent, 110, SAFE + 60, g.W - 160, g.H - SAFE - 290, 24); g.pic(80, SAFE + 30, g.W - 160, g.H - SAFE - 290, 24); g.text(g.a, g.W / 2, g.H - 110, { size: 62, maxW: g.W - 160 }); });
+add('frame-white', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(30, SAFE, g.W - 60, g.B - SAFE - 30); });
+add('frame-polaroid', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(70, SAFE + 30, g.W - 140, g.B - SAFE - 280); g.text(g.a, g.W / 2, g.B - 160, { size: 62, maxW: g.W - 160, lines: 1 }); g.text(g.b, g.W / 2, g.B - 82, { kind: 'sub', size: 38, maxW: g.W - 160, lines: 1 }); });
+add('frame-line', FRAME, g => { g.pic(0, 0, g.W, g.H); g.box('#fff', 44, SAFE, g.W - 88, g.B - SAFE - 44, 4); g.text(g.a, g.W / 2, g.B - 130, { size: 66, maxW: g.W - 170, color: '#fff', stroke: 'rgba(0,0,0,.45)' }); });
+add('frame-corners', FRAME, g => { g.pic(0, 0, g.W, g.H); const l = 110, m = 52, c = '#FFFFFF'; [[m, SAFE, 1, 1], [g.W - m, SAFE, -1, 1], [m, g.B - m, 1, -1], [g.W - m, g.B - m, -1, -1]].forEach(([a, b, u, v]) => { g.fill(c, u > 0 ? a : a - l, v > 0 ? b : b - 10, l, 10); g.fill(c, u > 0 ? a : a - 10, v > 0 ? b : b - l, 10, l); }); g.text(g.a, g.W / 2, g.B - 150, { size: 60, maxW: g.W - 240, color: '#fff', stroke: 'rgba(0,0,0,.45)' }); });
+add('frame-card', FRAME, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.round(g.t.accent, 110, SAFE + 60, g.W - 160, g.B - SAFE - 290, 24); g.pic(80, SAFE + 30, g.W - 160, g.B - SAFE - 290, 24); g.text(g.a, g.W / 2, g.B - 110, { size: 62, maxW: g.W - 160 }); });
 // --- chia đôi ---
-add('split-left', SPLIT, g => { const w = g.W * .4; g.band(); g.fill(g.t.paper, 0, SAFE, w, g.H - SAFE); g.pic(w, SAFE, g.W - w, g.H - SAFE); g.text(g.a, w / 2, (SAFE + g.H) / 2 - 40, { size: 58, maxW: w - 60, lines: 5 }); g.text(g.b, w / 2, g.H - 80, { kind: 'sub', size: 28, maxW: w - 40, lines: 2 }); });
-add('split-right', SPLIT, g => { const w = g.W * .4; g.band(); g.fill(g.t.paper, g.W - w, SAFE, w, g.H - SAFE); g.pic(0, SAFE, g.W - w, g.H - SAFE); g.text(g.a, g.W - w / 2, (SAFE + g.H) / 2 - 40, { size: 58, maxW: w - 60, lines: 5 }); g.text(g.b, g.W - w / 2, g.H - 80, { kind: 'sub', size: 28, maxW: w - 40, lines: 2 }); });
-add('split-panel', SPLIT, g => { const h = g.H * .3; g.pic(0, 0, g.W, g.H - h); g.fill(g.t.paper, 0, g.H - h, g.W, h); g.text(g.a, g.W / 2, g.H - h * .6, { size: 78, maxW: g.W - 140 }); g.text(g.b, g.W / 2, g.H - 62, { kind: 'sub', size: 36, maxW: g.W - 140, lines: 1 }); });
-add('split-diag', SPLIT, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.poly(g.t.paper, [[0, g.H * .52], [g.W * .62, g.H], [0, g.H]]); g.text(g.a, g.W * .2, g.H - 170, { size: 48, maxW: g.W * .32, lines: 4 }); });
+add('split-left', SPLIT, g => { const w = g.W * .4; g.band(); g.fill(g.t.paper, 0, SAFE, w, g.B - SAFE); g.pic(w, SAFE, g.W - w, g.B - SAFE); g.text(g.a, w / 2, (SAFE + g.B) / 2 - 40, { size: 58, maxW: w - 60, lines: 5 }); g.text(g.b, w / 2, g.B - 80, { kind: 'sub', size: 28, maxW: w - 40, lines: 2 }); });
+add('split-right', SPLIT, g => { const w = g.W * .4; g.band(); g.fill(g.t.paper, g.W - w, SAFE, w, g.B - SAFE); g.pic(0, SAFE, g.W - w, g.B - SAFE); g.text(g.a, g.W - w / 2, (SAFE + g.B) / 2 - 40, { size: 58, maxW: w - 60, lines: 5 }); g.text(g.b, g.W - w / 2, g.B - 80, { kind: 'sub', size: 28, maxW: w - 40, lines: 2 }); });
+add('split-panel', SPLIT, g => { const h = g.B * .3; g.pic(0, 0, g.W, g.B - h); g.fill(g.t.paper, 0, g.B - h, g.W, h); g.text(g.a, g.W / 2, g.B - h * .6, { size: 78, maxW: g.W - 140 }); g.text(g.b, g.W / 2, g.B - 62, { kind: 'sub', size: 36, maxW: g.W - 140, lines: 1 }); });
+add('split-diag', SPLIT, g => { g.pic(0, 0, g.W, g.H); if (g.showText) g.poly(g.t.paper, [[0, g.B * .52], [g.W * .62, g.B], [0, g.B]]); g.text(g.a, g.W * .2, g.B - 170, { size: 48, maxW: g.W * .32, lines: 4 }); });
 // --- hình khối ---
-add('shape-circle', SHAPE, g => { const d = Math.min(g.W - 140, g.H - SAFE - 280); g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic((g.W - d) / 2, SAFE + 30, d, d, 'circle'); g.text(g.a, g.W / 2, (SAFE + 30 + d + g.H) / 2, { size: 64, maxW: g.W - 140 }); });
-add('shape-arch', SHAPE, g => { const w = g.W - 240; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(120, SAFE + 30, w, g.H - SAFE - 230, 'arch'); g.text(g.a, g.W / 2, g.H - 120, { size: 62, maxW: g.W - 140, lines: 1 }); g.text(g.b, g.W / 2, g.H - 58, { kind: 'sub', size: 34, maxW: g.W - 140, lines: 1 }); });
-add('shape-round', SHAPE, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(60, SAFE + 20, g.W - 120, g.H - SAFE - 210, 48); g.text(g.a, g.W / 2, g.H - 96, { size: 62, maxW: g.W - 140 }); });
-add('shape-scallop2', SHAPE, g => { const d = (g.W - 180) / 2, y = SAFE + 40; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(60, y, d, d, 'scallop'); g.pic(120 + d, y, d, d, 'scallop'); g.text(g.a, g.W / 2, (y + d + g.H) / 2, { size: 70, maxW: g.W - 140, lines: 3 }); });
+add('shape-circle', SHAPE, g => { const d = Math.min(g.W - 140, g.B - SAFE - 280); g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic((g.W - d) / 2, SAFE + 30, d, d, 'circle'); g.text(g.a, g.W / 2, (SAFE + 30 + d + g.B) / 2, { size: 64, maxW: g.W - 140 }); });
+add('shape-arch', SHAPE, g => { const w = g.W - 240; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(120, SAFE + 30, w, g.B - SAFE - 230, 'arch'); g.text(g.a, g.W / 2, g.B - 120, { size: 62, maxW: g.W - 140, lines: 1 }); g.text(g.b, g.W / 2, g.B - 58, { kind: 'sub', size: 34, maxW: g.W - 140, lines: 1 }); });
+add('shape-round', SHAPE, g => { g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(60, SAFE + 20, g.W - 120, g.B - SAFE - 210, 48); g.text(g.a, g.W / 2, g.B - 96, { size: 62, maxW: g.W - 140 }); });
+add('shape-scallop2', SHAPE, g => { const d = (g.W - 180) / 2, y = SAFE + 40; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(60, y, d, d, 'scallop'); g.pic(120 + d, y, d, d, 'scallop'); g.text(g.a, g.W / 2, (y + d + g.B) / 2, { size: 70, maxW: g.W - 140, lines: 3 }); });
 // --- ghép ảnh ---
-add('grid-2col', GRID, g => { const w = (g.W - 12) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, w, g.H); g.pic(w + 12, 0, w, g.H); });
-add('grid-1and2', GRID, g => { const h = g.H * .62, w = (g.W - 10) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, g.W, h); g.pic(0, h + 10, w, g.H - h - 10); g.pic(w + 10, h + 10, w, g.H - h - 10); });
-add('grid-4', GRID, g => { const w = (g.W - 10) / 2, h = (g.H - 10) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, w, h); g.pic(w + 10, 0, w, h); g.pic(0, h + 10, w, h); g.pic(w + 10, h + 10, w, h); });
-add('grid-hero3', GRID, g => { const h = g.H * .7, w = (g.W - 20) / 3; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, g.W, h); [0, 1, 2].forEach(i => g.pic(i * (w + 10), h + 10, w, g.H - h - 10)); });
-add('grid-2text', GRID, g => { const h = 200, w = (g.W - 10) / 2; g.fill(g.t.paper, 0, 0, g.W, g.H); g.pic(0, 0, w, g.H - h); g.pic(w + 10, 0, w, g.H - h); g.text(g.a, g.W / 2, g.H - h * .6, { size: 64, maxW: g.W - 130, lines: 1 }); g.text(g.b, g.W / 2, g.H - h * .22, { kind: 'sub', size: 34, maxW: g.W - 130, lines: 1 }); });
-add('grid-stagger', GRID, g => { const w = (g.W - 180) / 2; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.H - SAFE); g.pic(60, SAFE + 30, w, g.H - SAFE - 260, 16); g.pic(120 + w, SAFE + 190, w, g.H - SAFE - 260, 16); g.text(g.a, 60 + w / 2, g.H - 110, { size: 42, maxW: w, lines: 3 }); });
-// --- thông tin (đúng sự thật, BRAND.md mục 5) ---
-add('spec-chips', SPEC, g => { const h = 240; g.pic(0, 0, g.W, g.H - h); g.fill(g.t.paper, 0, g.H - h, g.W, h); g.text(g.a, g.W / 2, g.H - 172, { size: 56, maxW: g.W - 120, lines: 1 });
-  if (g.showText) { const list = ['Hand smocking', 'Free 2D mock-up', 'MOQ 15 pcs']; let total = list.reduce((n, v) => n + g.width(v, 30, 'sub') + 42 + 12, -12), a = (g.W - total) / 2; list.forEach(v => { a += g.chip(v, a, g.H - 104, { size: 30, bg: g.t.dark ? '#FFFFFF' : g.t.ink, color: g.t.dark ? g.t.paper : '#FFFFFF' }) + 12; }); } });
-add('spec-list', SPEC, g => { const w = g.W * .44; g.band(); g.fill(g.t.paper, 0, SAFE, w, g.H - SAFE); g.pic(w, SAFE, g.W - w, g.H - SAFE); g.text(g.a, w / 2, SAFE + 120, { size: 46, maxW: w - 60, lines: 3 });
-  ['100% hand smocking', 'Hand embroidery', 'Free 2D mock-up', 'Low MOQ · 15 pcs/style', 'Sample & bulk production', 'Worldwide shipping'].forEach((v, i) => g.text('• ' + v, 40, SAFE + 280 + i * 70, { kind: 'sub', size: 30, maxW: w - 60, lines: 1, align: 'left', color: g.t.dark ? '#FFFFFF' : '#2B2B2B' })); });
-add('spec-site', SPEC, g => { const h = 200; g.pic(0, 0, g.W, g.H - h); g.fill(g.t.paper, 0, g.H - h, g.W, h); g.text('k-embroidery.com', g.W / 2, g.H - 128, { kind: 'sub', size: 58, maxW: g.W - 140, lines: 1, color: g.t.ink }); g.text(g.b, g.W / 2, g.H - 58, { kind: 'sub', size: 32, maxW: g.W - 140, lines: 1 }); });
-const CATS = [KE, FULL, BAND, FRAME, SPLIT, SHAPE, GRID, SPEC];
+add('grid-2col', GRID, g => { const w = (g.W - 12) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, w, g.B); g.pic(w + 12, 0, w, g.B); });
+add('grid-1and2', GRID, g => { const h = g.B * .62, w = (g.W - 10) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, g.W, h); g.pic(0, h + 10, w, g.B - h - 10); g.pic(w + 10, h + 10, w, g.B - h - 10); });
+add('grid-4', GRID, g => { const w = (g.W - 10) / 2, h = (g.B - 10) / 2; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, w, h); g.pic(w + 10, 0, w, h); g.pic(0, h + 10, w, h); g.pic(w + 10, h + 10, w, h); });
+add('grid-hero3', GRID, g => { const h = g.B * .7, w = (g.W - 20) / 3; g.fill('#FFFFFF', 0, 0, g.W, g.H); g.pic(0, 0, g.W, h); [0, 1, 2].forEach(i => g.pic(i * (w + 10), h + 10, w, g.B - h - 10)); });
+add('grid-2text', GRID, g => { const h = 200, w = (g.W - 10) / 2; g.fill(g.t.paper, 0, 0, g.W, g.H); g.pic(0, 0, w, g.B - h); g.pic(w + 10, 0, w, g.B - h); g.text(g.a, g.W / 2, g.B - h * .6, { size: 64, maxW: g.W - 130, lines: 1 }); g.text(g.b, g.W / 2, g.B - h * .22, { kind: 'sub', size: 34, maxW: g.W - 130, lines: 1 }); });
+add('grid-stagger', GRID, g => { const w = (g.W - 180) / 2; g.band(); g.fill(g.t.paper, 0, SAFE, g.W, g.B - SAFE); g.pic(60, SAFE + 30, w, g.B - SAFE - 260, 16); g.pic(120 + w, SAFE + 190, w, g.B - SAFE - 260, 16); g.text(g.a, 60 + w / 2, g.B - 110, { size: 42, maxW: w, lines: 3 }); });
+// --- thông tin (đúng sự thật, BRAND.md mục 7) ---
+add('spec-chips', SPEC, g => { const h = 240; g.pic(0, 0, g.W, g.B - h); g.fill(g.t.paper, 0, g.B - h, g.W, h); g.text(g.a, g.W / 2, g.B - 172, { size: 56, maxW: g.W - 120, lines: 1 });
+  if (g.showText) { const list = ['Hand smocking', 'Free 2D mock-up', 'MOQ 20 pcs']; let total = list.reduce((n, v) => n + g.width(v, 30, 'sub') + 42 + 12, -12), a = (g.W - total) / 2; list.forEach(v => { a += g.chip(v, a, g.B - 104, { size: 30, bg: g.t.dark ? '#FFFFFF' : g.t.ink, color: g.t.dark ? g.t.paper : '#FFFFFF' }) + 12; }); } });
+add('spec-list', SPEC, g => { const w = g.W * .44; g.band(); g.fill(g.t.paper, 0, SAFE, w, g.B - SAFE); g.pic(w, SAFE, g.W - w, g.B - SAFE); g.text(g.a, w / 2, SAFE + 120, { size: 46, maxW: w - 60, lines: 3 });
+  ['100% hand smocking', 'Hand embroidery', 'Free 2D mock-up', 'Low MOQ · 20 pcs/style', '45–60 day lead time', 'Worldwide shipping'].forEach((v, i) => g.text('• ' + v, 40, SAFE + 280 + i * 70, { kind: 'sub', size: 30, maxW: w - 60, lines: 1, align: 'left', color: g.t.dark ? '#FFFFFF' : '#2B2B2B' })); });
+add('spec-site', SPEC, g => { const h = 200; g.pic(0, 0, g.W, g.B - h); g.fill(g.t.paper, 0, g.B - h, g.W, h); g.text('lotussmock.com', g.W / 2, g.B - 128, { kind: 'sub', size: 58, maxW: g.W - 140, lines: 1, color: g.t.ink }); g.text(g.b, g.W / 2, g.B - 58, { kind: 'sub', size: 32, maxW: g.W - 140, lines: 1 }); });
+const CATS = [SERIES, FULL, BAND, FRAME, SPLIT, SHAPE, GRID, SPEC];
 
 /* Logo (luôn có, 4 bản nhúng sẵn: hồng, navy, vàng, trắng) + WhatsApp (tuỳ chọn) + che mặt bé (tuỳ chọn). Vẽ sau cùng, không tắt được logo. */
 function drawMarks(x, spec, assets, W, H, hadBand, full) {
@@ -241,7 +232,7 @@ function renderSpec(spec, photos, assets, scale, hi) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
   x.fillStyle = t.paper; x.fillRect(0, 0, W, H);
   const g = tools(x, spec, W, H, photos, hi);
-  if (spec.gen) drawGen(g, x, spec); else T.find(v => v.id === spec.layout).draw(g);
+  if (spec.gen) drawGen(g, x, spec); else (T.find(v => v.id === spec.layout) || tpl()[0]).draw(g, x);
   (spec.covers || []).forEach(cv => drawCover(x, cv, W, H));
   drawMarks(x, spec, assets, W, H, g.head, g.full);
   return c;
@@ -257,10 +248,10 @@ const EXPLORE = '✨ Khám phá';
 // theme lưu từ lần trước có thể thuộc thị trường kia (hoặc app cũ): không có thì lấy theme đầu của thị trường
 const PS = { photos: [], assets: null, spec: null, cat: EXPLORE, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
 if (!SEASONS[PS.season]) PS.season = 'all';
-const newSpec = id => ({ layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
-  a: id === 'ke-banner' ? 'SWISS DOT FABRIC' : LINES[T.findIndex(v => v.id === id) % LINES.length], b2: SUBS[0], top: TOPS[0], ts: 100, showText: true, main: 0,
+const newSpec = id => { const t = T.find(v => v.id === id) || {}; return { layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
+  a: t.a || LINES[Math.max(0, tpl().findIndex(v => v.id === id)) % LINES.length], b2: t.b2 || SUBS[0], top: t.top || TOPS[0], ts: 100, showText: true, main: 0,
   logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo || MARKET.logo, footer: PREF.footer !== false, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, covers: [],
-  trans: PS.photos.map(() => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false })) });
+  trans: PS.photos.map(() => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false })) }; };
 let view;
 // ô nhập số WhatsApp dùng chung cho thư viện mẫu và trình chỉnh: gõ một lần, mọi mẫu (kể cả khi bấm 🎲) đều in số này
 function waField(onChange) {
@@ -283,8 +274,8 @@ function marketChips() {
 }
 const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
 // mẫu sinh: giữ phần người dùng đã chỉnh (ảnh, màu ảnh, logo, che mặt), đổi phần thiết kế
-const newGen = (seed, keep = {}, base = null) => { const g = genSpec(seed, PS.season, PS.format, keep); const b = base || newSpec(T[0].id); return { ...b, ...g, layout: 'gen', format: PS.format, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName }; };
-const userText = (sp, k) => { const all = Object.values(SEASONS).flatMap(S => [...S.heads, ...S.subs, ...S.tops]); return sp && sp[k] && !all.includes(sp[k]) && sp[k] !== 'SWISS DOT FABRIC'; };
+const newGen = (seed, keep = {}, base = null) => { const g = genSpec(seed, PS.season, PS.format, keep); const b = base || newSpec(tpl()[0].id); return { ...b, ...g, layout: 'gen', format: PS.format, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName }; };
+const userText = (sp, k) => { const all = Object.values(SEASONS).flatMap(S => [...S.heads, ...S.subs, ...S.tops]).concat(T.flatMap(t => [t.a, t.b2, t.top])); return sp && sp[k] && !all.includes(sp[k]); };
 
 async function loadAssets() {
   if (PS.assets) return PS.assets;
@@ -345,7 +336,7 @@ async function photos() {
 let thumbRun = 0, randomBag = [];
 /* Đi qua mọi bố cục × tông màu một lượt, thứ tự ngẫu nhiên, rồi mới lặp. Chỉ đổi bản xem trước, không tự xuất ảnh. */
 function nextRandom(current) {
-  if (!randomBag.length) { randomBag = T.flatMap(t => THEMES.map(c => [t.id, c.id])); for (let i = randomBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [randomBag[i], randomBag[j]] = [randomBag[j], randomBag[i]]; } }
+  if (!randomBag.length) { randomBag = tpl().flatMap(t => THEMES.map(c => [t.id, c.id])); for (let i = randomBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [randomBag[i], randomBag[j]] = [randomBag[j], randomBag[i]]; } }
   let at = randomBag.findIndex(p => !current || p[0] !== current.layout); if (at < 0) at = 0;
   return randomBag.splice(at, 1)[0];
 }
@@ -356,12 +347,12 @@ function randomize() {
     PS.spec = g; photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); }); return;
   }
   const old = PS.spec, [layout, theme] = nextRandom(old), fresh = newSpec(layout);
-  PS.spec = old ? { ...old, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, layout, theme, a: LINES.includes(old.a) || old.a === 'SWISS DOT FABRIC' ? fresh.a : old.a } : { ...fresh, theme };   // giữ chữ người dùng tự gõ
+  PS.spec = old ? { ...old, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, layout, theme, a: userText(old, 'a') ? old.a : fresh.a, b2: userText(old, 'b2') ? old.b2 : fresh.b2, top: fresh.top } : { ...fresh, theme };   // giữ chữ người dùng tự gõ
   photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); });
 }
 const randomButton = label => { const b = el('button', { type: 'button', className: 'btn', textContent: label }); b.onclick = randomize; return b; };
 const fmtN = n => n.toLocaleString('vi-VN');
-const catChips = () => chips([[EXPLORE, `${EXPLORE} (vô tận)`], ...CATS.map(c => [c, `${c} (${T.filter(t => t.cat === c).length})`])], PS.cat, v => { PS.cat = v; photos(); }, 'Nhóm mẫu');
+const catChips = () => chips([[EXPLORE, `${EXPLORE} (vô tận)`], ...CATS.map(c => [c, `${c} (${tpl().filter(t => t.cat === c).length})`])], PS.cat, v => { PS.cat = v; photos(); }, 'Nhóm mẫu');
 // Khám phá: mỗi lần cuộn tới cuối lại sinh thêm mẫu mới, không bao giờ hết
 function explore() {
   const run = ++thumbRun, grid = el('div', { className: 'tpl' }), more = el('button', { type: 'button', className: 'btn line', style: 'width:100%;margin:14px 0', textContent: 'Xem thêm mẫu' });
@@ -383,11 +374,11 @@ function explore() {
 }
 function gallery() {
   if (PS.cat === EXPLORE) return explore();
-  const run = ++thumbRun, grid = el('div', { className: 'tpl' }), ids = T.filter(t => t.cat === PS.cat);
+  const run = ++thumbRun, grid = el('div', { className: 'tpl' }), ids = tpl().filter(t => t.cat === PS.cat);
   view.append(el('div', {},
     marketChips(), waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
-    el('h3', { textContent: `Bước 2: chọn mẫu (${T.length} bố cục × ${THEMES.length} tông màu = ${T.length * THEMES.length} mẫu)` }),
+    el('h3', { textContent: `Bước 2: chọn mẫu (${tpl().length} bố cục × ${THEMES.length} tông màu = ${tpl().length * THEMES.length} mẫu)` }),
     formatChips(PS.format, v => { PS.format = v; savePref(); photos(); }),
     themeChips(PS.theme, v => { PS.theme = v; savePref(); photos(); }),
     catChips(),
@@ -422,7 +413,7 @@ function editor() {
     const p = el('select', { ariaLabel: 'Chọn câu có sẵn' }, el('option', { value: '', textContent: 'Chọn câu có sẵn...' }), ...list.map(l => el('option', { value: l, textContent: l }))); p.onchange = () => { if (p.value) { i.value = s[key] = p.value; redraw(); } };
     return el('div', { className: 'field' }, el('label', { htmlFor: id, textContent: label }), i, p); };
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
-    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.layout === 'ke-banner' || s.gen ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
+    field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.gen || T.find(t => t.id === s.layout)?.top ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
     slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ là 15 chiếc/mẫu. Không tự thêm giá hay cam kết.' }));
   const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
   const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };
