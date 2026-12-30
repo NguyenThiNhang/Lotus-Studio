@@ -1,0 +1,8 @@
+{
+  "name": "lotus-bot",
+  "private": true,
+  "type": "module",
+  "description": "Lotus Bot: Worker Cloudflare dien mau Lotus Studio vao trang trong cua thiet ke Canva",
+  "scripts": { "test": "node --test test/", "deploy": "wrangler deploy" },
+  "dependencies": { "jpeg-js": "^0.4.4", "upng-js": "^2.1.0" }
+}

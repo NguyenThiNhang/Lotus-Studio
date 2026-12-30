@@ -2,3 +2,4 @@ test-img/
 __pycache__/
 anh-mau/
 .superpowers/
+node_modules/
