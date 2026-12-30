@@ -137,7 +137,7 @@ function drawFill(x, img, w, h, env) {
 
 /* ---------- phần tử ---------- */
 const isRectPath = d => /^M0 0H(\d+(\.\d+)?)V(\d+(\.\d+)?)H0z$/i.test(d.replace(/\s+/g, ' ').trim());
-function shapePath(p, el) {
+function tplShapePath(p, el) {
   const [vw, vh] = el.vb || [64, 64], sx = el.w / (vw || 1), sy = el.h / (vh || 1), ox = el.vbo ? -el.vbo[0] : 0, oy = el.vbo ? -el.vbo[1] : 0;
   if (p.cr && isRectPath(p.d)) { const path = new Path2D(); path.roundRect(0, 0, el.w, el.h, Math.min(p.cr, el.w / 2, el.h / 2)); return path; }
   const path = new Path2D(); path.addPath(new Path2D(p.d), new DOMMatrix([sx, 0, 0, sy, ox * sx, oy * sy])); return path;
@@ -156,7 +156,7 @@ function drawEl(x, el, env) {
       x.restore();
     } else if (el.t === 'shape') {
       for (const p of el.paths || []) {
-        const path = shapePath(p, el);
+        const path = tplShapePath(p, el);
         if (p.img) { x.save(); x.clip(path); drawFill(x, p.img, el.w, el.h, env); x.restore(); }
         else if (p.fill) { x.fillStyle = p.fill; x.fill(path); }
         if (p.st && p.st[0]) { x.lineWidth = p.st[0]; x.strokeStyle = p.st[1]; x.stroke(path); }

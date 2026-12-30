@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadSrc } from './load.mjs';
 
 const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'bot.js', 'bot_memory.js', 'bot_tour.js'];
-const NAMES = ['TOURS', 'Tour', 'HINTS', 'hintTargets', 'dismissHint', 'nudge', 'setPaused', 'botPaused', 'togglePause', 'hideFor24h', 'botHidden', 'showBotAgain', 'memLoad', 'memClock', 'startTour'];
+const NAMES = ['TOURS', 'Tour', 'HINTS', 'hintTargets', 'dismissHint', 'botNudge', 'setPaused', 'botPaused', 'togglePause', 'hideFor24h', 'botHidden', 'showBotAgain', 'memLoad', 'memClock', 'startTour'];
 const boot = () => loadSrc(FILES, NAMES);
 const fakeDom = (present) => { const shown = [], cleared = []; return { shown, cleared, find: s => (present.includes(s.sel) ? { sel: s.sel } : null), spot: (elm, step, i, n) => shown.push([step.sel, i, n]), clear: () => cleared.push(1) }; };
 
@@ -45,12 +45,12 @@ test('hintTargets loại chấm đã "Đã hiểu"; dismissHint ghi trí nhớ',
 
 test('nudge: mỗi loại một lần mỗi phiên, đúng điều kiện', () => {
   const g = boot(); const st = { done: {} };
-  assert.equal(g.nudge({ kind: 'dwell', section: 'Chữ', seconds: 30 }, st), null);
-  const n1 = g.nudge({ kind: 'dwell', section: 'Chữ', seconds: 61 }, st); assert.ok(n1 && /Chữ/.test(n1.text));
-  assert.equal(g.nudge({ kind: 'dwell', section: 'Chữ', seconds: 90 }, st), null, 'một lần mỗi phiên');
-  assert.equal(g.nudge({ kind: 'errors', errors: 1 }, st), null); assert.ok(g.nudge({ kind: 'errors', errors: 2 }, st));
-  assert.equal(g.nudge({ kind: 'exit', inEditor: false, exportsToday: 0 }, st), null);
-  assert.ok(g.nudge({ kind: 'exit', inEditor: true, exportsToday: 0 }, st));
+  assert.equal(g.botNudge({ kind: 'dwell', section: 'Chữ', seconds: 30 }, st), null);
+  const n1 = g.botNudge({ kind: 'dwell', section: 'Chữ', seconds: 61 }, st); assert.ok(n1 && /Chữ/.test(n1.text));
+  assert.equal(g.botNudge({ kind: 'dwell', section: 'Chữ', seconds: 90 }, st), null, 'một lần mỗi phiên');
+  assert.equal(g.botNudge({ kind: 'errors', errors: 1 }, st), null); assert.ok(g.botNudge({ kind: 'errors', errors: 2 }, st));
+  assert.equal(g.botNudge({ kind: 'exit', inEditor: false, exportsToday: 0 }, st), null);
+  assert.ok(g.botNudge({ kind: 'exit', inEditor: true, exportsToday: 0 }, st));
 });
 
 test('tạm dừng và ẩn 24 giờ lưu trong trí nhớ', () => {

@@ -30,3 +30,10 @@ test('build.py tao Lotus-Studio.html voi logo 4 ban va font nhung', () => {
   assert.ok(html.length < 2.5e6, 'không nhúng tpl/*.json');
   for (const m of ['uk', 'us']) { const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'tpl', m + '.json'), 'utf8')); assert.ok(pages.length > 50 && pages.every(p => p.src && p.els && p.meta)); }
 });
+
+test('bundle: không có hai hàm cùng tên ở cấp ngoài (file sau sẽ đè file trước, vd nudge của phím tắt)', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const names = [...html.matchAll(/^(?:async )?function\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
+  const dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
+  assert.deepEqual(dup, []);
+});

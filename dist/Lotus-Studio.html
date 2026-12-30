@@ -422,7 +422,7 @@ function drawFill(x, img, w, h, env) {
 
 /* ---------- phần tử ---------- */
 const isRectPath = d => /^M0 0H(\d+(\.\d+)?)V(\d+(\.\d+)?)H0z$/i.test(d.replace(/\s+/g, ' ').trim());
-function shapePath(p, el) {
+function tplShapePath(p, el) {
   const [vw, vh] = el.vb || [64, 64], sx = el.w / (vw || 1), sy = el.h / (vh || 1), ox = el.vbo ? -el.vbo[0] : 0, oy = el.vbo ? -el.vbo[1] : 0;
   if (p.cr && isRectPath(p.d)) { const path = new Path2D(); path.roundRect(0, 0, el.w, el.h, Math.min(p.cr, el.w / 2, el.h / 2)); return path; }
   const path = new Path2D(); path.addPath(new Path2D(p.d), new DOMMatrix([sx, 0, 0, sy, ox * sx, oy * sy])); return path;
@@ -441,7 +441,7 @@ function drawEl(x, el, env) {
       x.restore();
     } else if (el.t === 'shape') {
       for (const p of el.paths || []) {
-        const path = shapePath(p, el);
+        const path = tplShapePath(p, el);
         if (p.img) { x.save(); x.clip(path); drawFill(x, p.img, el.w, el.h, env); x.restore(); }
         else if (p.fill) { x.fillStyle = p.fill; x.fill(path); }
         if (p.st && p.st[0]) { x.lineWidth = p.st[0]; x.strokeStyle = p.st[1]; x.stroke(path); }
@@ -2720,7 +2720,7 @@ const NUDGES = {
   errors: { when: c => c.errors >= 2, text: () => 'Lỗi hai lần liền rồi. Dán mã lỗi vào ô chat, tôi giải thích từng dòng và chỉ cách sửa.' },
   exit: { when: c => c.inEditor && !c.exportsToday, text: () => 'Ơ, chưa tải ảnh nào mà định đi à? Bấm "Tải ảnh" trước đã, năm giây thôi.' },
 };
-function nudge(ctx, st) { st.done = st.done || {}; const n = NUDGES[ctx.kind]; if (!n || st.done[ctx.kind] || !n.when(ctx)) return null; st.done[ctx.kind] = true; return { kind: ctx.kind, text: n.text(ctx) }; }
+function botNudge(ctx, st) { st.done = st.done || {}; const n = NUDGES[ctx.kind]; if (!n || st.done[ctx.kind] || !n.when(ctx)) return null; st.done[ctx.kind] = true; return { kind: ctx.kind, text: n.text(ctx) }; }
 /* ---- tạm dừng / ẩn 24 giờ ---- */
 function botPaused() { return typeof memLoad === 'function' ? !!memLoad().paused : false; }
 function setPaused(v) { if (typeof memLoad !== 'function') return; memSet('paused', !!v); if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('botPaused', !!v); }
@@ -2737,9 +2737,9 @@ function botTourInit() {
   setInterval(renderHints, 1500); addEventListener('resize', renderHints); addEventListener('scroll', renderHints, { passive: true });
   const say = n => { if (!n || botHidden()) return; const h = document.getElementById('botMascot'); if (h && typeof botBubble === 'function') document.body.append(botBubble(h, n.text)); };
   document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.querySelector) return; const t = ((d.querySelector('summary') || {}).textContent || '').replace(/\s*\?\s*$/, '').trim(); if (d.open) { nudgeState.section = t; nudgeState.since = Date.now(); } else if (nudgeState.section === t) nudgeState.section = ''; }, true);
-  setInterval(() => { if (nudgeState.section && nudgeState.since) say(nudge({ kind: 'dwell', section: nudgeState.section, seconds: (Date.now() - nudgeState.since) / 1000 }, nudgeState)); }, 10_000);
-  document.addEventListener('lotus-bot-error', () => { nudgeState.errors++; say(nudge({ kind: 'errors', errors: nudgeState.errors }, nudgeState)); });
-  document.documentElement.addEventListener('mouseleave', () => { const inEditor = typeof PS !== 'undefined' && !!PS.spec; const d = new Date(); d.setHours(0, 0, 0, 0); const ex = memLoad().events.some(e => e.t === 'export' && e.ts >= d.getTime()); say(nudge({ kind: 'exit', inEditor, exportsToday: ex }, nudgeState)); });
+  setInterval(() => { if (nudgeState.section && nudgeState.since) say(botNudge({ kind: 'dwell', section: nudgeState.section, seconds: (Date.now() - nudgeState.since) / 1000 }, nudgeState)); }, 10_000);
+  document.addEventListener('lotus-bot-error', () => { nudgeState.errors++; say(botNudge({ kind: 'errors', errors: nudgeState.errors }, nudgeState)); });
+  document.documentElement.addEventListener('mouseleave', () => { const inEditor = typeof PS !== 'undefined' && !!PS.spec; const d = new Date(); d.setHours(0, 0, 0, 0); const ex = memLoad().events.some(e => e.t === 'export' && e.ts >= d.getTime()); say(botNudge({ kind: 'exit', inEditor, exportsToday: ex }, nudgeState)); });
   const m = memLoad();
   if (!m.tours.first && !m.events.length && !botHidden()) setTimeout(() => { const h = document.getElementById('botMascot'); if (!h || document.querySelector('.botBubble')) return; const b = botBubble(h, 'Lần đầu dùng à? Để tôi dẫn một vòng, một phút thôi.'); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Dẫn tôi đi'; ok.onclick = () => { b.remove(); startTour('first'); }; } document.body.append(b); }, 4000);
 }
