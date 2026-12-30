@@ -152,3 +152,19 @@ Workers limits https://developers.cloudflare.com/workers/platform/limits/ · KV 
 D1 https://developers.cloudflare.com/d1/platform/pricing/ · Analytics Engine https://developers.cloudflare.com/analytics/analytics-engine/pricing/ ·
 Rate Limiting https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/ · Turnstile https://developers.cloudflare.com/turnstile/plans/ ·
 Telegram Bot API https://core.telegram.org/bots/api#sendmessage · ninja-keys (ý) https://github.com/ssleptsov/ninja-keys · idb-keyval.
+
+## 13. Quyết định của chủ dự án (30/12/2026) — có hiệu lực thay cho các mục trên khi khác nhau
+
+1. **Không Telegram, không kênh ngoài**: nhắc việc chỉ trong web (bong bóng của bot khi app đang mở, "khi bạn đi vắng" lúc quay lại).
+2. **Trí nhớ lưu trên máy, xuất/nhập được**: không có D1/`/me` trên Worker. Toàn bộ trí nhớ nằm trong `localStorage` (khoá `lotus-bot:mem`),
+   nút **Xuất trí nhớ** tải file `lotus-bot-memory.json`, nút **Nhập trí nhớ** đọc file đó trên máy khác → bot nhớ lại y nguyên. Không gửi gì lên mạng.
+3. **Thuần Free**: Worker giữ nguyên hai route `/status`, `/fill` đã có; không thêm D1, Analytics Engine, Turnstile, Access, Cron. Mọi phần lõi mới
+   chạy trong trang. Phản hồi "hữu ích/chưa đúng" và câu hỏi không khớp ghi vào trí nhớ máy, kèm trong file xuất để quản trị đọc khi cần.
+4. **Làm trọn cả năm pha liền mạch**, không chờ duyệt giữa các pha.
+5. **Giao diện**: mượt, dễ nhìn, giữ bản sắc Lotus: nền kem `#FDFAF0`/`#F7F1E6`, chữ navy `#011E46`, nhấn hồng `#D3215C`/`#FD87BE`, vàng
+   `#F0C485` cho UK, viền `#E8DFD0`, tiêu đề Alice, thân Jost; bo góc lớn, bóng mềm, chuyển động 150–220 ms ease-out, tôn trọng
+   `prefers-reduced-motion`; không thêm màu lạ, không gradient sặc sỡ; hộp bot trên điện thoại chiếm đáy màn hình, trên máy tính là thẻ góc phải.
+6. Thay đổi kỹ thuật kéo theo: tìm kiếm dùng **chỉ mục BM25 tự viết (~100 dòng)** thay vì nhúng MiniSearch, để bundle một file không thêm phụ thuộc
+   và giấy phép; tour spotlight **tự viết** (~80 dòng) thay vì driver.js, cùng lý do. Kho kiến thức = `kb/*.md` biên dịch sang `kb/kb.json`
+   (nhúng vào bundle) **+ mục sinh lúc chạy** từ dữ liệu app (mùa, bảng màu, bố cục, kiểu chữ, hoạ tiết, loạt Canva, chủ đề hướng dẫn, mã lỗi)
+   để luôn khớp với app.
