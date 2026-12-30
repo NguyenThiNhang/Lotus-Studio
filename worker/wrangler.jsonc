@@ -1,9 +1,9 @@
 {
-  // Lotus Canva Worker — deploy: npx wrangler deploy (trong thư mục worker/). Tạo KV trước: npx wrangler kv namespace create SESSIONS rồi dán id vào dưới.
-  "name": "lotus-canva",
+  // Lotus Bot — deploy: npm install && npx wrangler deploy (trong thư mục worker/). Tạo KV trước: npx wrangler kv namespace create SESSIONS rồi dán id vào dưới.
+  "name": "lotus-bot",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "vars": { "ALLOWED_ORIGIN": "https://nguyenthinhang.github.io" },
+  "vars": { "ALLOWED_ORIGIN": "https://nguyenthinhang.github.io", "TEMP_FOLDER_ID": "" },
   "kv_namespaces": [ { "binding": "SESSIONS", "id": "<dán id KV namespace vào đây>" } ]
-  // Secrets (không ghi vào file): npx wrangler secret put CANVA_CLIENT_ID ; npx wrangler secret put CANVA_CLIENT_SECRET
+  // Secrets (không ghi vào file): npx wrangler secret put CANVA_CLIENT_ID ; npx wrangler secret put CANVA_CLIENT_SECRET ; npx wrangler secret put ADMIN_KEY
 }

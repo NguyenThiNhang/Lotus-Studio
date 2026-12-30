@@ -48,16 +48,22 @@ Chữ có giá trong mẫu gốc bị bỏ trống; số WhatsApp của page ch�
 - Kho này chỉ chạy trên bản web (GitHub Pages) vì nạp `tpl/*.json` bằng `fetch`; bản một file `dist/Lotus-Studio.html` báo rõ và vẫn
   có các nhóm mẫu cũ.
 
-## Gửi vào Canva
+## Lotus Bot
 
-Trong trình sửa mẫu Canva có hai nút:
+Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới và cạnh chữ *Studio* trên đầu trang) và làm hai việc, không dùng AI:
 
-- **⬇ Tải PPTX nhiều lớp**: file `.pptx` một slide 1080×1350, mỗi lớp giữ riêng (chữ là text box đúng font/cỡ/màu/căn lề, ảnh là
-  picture, hình đơn giản là shape). Vào Canva → *Tạo thiết kế* → *Nhập tệp* (hoặc kéo file vào trang chủ Canva) là có thiết kế sửa
-  được. Không cần cài gì.
-- **☁ Gửi vào Canva**: tự nhập file đó vào Canva của sale qua Canva Connect API, trả link mở thẳng. Cần một Worker Cloudflare làm cầu
-  nối (giữ client secret, đăng nhập Canva một lần cho mỗi sale): xem `worker/README.md`; quản trị deploy rồi dán URL Worker vào mục
-  *Cài đặt "Gửi vào Canva"* trong app.
+- **Hướng dẫn tại chỗ**: nút **?** cạnh mỗi mục (chọn ảnh, WhatsApp, nhóm mẫu, ô ảnh, chữ, logo, che mặt, tải, PPTX, Canva, bật
+  chia sẻ link, video) mở hộp hướng dẫn từng bước cho đúng mục đó; nút nổi **Hỏi Lotus Bot** mở hộp chung có ô tìm. Lời của bot vui,
+  trêu nhẹ tình huống, không bao giờ chê người dùng hay sản phẩm, không nhắc giá. Toàn bộ lời nằm trong `src/bot.js` (`BOT_HELP`).
+- **Điền mẫu vào Canva của sale**: trong trình sửa mẫu Canva, sale dán link thiết kế Canva của mình (đã bật *Chia sẻ → Bất kỳ ai có
+  liên kết → Có thể chỉnh sửa*) rồi bấm **🪷 Nhờ Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot
+  (`worker/`); Worker dùng một tài khoản Canva cố định của Lotus, tìm **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo
+  số trang. Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè trang đã có nội dung.** Sale không phải đăng
+  nhập gì. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
+  `worker/README.md`.
+
+Ngoài ra vẫn có **⬇ Tải PPTX nhiều lớp**: file `.pptx` một slide 1080×1350, mỗi lớp giữ riêng (chữ là text box đúng
+font/cỡ/màu/căn lề, ảnh là picture, hình đơn giản là shape). Kéo vào trang chủ Canva là có thiết kế sửa được, không cần Lotus Bot.
 
 ## Thay vải giữ nếp gấp
 
@@ -136,10 +142,11 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 | `src/canvas_tpl.js` | Vẽ lại trang Canva từ dữ liệu layer, bố cục chữ, phái sinh (`derive`) |
 | `src/canva_ui.js` | Nhóm 🎨 Mẫu Canva: nạp `tpl/`, thư viện, trình sửa ô ảnh / ô chữ |
 | `src/pptx.js` | Xuất PPTX nhiều lớp (zip tự viết) |
-| `src/canva_push.js` | Nút Gửi vào Canva, cài đặt địa chỉ Worker |
+| `src/bot.js` | Lotus Bot: linh vật SVG, `BOT_HELP` (lời hướng dẫn), nút ?, hộp hướng dẫn, nút nổi |
+| `src/lotus_bot.js` | Ô dán link Canva, gọi Worker `/fill`, lời báo kết quả / lỗi của Lotus Bot |
 | `tpl/` | Dữ liệu mẫu Canva (`uk.json`, `us.json`, `catalog.json`, `catalog.overrides.json`) |
 | `tools/` | `build_tpl.py` (sinh `tpl/`), `pptx_assets.py` (lấy hoạ tiết từ PPTX), test Python |
-| `worker/` | Cloudflare Worker cầu nối Canva (OAuth PKCE, `/import`) + README cài đặt |
+| `worker/` | Worker Lotus Bot (Cloudflare): phiên Canva cố định, `/fill` điền vào trang trống (`src/fill.js`, `src/blank.js`) + README cài đặt |
 | `assets/canva/` | Bitmap hoạ tiết + ảnh nền lấy từ PPTX xuất của Canva, `manifest.json` (tạo bằng `tools/pptx_assets.py`) |
 | `src/series.js` | Mẫu cố định theo series page, gắn thị trường |
 | `src/gen.js` | Bộ sinh mẫu: bố cục, hình cắt ảnh, kiểu chữ, hoạ tiết, hình nhỏ. Cùng một số `seed` luôn ra cùng một mẫu |

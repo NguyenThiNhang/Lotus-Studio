@@ -23,9 +23,10 @@ test('build.py tao Lotus-Studio.html voi logo 4 ban va font nhung', () => {
   assert.match(html, /<title>Lotus Studio<\/title>/);
   assert.doesNotMatch(html, /KE_LOGO|fonts\.googleapis\.com|K-Embroidery|Montserrat|Cormorant/);
   assert.ok(!fs.existsSync(path.join(ROOT, 'assets', 'logo-k-embroidery.png')));
-  // giai đoạn 2: mã kho Canva, PPTX, Gửi vào Canva được ghép vào; dữ liệu tpl/ nạp lazy, không nhúng
-  for (const k of ['function drawPage(', 'function canvaGallery(', 'function buildPptx(', 'function pushToCanva(']) assert.ok(html.includes(k), k);
-  assert.doesNotMatch(html, /\/\*__(CANVAS_TPL|CANVA_UI|PPTX|CANVA_PUSH)__\*\//);
+  // giai đoạn 2: mã kho Canva, PPTX, Lotus Bot (linh vật + hướng dẫn + điền vào Canva) được ghép vào; dữ liệu tpl/ nạp lazy, không nhúng
+  for (const k of ['function drawPage(', 'function canvaGallery(', 'function buildPptx(', 'function fillViaBot(', 'function botSvg(', 'const BOT_HELP', 'id="botMascot"']) assert.ok(html.includes(k), k);
+  assert.doesNotMatch(html, /\/\*__(CANVAS_TPL|CANVA_UI|BOT|PPTX|CANVA_PUSH)__\*\//);
+  assert.ok(!html.includes('pushToCanva') && !html.includes('canvaSettingsBox'), 'mã Gửi vào Canva cũ đã bỏ');
   assert.ok(html.length < 2.5e6, 'không nhúng tpl/*.json');
   for (const m of ['uk', 'us']) { const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'tpl', m + '.json'), 'utf8')); assert.ok(pages.length > 50 && pages.every(p => p.src && p.els && p.meta)); }
 });
