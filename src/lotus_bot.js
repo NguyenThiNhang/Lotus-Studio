@@ -70,7 +70,7 @@ function lotusBotFillBox(s, page, out) {
       const r = await fillViaBot(blob, title, inp.value); if (work.done) work.done();
       if (typeof memLog === 'function') memLog('fill', { page: r.page_number, appended: !!r.appended });
       res.replaceChildren(botResult(r));
-    } catch (e) { res.replaceChildren(botError(e)); }
+    } catch (e) { res.replaceChildren(botError(e)); document.dispatchEvent(new CustomEvent('lotus-bot-error')); }
     finally { go.disabled = false; }
   }, 'btn');
   box.append(el('div', { className: 'bar' }, go), res);

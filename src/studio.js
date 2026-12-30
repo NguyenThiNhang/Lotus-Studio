@@ -495,5 +495,6 @@ window.addEventListener('DOMContentLoaded', () => { view = document.getElementBy
     const tick = () => { memSet('lastSeen', Date.now()); const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') botBubble(m, '⏰ ' + r.at + ' · ' + r.text); if (typeof toast === 'function') toast('⏰ ' + r.text); } };
     setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); });
     if (typeof botLifeStart === 'function') botLifeStart();
+    if (typeof botTourInit === 'function') botTourInit();
   }
   photos(); });

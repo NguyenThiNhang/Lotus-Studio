@@ -94,7 +94,7 @@ window.addEventListener('keydown', e => {
   const help = document.getElementById('keyHelp');
   if (help) { if (k === 'escape') { help.remove(); e.preventDefault(); } return; }
   if (window.FX_KEYS && document.querySelector('.fxModal')) { if (window.FX_KEYS(e, mod, k)) e.preventDefault(); return; }
-  if (mod && k === 'k') { e.preventDefault(); if (typeof openPalette === 'function') openPalette(); return; }   // bảng lệnh Lotus Bot
+  if (mod && k === 'k') { e.preventDefault(); if (typeof showBotAgain === 'function') showBotAgain(); if (typeof openPalette === 'function') openPalette(); return; }   // bảng lệnh Lotus Bot
   if (mod && k === 's') { e.preventDefault(); saveNow(); return; }
   if (mod && k === 'o') { e.preventDefault(); document.getElementById('files')?.click(); return; }
   if (textTyping() && mod && ['z', 'y', 'x', 'c', 'v', 'a'].includes(k)) return;   // để ô chữ tự xử lý
@@ -104,7 +104,7 @@ window.addEventListener('keydown', e => {
   if (mod && k === 'x') { if (getSelection().toString()) return; e.preventDefault(); cutPhoto(); return; }
   if (mod || e.altKey || typing()) return;
   if (k === 'f1' || e.key === '?') { e.preventDefault(); showKeys(); return; }
-  if (e.key === '/' && typeof openBot === 'function') { e.preventDefault(); openBot(''); return; }   // hỏi Lotus Bot
+  if (e.key === '/' && typeof openBot === 'function') { e.preventDefault(); if (typeof showBotAgain === 'function') showBotAgain(); openBot(''); return; }   // hỏi Lotus Bot
   if (k === 'escape' && PS.spec) { e.preventDefault(); PS.spec = null; photos(); return; }
   if (k === 'r' && PS.photos.length) { e.preventDefault(); randomize(); return; }
   if (!inEditor()) return;

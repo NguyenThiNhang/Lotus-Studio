@@ -135,7 +135,10 @@ function botPanel(topic) {
   const btns = {};
   const show = k => { host.replaceChildren(panes[k]); for (const [kk, b] of Object.entries(btns)) { b.setAttribute('aria-selected', String(kk === k)); b.className = 'botTab' + (kk === k ? ' on' : ''); } p.tab = k; };
   for (const [k, label] of order) { const b = el('button', { type: 'button', className: 'botTab', role: 'tab', textContent: label }); b.onclick = () => show(k); btns[k] = b; tabs.append(b); }
-  p.append(el('div', { className: 'botHead' }, botSay('happy', 'Tôi là Lotus Bot. Kẹt chỗ nào cứ hỏi, tôi chỉ tận nơi (và trêu một tí).'), close), tabs, host);
+  const ctl = el('div', { className: 'botCtl' });
+  if (typeof togglePause === 'function') { const pz = el('button', { type: 'button', className: 'btn line sm', textContent: botPaused() ? '▶ Tiếp tục' : '⏸ Tạm dừng', title: 'Bot đứng im, không trêu, không né chuột' }); pz.onclick = () => { pz.textContent = togglePause() ? '▶ Tiếp tục' : '⏸ Tạm dừng'; }; ctl.append(pz);
+    const hd = el('button', { type: 'button', className: 'btn line sm', textContent: 'Ẩn 24 giờ', title: 'Ẩn linh vật và nút Hỏi trong 24 giờ; phím / hoặc Ctrl+K gọi lại' }); hd.onclick = () => hideFor24h(); ctl.append(hd); }
+  p.append(el('div', { className: 'botHead' }, botSay('happy', 'Tôi là Lotus Bot. Kẹt chỗ nào cứ hỏi, tôi chỉ tận nơi (và trêu một tí).'), close), ctl, tabs, host);
   show(BOT_HELP[topic] ? 'guide' : 'chat');
   p.focusInput = () => panes.chat.focusInput && panes.chat.focusInput();
   return p;
@@ -317,11 +320,12 @@ function botInteractive(host, fab) {
     if (drag) { drag.samples.push([e.clientX, e.clientY, performance.now()]); if (drag.samples.length > 8) drag.samples.shift();
       if (!drag.lifted && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.lifted = true; host.classList.add('lifted'); }
       if (drag.lifted) host.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) rotate(${(e.clientX - drag.x0) / 4}deg)`; return; }
+    if (typeof botPaused === 'function' && botPaused()) return;
     if (over && pet.feed(e.clientX, performance.now()) && Date.now() - lastPet > 8000) { lastPet = Date.now(); document.body.append(botPet(host)); }
     if (raf) return; raf = requestAnimationFrame(() => { raf = 0; follows.forEach(f => f(last[0], last[1])); });
   });
   setInterval(() => {
-    if (!last || drag) return;
+    if (!last || drag || (typeof botPaused === 'function' && botPaused())) return;
     follows.forEach(f => f(last[0], last[1]));   // đổi nhịp liếc cả khi chuột đứng yên
     // thỉnh thoảng (≈2 % mỗi nhịp, cách nhau ≥ 20 s) buông một câu trêu thâm (sợ thì van xin) khi chuột quanh linh vật
     if (follows[0].near && !bubbleEl && Date.now() - lastQuip > 20000 && Math.random() < 0.02) { lastQuip = Date.now(); document.body.append(botBubble(host, hoverQuip())); }
