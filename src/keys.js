@@ -41,6 +41,7 @@ async function saveNow() {
   if (PS.spec.layout === 'canva' && !PS.photos.length) { toast('Chưa có ảnh: vẫn xuất được mẫu, nhưng nên tải ảnh trước'); }
   toast('Đang tạo ảnh...');
   const s = PS.spec, c = finalCanvas(), blob = await toBlob(c, 'image/jpeg', .93); c.width = c.height = 0;
+  if (typeof memLog === 'function') memLog('export', { n: 1, market: PS.market, layout: s.layout, tpl: s.tpl || '' }); if (typeof streakTouch === 'function') streakTouch();   // Ctrl+S cũng tính vào mục tiêu ngày
   const a = el('a', { href: URL.createObjectURL(blob), download: exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name) });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('💾 Đã tải ảnh (' + EXPORT_W + ' px)');

@@ -58,6 +58,11 @@ function newCanvaSpec(src) {
   syncMain(s); return s;
 }
 /** Bỏ ảnh i khỏi danh sách: ô trỏ tới i thành trống, ô trỏ tới ảnh sau i lùi một. */
+/** Bản sao mẫu cho từng ảnh (ảnh i làm chính, các ô còn lại xoay vòng), miếng che chỉ giữ ở ảnh chính gốc. Không sửa mẫu gốc. n: tối đa bao nhiêu ảnh. */
+function batchSpecs(s, photos, n) {
+  const slots = Object.keys(s.photos || {}).length || 1, total = photos.length;
+  return photos.slice(0, n == null ? total : n).map((_, i) => { const ph = {}; for (let k = 0; k < slots; k++) ph[k] = (i + k) % total; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; });
+}
 function remapPhotos(s, i) {
   const out = {};
   for (const [slot, idx] of Object.entries(s.photos)) { if (idx === i) continue; out[slot] = idx > i ? idx - 1 : idx; }
@@ -124,7 +129,7 @@ async function canvaGallery() {
 
 function canvaEditor() {
   thumbRun++;
-  const s = PS.spec, page = findPage(s.tpl), out = el('div');
+  const s = PS.spec, page = findPage(s.tpl), out = el('div', { className: 'out' });
   const back = mkBtn('← Chọn mẫu khác', () => { PS.spec = null; photos(); });
   if (!page) { view.append(el('div', { className: 'bar' }, back), el('p', { className: 'err', role: 'alert', textContent: 'Mẫu ' + s.tpl + ' không có trong kho của thị trường này.' })); return; }
   const n = photoSlots(page), preview = el('canvas', { className: 'preview' });
@@ -171,7 +176,7 @@ function canvaEditor() {
       mkBtn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),
     slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } }), coverInfo);
   const save = mkBtn('Tải ảnh này', () => ready.then(() => exportMany([s], out)), 'btn');
-  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(PS.photos.map((_, i) => { const ph = {}; for (let k = 0; k < n; k++) ph[k] = (i + k) % PS.photos.length; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; }), out))) : '';
+  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(batchSpecs(s, PS.photos), out))) : '';
   const extra = typeof canvaExportButtons === 'function' ? canvaExportButtons(s, page, out) : [];
   view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
     el('div', { className: 'previewBox' }, preview),

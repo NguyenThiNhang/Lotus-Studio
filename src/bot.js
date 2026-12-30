@@ -159,7 +159,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Lời khi bị gõ đầu, 3 mức theo số lần gõ (1–2, 3–5, 6+). Trêu người gõ cho vui, không chê ai, không nhắc giá. */
 const BOT_TAPS = [
   ['Ơ, gõ đầu hoa sen là có chuyện đấy nhé.', 'Nhẹ tay, tôi mới nở sáng nay.', 'Cần gì cứ bấm dấu "?", không cần gõ đâu.', 'Ái. Đó là cánh hoa, không phải chuông cửa.'],
-  ['Gõ lần ba rồi, bạn rảnh hơn tôi tưởng.', 'Tôi bắt đầu nghi bạn trốn việc đấy nhé.', 'Càng gõ tôi càng khôn ra, nhưng bạn thì chưa chắc.', 'Thôi được, gõ tiếp đi, tôi đếm hộ.'],
+  ['Gõ lần ba rồi, bạn rảnh hơn tôi tưởng.', 'Tôi bắt đầu nghi bạn trốn việc đấy nhé.', 'Gõ mãi tôi cũng không mọc thêm cánh đâu, nhưng vui thì cứ gõ.', 'Thôi được, gõ tiếp đi, tôi đếm hộ.'],
   ['Kỷ lục mới. Giờ quay lại làm ảnh cho khách được chưa?', 'Tôi mách sếp là bạn ngồi gõ đầu bot cả buổi đấy.', 'Hoa sen còn bền hơn kiên nhẫn của bạn, cứ thử.', 'Nếu gõ đầu tôi ra đơn hàng thì Lotus giàu từ lâu rồi.'],
 ];
 /** Câu trêu "thâm" khi rê chuột quanh: nói kháy nhẹ, chơi chữ, nhắm vào tình huống; không chê sale, khách, sản phẩm; không giá. */
@@ -171,7 +171,7 @@ const BOT_HOVER = [
   'Cứ rê thế này, tôi thành hoa hướng dương mất, lúc nào cũng quay theo bạn.',
   'Con trỏ bạn đi lòng vòng y như kế hoạch đăng bài tuần này.',
   'Tôi né là vì lịch sự thôi, chứ cánh hoa này không sợ chuột.',
-  'Bạn mà chăm khách bằng nửa cái chăm rê chuột quanh tôi thì doanh số lên như diều.',
+  'Rê chuột quanh tôi vui thật, nhưng hình như khách đang chờ tin nhắn kìa.',
   'Hoa nở sớm nhất vườn mà vẫn phải đứng đây chờ bạn chọn mẫu.',
   'Chuột đi nhiều mà không bấm, giống như xem mẫu cả buổi mà không chốt.',
 ];
@@ -197,6 +197,8 @@ const setThrows = n => { throwCount = n; };
 /** Ghi vào trí nhớ (nếu có): bộ đếm ném/xoa/gõ và mức sợ hiện tại, để lần sau mở app bot vẫn nhớ. */
 const memMascot = (k, inc) => { if (typeof memLoad !== 'function') return; const m = memLoad(); m.mascot[k] = (m.mascot[k] || 0) + inc; m.mascot.fear = throwCount; memSave(); };
 const isScared = () => throwCount >= 3;
+/** Im lặng khi: tab ẩn, sale bấm Tạm dừng, hoặc Ẩn 24 giờ. Mọi lời tự phát (trêu, nhắc nhẹ, chào) đều hỏi hàm này trước. */
+const botQuiet = () => (typeof document !== 'undefined' && document.hidden) || (typeof botPaused === 'function' && botPaused()) || (typeof botHidden === 'function' && botHidden());
 function tapQuip(n) { if (isScared()) return pick(BOT_SCARED); return pick(BOT_TAPS[n >= 6 ? 2 : n >= 3 ? 1 : 0]); }
 const hoverQuip = () => pick(isScared() ? BOT_SCARED : BOT_HOVER);
 
@@ -226,13 +228,14 @@ function botFollow(host) {
 /* ---- Bong bóng thoại, gõ đầu ---- */
 let tapCount = 0, bubbleTimer = 0, bubbleEl = null;
 /** Bong bóng thoại cạnh host (tự tắt sau 4,5 s), kèm nút mở hướng dẫn. */
-function botBubble(host, text) {
+/** Bong bóng lời cạnh linh vật. ms: tự tắt sau bấy nhiêu mili giây; 0 = giữ tới khi bấm nút. */
+function botBubble(host, text, ms = 4500) {
   if (bubbleEl) bubbleEl.remove();
   const r = host.getBoundingClientRect();
   const b = el('div', { className: 'botBubble', role: 'status', style: `left:${Math.round(r.left)}px;top:${Math.round(r.top + r.height + 8)}px` });
   const open = el('button', { type: 'button', className: 'btn line', textContent: 'Mở hướng dẫn' }); open.onclick = () => { b.remove(); openBot(''); };
   b.append(el('p', { textContent: text }), open);
-  bubbleEl = b; clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { if (bubbleEl === b) b.remove(); }, 4500);
+  bubbleEl = b; clearTimeout(bubbleTimer); if (ms > 0) bubbleTimer = setTimeout(() => { if (bubbleEl === b) b.remove(); }, ms);
   return b;
 }
 /** Gõ đầu: host rụt lại (class bonk), bong bóng cà khịa theo số lần gõ. */
@@ -320,12 +323,12 @@ function botInteractive(host, fab) {
     if (drag) { drag.samples.push([e.clientX, e.clientY, performance.now()]); if (drag.samples.length > 8) drag.samples.shift();
       if (!drag.lifted && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.lifted = true; host.classList.add('lifted'); }
       if (drag.lifted) host.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) rotate(${(e.clientX - drag.x0) / 4}deg)`; return; }
-    if (typeof botPaused === 'function' && botPaused()) return;
+    if (botQuiet()) return;
     if (over && pet.feed(e.clientX, performance.now()) && Date.now() - lastPet > 8000) { lastPet = Date.now(); document.body.append(botPet(host)); }
     if (raf) return; raf = requestAnimationFrame(() => { raf = 0; follows.forEach(f => f(last[0], last[1])); });
   });
   setInterval(() => {
-    if (!last || drag || (typeof botPaused === 'function' && botPaused())) return;
+    if (!last || drag || botQuiet()) return;
     follows.forEach(f => f(last[0], last[1]));   // đổi nhịp liếc cả khi chuột đứng yên
     // thỉnh thoảng (≈2 % mỗi nhịp, cách nhau ≥ 20 s) buông một câu trêu thâm (sợ thì van xin) khi chuột quanh linh vật
     if (follows[0].near && !bubbleEl && Date.now() - lastQuip > 20000 && Math.random() < 0.02) { lastQuip = Date.now(); document.body.append(botBubble(host, hoverQuip())); }

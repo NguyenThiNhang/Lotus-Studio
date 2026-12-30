@@ -29,7 +29,7 @@ test('matchIntent: lệnh có dấu và không dấu, rút slot', () => {
   assert.equal(m('doi sang us').id, 'set-market'); assert.equal(m('doi sang us').slots.market, 'us');
   assert.equal(m('Chuyển sang UK nhé').slots.market, 'uk');
   const ex = m('Tải 5 ảnh UK mẫu Q&A');
-  assert.equal(ex.id, 'export-many'); assert.equal(ex.slots.n, 5); assert.equal(ex.slots.market, 'uk'); assert.equal(ex.slots.q, 'q&a');
+  assert.equal(ex.id, 'export-many'); assert.equal(ex.slots.n, 5); assert.equal(ex.slots.market, 'uk'); assert.equal(ex.slots.q.toLowerCase(), 'q&a');   // giữ chữ như người dùng gõ
   assert.equal(m('mo muc chu').id, 'open-section'); assert.equal(m('mo muc chu').slots.section, 'text');
   assert.equal(m('mở mục che mặt bé').slots.section, 'cover');
   assert.equal(m('tắt whatsapp').id, 'toggle-wa'); assert.equal(m('tắt whatsapp').slots.toggle, 'off');
@@ -62,8 +62,9 @@ test('BotChat: chạy lệnh, hỏi slot thiếu với chip, xác nhận việc 
   await chat.handle('xoá hết ảnh'); await chat.handle('có');
   assert.equal(ctx.calls.some(c => c[0] === 'clearPhotos'), true);
   r = await chat.handle('tải 500 ảnh');
-  assert.ok(r.confirm, 'confirm over 12'); await chat.handle('ok');
+  assert.ok(!r.confirm, 'chỉ có 8 ảnh: kẹp trước rồi mới xét ngưỡng 12, nên không hỏi');
   assert.deepEqual(ctx.calls.at(-1), ['exportMany', 8]);        // clamp về số ảnh đang có
+  const big = new g.BotChat({ ctx: { ...ctx, photosCount: () => 30 }, log: () => {} }); r = await big.handle('tải 500 ảnh'); assert.ok(r.confirm, 'confirm over 12'); assert.match(r.text, /30 ảnh/);
   r = await chat.handle('tải 3 ảnh'); assert.deepEqual(ctx.calls.at(-1), ['exportMany', 3]);
   // slot chờ hết hạn 30 s thì câu sau được định tuyến bình thường
   await chat.handle('đổi thị trường'); now += 31_000; r = await chat.handle('mau ngau nhien');

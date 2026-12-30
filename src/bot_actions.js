@@ -29,12 +29,17 @@ function botAppCtx() {
     setLogo(id) { const s = S(), p = P(); if (!p) return; p.logo = id; if (s && s.spec) s.spec.logo = id; refresh(); },
     exportOne() { const b = buttonWith('Tải ảnh này'); if (b) { b.click(); return true; } if (typeof saveNow === 'function') { saveNow(); return true; } return false; },
     async exportMany(n, opts = {}) {
-      const s = S(); if (!s || !s.spec) return false;
-      if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
-      if (opts.q) await this.search(opts.q, true);
+      const s = S(); if (!s) return false;
+      if (opts.q) {   // tìm mẫu trước, chưa đụng gì vào trạng thái; không có mẫu thì trả 0 và giữ nguyên mọi thứ
+        const mk = opts.market || s.market; if (typeof loadTplMarket === 'function') await loadTplMarket(mk);
+        const list = typeof canvaPages === 'function' ? canvaPages(mk, '', opts.q) : []; if (!list.length) return 0;
+        if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
+        if (typeof CV !== 'undefined') { CV.q = opts.q; CV.series = ''; } if (typeof CANVA !== 'undefined') s.cat = CANVA;
+        s.spec = typeof newCanvaSpec === 'function' ? newCanvaSpec(list[0].src) : null; await refresh();
+      } else if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
       if (!s.spec) return false;
       const out = (typeof document !== 'undefined' && document.querySelector('.out')) || (typeof el === 'function' ? el('div', { className: 'out' }) : null);
-      const specs = s.photos.slice(0, n).map((_, i) => (s.spec.layout === 'canva' && typeof remapPhotos === 'function' ? remapPhotos(s.spec, i) : { ...s.spec, main: i, covers: i === s.spec.main ? s.spec.covers : [] }));
+      const specs = s.spec.layout === 'canva' && typeof batchSpecs === 'function' ? batchSpecs(s.spec, s.photos, n) : s.photos.slice(0, n).map((_, i) => ({ ...s.spec, main: i, covers: i === s.spec.main ? s.spec.covers : [] }));
       if (typeof exportMany === 'function') { await exportMany(specs, out); return specs.length; }
       return false;
     },
@@ -74,23 +79,26 @@ const notYet = 'Phần này chưa bật trong bản app hiện tại.';
 /** Sổ hành động: id → { label, hint, destructive?, confirmIf?, mood?, run(slots, ctx) }. label/hint dùng cho bảng lệnh Ctrl+K. */
 const BOT_ACTIONS = {
   'set-market': { label: 'Đổi thị trường', hint: 'US hoặc UK', run: (s, c) => { c.setMarket(s.market); return `Đã sang ${s.market.toUpperCase()}. Màu, font, logo, câu chữ và kho mẫu đổi theo.`; } },
-  'set-format': { label: 'Đổi khổ ảnh', hint: '4:5, 1:1, 9:16', run: (s, c) => { c.setFormat(s.format); return `Khổ ${s.format} rồi nhé.`; } },
-  'set-theme': { label: 'Đổi tông màu', hint: 'tên bảng màu', run: (s, c) => { const n = c.setTheme(s.q); return n ? `Tông màu "${n}".` : `Không có tông màu nào tên "${s.q}". Mở mục "Thị trường, khổ và tông màu" để xem danh sách.`; } },
-  random: { label: 'Mẫu ngẫu nhiên', hint: '🎲', run: (s, c) => { c.randomize(); return 'Xúc xắc đã gieo. Không ưng thì bảo tôi gieo tiếp.'; } },
+  'set-format': { undoable: true, label: 'Đổi khổ ảnh', hint: '4:5, 1:1, 9:16', run: (s, c) => { c.setFormat(s.format); return `Khổ ${s.format} rồi nhé.`; } },
+  'set-theme': { undoable: true, label: 'Đổi tông màu', hint: 'tên bảng màu', run: (s, c) => { const n = c.setTheme(s.q); return n ? `Tông màu "${n}".` : `Không có tông màu nào tên "${s.q}". Mở mục "Thị trường, khổ và tông màu" để xem danh sách.`; } },
+  random: { undoable: true, label: 'Mẫu ngẫu nhiên', hint: '🎲', run: (s, c) => { c.randomize(); return 'Xúc xắc đã gieo. Không ưng thì bảo tôi gieo tiếp.'; } },
   'open-section': { label: 'Mở một mục trong trình sửa', hint: 'ảnh, chữ, logo, che mặt, màu', run: (s, c) => { if (!c.inEditor()) return 'Bạn chưa mở mẫu nào. Chọn một mẫu trước rồi tôi mở mục đó cho.'; const t = c.openSection(s.section); return t ? `Mở mục "${t}" rồi, nhìn xuống nhé.` : `Mẫu này không có mục ${SECTION_NAMES[s.section] || s.section}.`; } },
-  'toggle-wa': { label: 'Bật / tắt WhatsApp', hint: '', run: (s, c) => { c.toggleWa(s.toggle === 'on'); return s.toggle === 'on' ? 'WhatsApp đã bật. Nhớ kiểm tra số trước khi tải.' : 'WhatsApp đã tắt cho ảnh này.'; } },
-  'toggle-footer': { label: 'Bật / tắt chữ chân', hint: 'LOTUS SMOCK FACTORY', run: (s, c) => { c.toggleFooter(s.toggle === 'on'); return `Chữ chân đã ${s.toggle === 'on' ? 'bật' : 'tắt'}.`; } },
-  'set-logo': { label: 'Chọn bản logo', hint: 'hồng, navy, vàng, trắng', run: (s, c) => { c.setLogo(s.logo); return `Logo ${LOGO_NAMES[s.logo]}. ${s.logo === 'white' ? 'Nền sáng thì logo trắng tàng hình đấy nhé.' : ''}`.trim(); } },
+  'toggle-wa': { undoable: true, label: 'Bật / tắt WhatsApp', hint: '', run: (s, c) => { c.toggleWa(s.toggle === 'on'); return s.toggle === 'on' ? 'WhatsApp đã bật. Nhớ kiểm tra số trước khi tải.' : 'WhatsApp đã tắt cho ảnh này.'; } },
+  'toggle-footer': { undoable: true, label: 'Bật / tắt chữ chân', hint: 'LOTUS SMOCK FACTORY', run: (s, c) => { c.toggleFooter(s.toggle === 'on'); return `Chữ chân đã ${s.toggle === 'on' ? 'bật' : 'tắt'}.`; } },
+  'set-logo': { undoable: true, label: 'Chọn bản logo', hint: 'hồng, navy, vàng, trắng', run: (s, c) => { c.setLogo(s.logo); return `Logo ${LOGO_NAMES[s.logo]}. ${s.logo === 'white' ? 'Nền sáng thì logo trắng tàng hình đấy nhé.' : ''}`.trim(); } },
   'export-one': { label: 'Tải ảnh này', hint: 'Ctrl+S', run: (s, c) => (c.inEditor() ? (c.exportOne(), 'Đang xuất ảnh đang xem.') : 'Chưa có mẫu nào đang mở để tải.') },
-  'export-many': { label: 'Tải nhiều ảnh cùng mẫu', hint: 'tải 5 ảnh UK mẫu Q&A', confirmIf: s => (s.n || 0) > 12, confirmText: s => `Xuất ${s.n} ảnh một lượt hơi nhiều, máy có thể chậm. Làm luôn chứ?`,
-    run: async (s, c) => { const have = c.photosCount(); if (!have) return 'Chưa có ảnh nào ở Bước 1.'; const n = Math.max(1, Math.min(s.n || have, have)); const opts = {}; if (s.market) opts.market = s.market; if (s.q) opts.q = s.q;
-      const r = Object.keys(opts).length ? await c.exportMany(n, opts) : await c.exportMany(n); if (r === false) return 'Chưa mở mẫu nào. Chọn mẫu trước rồi tôi xuất cho cả loạt.'; return `Đang xuất ${n} ảnh${s.n > have ? ` (bạn chỉ có ${have} ảnh)` : ''}${opts.q ? ` với mẫu "${opts.q}"` : ''}.`; } },
+  'export-many': { label: 'Tải nhiều ảnh cùng mẫu', hint: 'tải 5 ảnh UK mẫu Q&A', confirmIf: (s, c) => Math.min(s.n || 0, c.photosCount()) > 12, confirmText: (s, c) => `Xuất ${Math.min(s.n, c.photosCount())} ảnh một lượt hơi nhiều, máy có thể chậm. Làm luôn chứ?`,
+    run: async (s, c) => { const have = c.photosCount(); if (!have) return 'Chưa có ảnh nào ở Bước 1.'; if (s.n === 0) return '0 ảnh thì tôi nghỉ tay nhé.'; const n = Math.max(1, Math.min(s.n || have, have)); const opts = {}; if (s.market) opts.market = s.market; if (s.q) opts.q = s.q;
+      if (!s.q && !c.inEditor()) return 'Chưa mở mẫu nào. Chọn mẫu trước, hoặc nói rõ mẫu: "tải 5 ảnh UK mẫu Q&A".';
+      const r = Object.keys(opts).length ? await c.exportMany(n, opts) : await c.exportMany(n);
+      if (r === 0) return `Không có mẫu nào khớp "${s.q}", tôi chưa đổi gì cả.`; if (r === false) return 'Chưa mở mẫu nào. Chọn mẫu trước rồi tôi xuất cho cả loạt.';
+      return `Đang xuất ${n} ảnh${s.n > have ? ` (bạn chỉ có ${have} ảnh)` : ''}. Kéo xuống xem kết quả.`; } },
   'export-pptx': { label: 'Tải PPTX nhiều lớp', hint: 'mở được trong Canva', run: (s, c) => (c.exportPptx() ? 'Đang đóng gói PPTX.' : 'Nút PPTX chỉ có khi đang mở một mẫu.') },
   'fill-canva': { label: 'Nhờ Lotus Bot điền vào Canva', hint: 'cần link thiết kế đã bật chia sẻ', run: (s, c) => (!c.hasBot() ? 'Bản này chưa bật phần điền Canva. Tải PPTX rồi kéo vào Canva nhé.' : c.fillCanva() ? 'Đang điền vào Canva, theo dõi thanh tiến độ nhé.' : 'Mở một mẫu Canva trước, rồi dán link thiết kế vào ô dưới ảnh.') },
   'search-template': { label: 'Tìm mẫu có chữ', hint: 'tìm mẫu có chữ sketch', run: async (s, c) => { const n = await c.search(s.q); return n === 0 ? `Không có mẫu nào chứa "${s.q}".` : `Đang lọc mẫu có chữ "${s.q}".`; } },
   'set-series': { label: 'Mở loạt bài Canva (UK)', hint: 'Q&A, How to order…', run: async (s, c) => { await c.setSeries(s.series); return `Loạt "${s.series}" đây.`; } },
   'clear-photos': { label: 'Xoá hết ảnh đã chọn', hint: 'cần xác nhận', destructive: true, confirmText: () => 'Xoá hết ảnh đã chọn (ảnh trong máy bạn không mất)?', run: (s, c) => { c.clearPhotos(); return 'Đã dọn sạch. Chọn ảnh mới ở Bước 1.'; } },
-  'add-cover': { label: 'Thêm miếng che mặt', hint: '', run: (s, c) => (c.addCover() ? 'Thêm một miếng che rồi, kéo nó tới đúng mặt bé.' : 'Mở một mẫu trước đã.') },
+  'add-cover': { undoable: true, label: 'Thêm miếng che mặt', hint: '', run: (s, c) => (c.addCover() ? 'Thêm một miếng che rồi, kéo nó tới đúng mặt bé.' : 'Mở một mẫu trước đã.') },
   undo: { label: 'Hoàn tác', hint: 'Ctrl+Z', run: (s, c) => { c.undo(); return 'Lùi một bước.'; } },
   redo: { label: 'Làm lại', hint: 'Ctrl+Y', run: (s, c) => { c.redo(); return 'Tiến một bước.'; } },
   'copy-image': { label: 'Chép ảnh vào bộ nhớ tạm', hint: 'Ctrl+C', run: (s, c) => (c.copyImage() ? 'Đang chép ảnh, dán bằng Ctrl+V.' : 'Mở một mẫu trước đã.') },

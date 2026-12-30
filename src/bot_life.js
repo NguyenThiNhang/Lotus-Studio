@@ -70,7 +70,7 @@ function streakTouch() {
   if (typeof memLoad !== 'function') return 0;
   const m = memLoad(), today = dayKey(new Date(memClock.now())), s = streakUpdate(m.streak, today);
   m.streak = { last: s.last, count: s.count, freeze: s.freeze, best: s.best }; memSave();
-  if (s.milestone && typeof document !== 'undefined') { const host = document.getElementById('botMascot'); if (host && typeof botBubble === 'function') document.body.append(botBubble(host, `🎉 Streak ${s.milestone} ngày! ${s.milestone === 7 ? 'Tặng bạn một lần đóng băng.' : 'Hoa sen cúi đầu.'}`)); }
+  if (s.milestone && typeof document !== 'undefined' && !(typeof botQuiet === 'function' && botQuiet())) { const host = document.getElementById('botMascot'); if (host && typeof botBubble === 'function') document.body.append(botBubble(host, `🎉 Streak ${s.milestone} ngày! ${s.milestone === 7 ? 'Tặng bạn một lần đóng băng.' : 'Hoa sen cúi đầu.'}`)); }
   return s.milestone;
 }
 /* ---- huy hiệu ---- */
@@ -115,7 +115,7 @@ const lifeState = { last: {}, idleSince: 0, hiddenAt: 0 };
 function botLifeStart() {
   if (typeof document === 'undefined' || typeof memLoad !== 'function') return;
   const host = () => document.getElementById('botMascot');
-  const quiet = () => (typeof botPaused === 'function' && botPaused()) || (typeof botHidden === 'function' && botHidden()) || !!document.querySelector('.botBubble');
+  const quiet = () => (typeof botQuiet === 'function' && botQuiet()) || !!document.querySelector('.botBubble');
   const bubble = text => { const h = host(); if (h && text && !quiet() && typeof botBubble === 'function') document.body.append(botBubble(h, text)); };
   const todayExports = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return memLoad().events.filter(e => e.t === 'export' && e.ts >= d.getTime()).reduce((a, e) => a + (e.n || 1), 0); };
   const setMood = () => { const h = host(); if (!h || document.querySelector('.botGhost') || h.classList.contains('lifted')) return; if (typeof isScared === 'function' && isScared()) return;

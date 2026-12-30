@@ -407,7 +407,7 @@ function gallery() {
 function editor() {
   if (PS.spec.layout === 'canva') return canvaEditor();
   thumbRun++;
-  const s = PS.spec, preview = el('canvas', { className: 'preview' }), out = el('div');
+  const s = PS.spec, preview = el('canvas', { className: 'preview' }), out = el('div', { className: 'out' });
   const draw = () => { histSoon(); const c = renderSpec(s, PS.photos, PS.assets, .5, false); preview.width = c.width; preview.height = c.height; preview.getContext('2d').drawImage(c, 0, 0); };
   let timer; const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 40); };
   const tr = () => s.trans[s.main];
@@ -492,8 +492,9 @@ window.addEventListener('DOMContentLoaded', () => { view = document.getElementBy
   if (typeof botSvg === 'function') { const fab = botFab(); document.body.append(fab); const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Gõ đầu Lotus Bot thử xem'; m.style.cursor = 'pointer'; botInteractive(m, fab); } }
   if (typeof memLoad === 'function') {   // Lotus Bot nhớ: nỗi sợ bị ném, nhắc việc trong app, lần cuối thấy bạn
     if (typeof setThrows === 'function') setThrows(memLoad().mascot.fear || 0);
-    const tick = () => { memSet('lastSeen', Date.now()); const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') botBubble(m, '⏰ ' + r.at + ' · ' + r.text); if (typeof toast === 'function') toast('⏰ ' + r.text); } };
-    setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); });
+    const tick = () => { memSet('lastSeen', Date.now()); if (document.hidden) return;   // tab ẩn thì để dành, quay lại sẽ nhắc (trong 30 phút sau giờ hẹn)
+      const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') { const b = botBubble(m, '⏰ ' + r.at + ' · ' + r.text, 0); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Đã biết'; ok.onclick = () => b.remove(); } document.body.append(b); } if (typeof toast === 'function') toast('⏰ ' + r.text); } };
+    setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); else tick(); });
     if (typeof botLifeStart === 'function') botLifeStart();
     if (typeof botTourInit === 'function') botTourInit();
   }

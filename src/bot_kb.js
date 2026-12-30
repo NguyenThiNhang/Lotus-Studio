@@ -11,6 +11,16 @@ function viNorm(s) {
 const VI_STOP = new Set(['cho', 'toi', 'minh', 'giup', 'lam', 'nhu', 'nao', 'the', 'voi', 'la', 'cai', 'cac', 'nhe', 'oi', 'a', 'u', 'di', 'on', 'hay', 'thi', 'ma',
   'bot', 'lotus', 'ban', 'em', 'bao', 'nhieu', 'anh oi', 'xin', 'hoi', 'muon', 'can', 'duoc', 'khong', 'ko', 'k', 'gi', 'sao', 'de', 'o', 'dau', 'co', 'va', 'roi', 'cua', 'nay', 'kia', 'do', 'thay', 'xem']);
 /** Tách âm tiết (tiếng Việt cách nhau bằng dấu cách); giữ số và ký tự & (Q&A), bỏ từ dừng. */
+/** Như viNorm nhưng kèm bản đồ: map[i] = vị trí trong chuỗi gốc của ký tự thứ i trong chuỗi đã chuẩn hoá (để lấy lại chữ có dấu). */
+function viNormMap(s) {
+  const raw = String(s || ''), out = [], map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const n = raw[i].normalize('NFC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    for (const ch of n) { const c = /\s/.test(ch) ? ' ' : ch; if (c === ' ' && (!out.length || out[out.length - 1] === ' ')) continue; out.push(c); map.push(i); }
+  }
+  while (out.length && out[out.length - 1] === ' ') { out.pop(); map.pop(); }
+  return { norm: out.join(''), map };
+}
 function viTokens(s) {
   return viNorm(s).split(/[^a-z0-9&:]+/).filter(t => t && !VI_STOP.has(t));
 }

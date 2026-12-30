@@ -177,6 +177,8 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16p
 /* tạm dừng: bot đứng im; ẩn 24 giờ: không thấy linh vật, nút, chấm */
 body.botPaused .botMascot *, body.botPaused .botFab *, body.botPaused .botHint { animation:none !important; transition:none !important; }
 body.botHidden .botFab, body.botHidden #botMascot, body.botHidden .botHint { display:none !important; }
+.botRecall { position:fixed; right:12px; bottom:12px; z-index:60; display:none; width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--cream); cursor:pointer; box-shadow:0 4px 14px rgba(1,30,70,.18); align-items:center; justify-content:center; opacity:.85; transition:opacity .18s ease-out, transform .18s ease-out; }
+.botRecall:hover { opacity:1; transform:translateY(-1px); } body.botHidden .botRecall { display:flex; }
 @media (prefers-reduced-motion: reduce) { .botPanel, .botMsg, .botPalette, .botPaletteBack, .botTourCard, .botHint { animation:none; } .botSpot, .botTourCard, .botHint, .chip, .botTab, .botInput { transition:none; } .botChat { scroll-behavior:auto; } }
 @media (max-width:600px) { .botPanel { right:0; left:0; bottom:0; width:auto; max-height:min(82vh, 100dvh); border-radius:18px 18px 0 0; border-bottom:0; padding-bottom:max(12px, env(safe-area-inset-bottom)); } .botFab span { display:none; } .botFab { padding:6px; } .botChat { max-height:46vh; } .botPaletteWrap { padding-top:8px; } }
 @media (min-width:900px) { .editorWrap { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; } }
@@ -933,7 +935,7 @@ function gallery() {
 function editor() {
   if (PS.spec.layout === 'canva') return canvaEditor();
   thumbRun++;
-  const s = PS.spec, preview = el('canvas', { className: 'preview' }), out = el('div');
+  const s = PS.spec, preview = el('canvas', { className: 'preview' }), out = el('div', { className: 'out' });
   const draw = () => { histSoon(); const c = renderSpec(s, PS.photos, PS.assets, .5, false); preview.width = c.width; preview.height = c.height; preview.getContext('2d').drawImage(c, 0, 0); };
   let timer; const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 40); };
   const tr = () => s.trans[s.main];
@@ -1018,8 +1020,9 @@ window.addEventListener('DOMContentLoaded', () => { view = document.getElementBy
   if (typeof botSvg === 'function') { const fab = botFab(); document.body.append(fab); const m = document.getElementById('botMascot'); if (m) { m.innerHTML = botSvg(30, 'happy'); m.title = 'Gõ đầu Lotus Bot thử xem'; m.style.cursor = 'pointer'; botInteractive(m, fab); } }
   if (typeof memLoad === 'function') {   // Lotus Bot nhớ: nỗi sợ bị ném, nhắc việc trong app, lần cuối thấy bạn
     if (typeof setThrows === 'function') setThrows(memLoad().mascot.fear || 0);
-    const tick = () => { memSet('lastSeen', Date.now()); const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') botBubble(m, '⏰ ' + r.at + ' · ' + r.text); if (typeof toast === 'function') toast('⏰ ' + r.text); } };
-    setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); });
+    const tick = () => { memSet('lastSeen', Date.now()); if (document.hidden) return;   // tab ẩn thì để dành, quay lại sẽ nhắc (trong 30 phút sau giờ hẹn)
+      const m = document.getElementById('botMascot'); for (const r of dueReminders(new Date())) { if (m && typeof botBubble === 'function') { const b = botBubble(m, '⏰ ' + r.at + ' · ' + r.text, 0); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Đã biết'; ok.onclick = () => b.remove(); } document.body.append(b); } if (typeof toast === 'function') toast('⏰ ' + r.text); } };
+    setInterval(tick, 60_000); document.addEventListener('visibilitychange', () => { if (document.hidden) memSet('lastSeen', Date.now()); else tick(); });
     if (typeof botLifeStart === 'function') botLifeStart();
     if (typeof botTourInit === 'function') botTourInit();
   }
@@ -1746,7 +1749,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Lời khi bị gõ đầu, 3 mức theo số lần gõ (1–2, 3–5, 6+). Trêu người gõ cho vui, không chê ai, không nhắc giá. */
 const BOT_TAPS = [
   ['Ơ, gõ đầu hoa sen là có chuyện đấy nhé.', 'Nhẹ tay, tôi mới nở sáng nay.', 'Cần gì cứ bấm dấu "?", không cần gõ đâu.', 'Ái. Đó là cánh hoa, không phải chuông cửa.'],
-  ['Gõ lần ba rồi, bạn rảnh hơn tôi tưởng.', 'Tôi bắt đầu nghi bạn trốn việc đấy nhé.', 'Càng gõ tôi càng khôn ra, nhưng bạn thì chưa chắc.', 'Thôi được, gõ tiếp đi, tôi đếm hộ.'],
+  ['Gõ lần ba rồi, bạn rảnh hơn tôi tưởng.', 'Tôi bắt đầu nghi bạn trốn việc đấy nhé.', 'Gõ mãi tôi cũng không mọc thêm cánh đâu, nhưng vui thì cứ gõ.', 'Thôi được, gõ tiếp đi, tôi đếm hộ.'],
   ['Kỷ lục mới. Giờ quay lại làm ảnh cho khách được chưa?', 'Tôi mách sếp là bạn ngồi gõ đầu bot cả buổi đấy.', 'Hoa sen còn bền hơn kiên nhẫn của bạn, cứ thử.', 'Nếu gõ đầu tôi ra đơn hàng thì Lotus giàu từ lâu rồi.'],
 ];
 /** Câu trêu "thâm" khi rê chuột quanh: nói kháy nhẹ, chơi chữ, nhắm vào tình huống; không chê sale, khách, sản phẩm; không giá. */
@@ -1758,7 +1761,7 @@ const BOT_HOVER = [
   'Cứ rê thế này, tôi thành hoa hướng dương mất, lúc nào cũng quay theo bạn.',
   'Con trỏ bạn đi lòng vòng y như kế hoạch đăng bài tuần này.',
   'Tôi né là vì lịch sự thôi, chứ cánh hoa này không sợ chuột.',
-  'Bạn mà chăm khách bằng nửa cái chăm rê chuột quanh tôi thì doanh số lên như diều.',
+  'Rê chuột quanh tôi vui thật, nhưng hình như khách đang chờ tin nhắn kìa.',
   'Hoa nở sớm nhất vườn mà vẫn phải đứng đây chờ bạn chọn mẫu.',
   'Chuột đi nhiều mà không bấm, giống như xem mẫu cả buổi mà không chốt.',
 ];
@@ -1784,6 +1787,8 @@ const setThrows = n => { throwCount = n; };
 /** Ghi vào trí nhớ (nếu có): bộ đếm ném/xoa/gõ và mức sợ hiện tại, để lần sau mở app bot vẫn nhớ. */
 const memMascot = (k, inc) => { if (typeof memLoad !== 'function') return; const m = memLoad(); m.mascot[k] = (m.mascot[k] || 0) + inc; m.mascot.fear = throwCount; memSave(); };
 const isScared = () => throwCount >= 3;
+/** Im lặng khi: tab ẩn, sale bấm Tạm dừng, hoặc Ẩn 24 giờ. Mọi lời tự phát (trêu, nhắc nhẹ, chào) đều hỏi hàm này trước. */
+const botQuiet = () => (typeof document !== 'undefined' && document.hidden) || (typeof botPaused === 'function' && botPaused()) || (typeof botHidden === 'function' && botHidden());
 function tapQuip(n) { if (isScared()) return pick(BOT_SCARED); return pick(BOT_TAPS[n >= 6 ? 2 : n >= 3 ? 1 : 0]); }
 const hoverQuip = () => pick(isScared() ? BOT_SCARED : BOT_HOVER);
 
@@ -1813,13 +1818,14 @@ function botFollow(host) {
 /* ---- Bong bóng thoại, gõ đầu ---- */
 let tapCount = 0, bubbleTimer = 0, bubbleEl = null;
 /** Bong bóng thoại cạnh host (tự tắt sau 4,5 s), kèm nút mở hướng dẫn. */
-function botBubble(host, text) {
+/** Bong bóng lời cạnh linh vật. ms: tự tắt sau bấy nhiêu mili giây; 0 = giữ tới khi bấm nút. */
+function botBubble(host, text, ms = 4500) {
   if (bubbleEl) bubbleEl.remove();
   const r = host.getBoundingClientRect();
   const b = el('div', { className: 'botBubble', role: 'status', style: `left:${Math.round(r.left)}px;top:${Math.round(r.top + r.height + 8)}px` });
   const open = el('button', { type: 'button', className: 'btn line', textContent: 'Mở hướng dẫn' }); open.onclick = () => { b.remove(); openBot(''); };
   b.append(el('p', { textContent: text }), open);
-  bubbleEl = b; clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { if (bubbleEl === b) b.remove(); }, 4500);
+  bubbleEl = b; clearTimeout(bubbleTimer); if (ms > 0) bubbleTimer = setTimeout(() => { if (bubbleEl === b) b.remove(); }, ms);
   return b;
 }
 /** Gõ đầu: host rụt lại (class bonk), bong bóng cà khịa theo số lần gõ. */
@@ -1907,12 +1913,12 @@ function botInteractive(host, fab) {
     if (drag) { drag.samples.push([e.clientX, e.clientY, performance.now()]); if (drag.samples.length > 8) drag.samples.shift();
       if (!drag.lifted && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.lifted = true; host.classList.add('lifted'); }
       if (drag.lifted) host.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px) rotate(${(e.clientX - drag.x0) / 4}deg)`; return; }
-    if (typeof botPaused === 'function' && botPaused()) return;
+    if (botQuiet()) return;
     if (over && pet.feed(e.clientX, performance.now()) && Date.now() - lastPet > 8000) { lastPet = Date.now(); document.body.append(botPet(host)); }
     if (raf) return; raf = requestAnimationFrame(() => { raf = 0; follows.forEach(f => f(last[0], last[1])); });
   });
   setInterval(() => {
-    if (!last || drag || (typeof botPaused === 'function' && botPaused())) return;
+    if (!last || drag || botQuiet()) return;
     follows.forEach(f => f(last[0], last[1]));   // đổi nhịp liếc cả khi chuột đứng yên
     // thỉnh thoảng (≈2 % mỗi nhịp, cách nhau ≥ 20 s) buông một câu trêu thâm (sợ thì van xin) khi chuột quanh linh vật
     if (follows[0].near && !bubbleEl && Date.now() - lastQuip > 20000 && Math.random() < 0.02) { lastQuip = Date.now(); document.body.append(botBubble(host, hoverQuip())); }
@@ -1965,6 +1971,16 @@ function viNorm(s) {
 const VI_STOP = new Set(['cho', 'toi', 'minh', 'giup', 'lam', 'nhu', 'nao', 'the', 'voi', 'la', 'cai', 'cac', 'nhe', 'oi', 'a', 'u', 'di', 'on', 'hay', 'thi', 'ma',
   'bot', 'lotus', 'ban', 'em', 'bao', 'nhieu', 'anh oi', 'xin', 'hoi', 'muon', 'can', 'duoc', 'khong', 'ko', 'k', 'gi', 'sao', 'de', 'o', 'dau', 'co', 'va', 'roi', 'cua', 'nay', 'kia', 'do', 'thay', 'xem']);
 /** Tách âm tiết (tiếng Việt cách nhau bằng dấu cách); giữ số và ký tự & (Q&A), bỏ từ dừng. */
+/** Như viNorm nhưng kèm bản đồ: map[i] = vị trí trong chuỗi gốc của ký tự thứ i trong chuỗi đã chuẩn hoá (để lấy lại chữ có dấu). */
+function viNormMap(s) {
+  const raw = String(s || ''), out = [], map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const n = raw[i].normalize('NFC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    for (const ch of n) { const c = /\s/.test(ch) ? ' ' : ch; if (c === ' ' && (!out.length || out[out.length - 1] === ' ')) continue; out.push(c); map.push(i); }
+  }
+  while (out.length && out[out.length - 1] === ' ') { out.pop(); map.pop(); }
+  return { norm: out.join(''), map };
+}
 function viTokens(s) {
   return viNorm(s).split(/[^a-z0-9&:]+/).filter(t => t && !VI_STOP.has(t));
 }
@@ -2096,7 +2112,7 @@ function kbRuntimeDocs() {
   return out;
 }
 
-const BOT_INTENTS = [{"id":"set-market","examples":["đổi sang US","chuyển sang UK","thị trường US","sang Mỹ"],"patterns":["(doi|chuyen|sang|chon|dung|bat|lam|chinh|set|ve)\\b.*\\b(thi truong|market|uk|us|my|anh quoc|chau au|eu|hoa ky)\\b","^(uk|us)$","^thi truong( \\w+)?$"],"action":"set-market","slots":["market"],"required":["market"],"help":"market-la-gi"},{"id":"set-format","examples":["đổi khổ 9:16","khổ vuông","tỉ lệ 4:5","chuyển sang story"],"patterns":["\\b(kho|ty le|ti le|format|khung)\\b.*\\b(9:16|1:1|4:5|vuong|doc|story|stories|reels|square)\\b","^(9:16|1:1|4:5)$","^(doi|chuyen|sang)\\s+(story|reels|vuong)$"],"action":"set-format","slots":["format"],"required":["format"],"help":"format-kho"},{"id":"set-theme","examples":["đổi tông màu Lotus kem","bảng màu Valentine","dùng tông navy"],"patterns":["\\b(tong mau|bang mau|mau nen|theme|tong)\\s+(?<q>.+)$"],"action":"set-theme","slots":["q"],"required":["q"],"help":"theme-tong-mau"},{"id":"random","examples":["mẫu ngẫu nhiên","đổi mẫu khác","xúc xắc","random"],"patterns":["\\b(ngau nhien|bat ky|random|xuc xac)\\b","^(doi|chon|lay|cho)\\s+(mot\\s+)?mau\\s+(khac|moi|nua)$"],"action":"random","slots":[],"required":[],"help":"templates-ngau-nhien"},{"id":"open-section","examples":["mở mục chữ","vào mục che mặt bé","đến phần logo","xem mục màu và ánh sáng"],"patterns":["^(mo|vao|den|chuyen den|xem|cho toi xem|mo ra)\\s+(muc|phan|nhom|tab|o)\\s+(?<q>.+)$","^(muc|phan)\\s+(?<q>.+)$"],"action":"open-section","slots":["section"],"required":["section"],"help":"editor-sections"},{"id":"toggle-wa","examples":["tắt WhatsApp","bật WhatsApp lên","ẩn số WhatsApp","hiện số điện thoại"],"patterns":["\\b(bat|tat|an|hien|mo|bo)\\b.*\\b(whatsapp|so dien thoai|so dt|so wa)\\b","\\b(whatsapp|so dien thoai)\\b.*\\b(bat|tat|len|di|on|off|an|hien)\\b"],"action":"toggle-wa","slots":["toggle"],"required":["toggle"],"help":"wa-tat-bat"},{"id":"toggle-footer","examples":["tắt chữ chân","bật chữ chân","ẩn dòng Lotus Smock Factory dưới cùng"],"patterns":["\\b(bat|tat|an|hien|bo)\\b.*\\b(chu chan|footer|dong duoi cung|dong chan)\\b"],"action":"toggle-footer","slots":["toggle"],"required":["toggle"],"help":"text-chu-chan"},{"id":"set-logo","examples":["logo trắng","chọn logo navy","đổi logo sang vàng","dùng logo hồng"],"patterns":["\\blogo\\b.*\\b(hong|pink|navy|xanh|vang|gold|trang|white)\\b","\\b(hong|pink|navy|vang|gold|trang|white)\\b.*\\blogo\\b"],"action":"set-logo","slots":["logo"],"required":["logo"],"help":"logo-chon-ban"},{"id":"export-many","examples":["tải 5 ảnh UK mẫu Q&A","xuất hết ảnh","áp dụng cho cả loạt","tải tất cả ảnh"],"patterns":["^(tai|xuat|luu|ap dung|lam)\\s+(?:(?:het|tat ca|ca|toan bo|cho ca|cho tat ca|cho)\\s+)?(?:\\d+\\s+)?(?:anh|hinh|tam|buc|loat|lo)(?:\\s+(?!mau|loat|theo|voi)\\w+)*(?:\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+))?$"],"action":"export-many","slots":["n","market","q"],"required":[],"help":"export-ca-loat"},{"id":"export-one","examples":["tải ảnh này","lưu ảnh","tải về","xuất ảnh đang xem"],"patterns":["^(tai|luu|xuat|download)(\\s+(anh|hinh)(\\s+nay|\\s+dang xem)?|\\s+ve|\\s+xuong)?$"],"action":"export-one","slots":[],"required":[],"help":"export-mot"},{"id":"export-pptx","examples":["tải PPTX","xuất file nhiều lớp","lấy file powerpoint"],"patterns":["\\b(pptx|powerpoint|nhieu lop)\\b"],"action":"export-pptx","slots":[],"required":[],"help":"pptx-tai"},{"id":"fill-canva","examples":["điền vào Canva","nhờ bot điền Canva","chèn vào thiết kế Canva","gửi vào canva"],"patterns":["\\b(dien|fill|chen|day|gui|dua)\\b.*\\bcanva\\b","\\bnho (lotus )?bot\\b"],"action":"fill-canva","slots":[],"required":[],"help":"fill-cach-dung"},{"id":"search-template","examples":["tìm mẫu có chữ sketch","lọc mẫu MOQ","tìm trang có chữ feedback"],"patterns":["^(tim|loc|kiem|search)\\s+(?:mau|trang|template)?\\s*(?:co chu|co|voi chu|chu|ve)?\\s*(?<q>.+)$"],"action":"search-template","slots":["q"],"required":["q"],"help":"canva-tim-chu"},{"id":"set-series","examples":["mở loạt Q&A","chọn loạt How to order","xem series Teaser","loạt Full image"],"patterns":["^(?:mo|chon|loc|xem|vao|lay)?\\s*(?:loat|series|loat bai)\\s+(?<q>.+)$"],"action":"set-series","slots":["series"],"required":["series"],"help":"canva-loc-loat"},{"id":"clear-photos","examples":["xoá hết ảnh","bỏ tất cả ảnh","dọn sạch ảnh đã chọn"],"patterns":["\\b(xoa|bo|don|clear)\\s+(het|tat ca|sach|toan bo)\\s*(anh|hinh)?\\b","\\b(xoa|bo)\\s+(anh|hinh)\\s+(het|tat ca|di het)"],"action":"clear-photos","slots":[],"required":[],"help":"photos-xoa","destructive":true},{"id":"add-cover","examples":["thêm miếng che","che mặt bé","thêm che mặt"],"patterns":["\\b(them|tao|dat)\\s+(mieng\\s+)?che\\b","^che mat( be)?$"],"action":"add-cover","slots":[],"required":[],"help":"cover-che-mat"},{"id":"undo","examples":["hoàn tác","quay lại bước trước","undo"],"patterns":["^(hoan tac|undo|quay lai buoc truoc|lui lai)$"],"action":"undo","slots":[],"required":[],"help":"undo-redo"},{"id":"redo","examples":["làm lại","redo","tiến lại"],"patterns":["^(lam lai|redo|tien lai)$"],"action":"redo","slots":[],"required":[],"help":"undo-redo"},{"id":"copy-image","examples":["chép ảnh","copy ảnh vào clipboard","sao chép ảnh"],"patterns":["\\b(chep|copy|sao chep)\\s+(anh|hinh)\\b"],"action":"copy-image","slots":[],"required":[],"help":"copy-image"},{"id":"go-back","examples":["về dãy ảnh","quay về bước 1","thoát trình sửa","về danh sách ảnh"],"patterns":["\\b(ve|quay ve|tro ve|thoat)\\b.*\\b(day anh|buoc 1|danh sach|trinh sua)\\b","^(thoat|quay ve|ve)$"],"action":"go-back","slots":[],"required":[],"help":"photos-quay-lai"},{"id":"show-keys","examples":["phím tắt","mở bảng phím tắt","có phím tắt gì"],"patterns":["\\bphim tat\\b","\\bshortcut"],"action":"show-keys","slots":[],"required":[],"help":"keys-danh-sach","question":true},{"id":"open-palette","examples":["mở bảng lệnh","ctrl k","bảng lệnh nhanh"],"patterns":["\\b(bang lenh|palette|ctrl k|command)\\b"],"action":"open-palette","slots":[],"required":[],"help":"bot-palette"},{"id":"list-commands","examples":["lệnh","danh sách lệnh","bạn làm được gì","giúp gì được"],"patterns":["^(lenh|cac lenh|danh sach lenh|help|menu|giup)$","\\b(lam duoc gi|lam gi duoc|giup gi|lam duoc nhung gi|biet lam gi)\\b"],"action":"list-commands","slots":[],"required":[],"help":"bot-danh-sach-lenh","question":true},{"id":"start-tour","examples":["bắt đầu tour","chỉ tôi xem từ đầu","hướng dẫn từng bước","tour lần đầu"],"patterns":["\\b(tour|dan duong|chi toi xem|tung buoc tu dau|huong dan tu dau)\\b"],"action":"start-tour","slots":["q"],"required":[],"help":"bot-tour"},{"id":"open-help","examples":["hướng dẫn về logo","giải thích mục chữ","cách dùng che mặt"],"patterns":["^(huong dan|giai thich|chi dan|cach dung|cach)\\s+(?:ve|muc|phan|cho)?\\s*(?<q>.+)$"],"action":"open-help","slots":["q"],"required":["q"],"help":"bot-cach-hoi","question":true},{"id":"mem-export","examples":["xuất trí nhớ","sao lưu trí nhớ","tải file trí nhớ","backup"],"patterns":["\\b(xuat|sao luu|backup|luu)\\b.*\\b(tri nho|bo nho|memory)\\b","^backup$"],"action":"mem-export","slots":[],"required":[],"help":"bot-xuat-tri-nho"},{"id":"mem-import","examples":["nhập trí nhớ","khôi phục trí nhớ","import memory"],"patterns":["\\b(nhap|khoi phuc|import|tai len)\\b.*\\b(tri nho|bo nho|memory)\\b"],"action":"mem-import","slots":[],"required":[],"help":"bot-nhap-tri-nho"},{"id":"mem-clear","examples":["xoá trí nhớ","quên hết đi","reset bot"],"patterns":["\\b(xoa|quen|reset|don)\\b.*\\b(tri nho|bo nho|memory|het)\\b","^reset bot$"],"action":"mem-clear","slots":[],"required":[],"help":"bot-xoa-tri-nho","destructive":true},{"id":"add-reminder","examples":["nhắc tôi 9:00 đăng bài UK","nhắc lúc 14h kiểm tra inbox","đặt nhắc 8:30"],"patterns":["\\b(nhac|dat nhac|bao thuc|remind)\\b(?:\\s+(?:toi|minh|em))?(?:\\s+(?:luc|vao|hoi))?\\s+(?<time>\\d{1,2}[:h]\\d{0,2})\\s*(?<q>.*)$"],"action":"add-reminder","slots":["time","q"],"required":["time"],"help":"bot-nhac-viec"},{"id":"set-goal","examples":["mục tiêu 5 ảnh một ngày","đặt mục tiêu ngày 4","goal 3"],"patterns":["\\b(muc tieu|goal|chi tieu)\\b.*?(?<n>\\d{1,2})"],"action":"set-goal","slots":["n"],"required":["n"],"help":"bot-muc-tieu-ngay"},{"id":"show-badges","examples":["huy hiệu","xem thành tích","badge của tôi"],"patterns":["\\b(huy hieu|thanh tich|badge|achievement)\\b"],"action":"show-badges","slots":[],"required":[],"help":"bot-huy-hieu","question":true},{"id":"today-report","examples":["hôm nay tôi làm gì rồi","báo cáo hôm nay","tôi đã làm gì","lịch sử"],"patterns":["\\b(lam gi roi|da lam gi|bao cao|tong ket|lich su|nhat ky|hom nay)\\b","\\b(luc toi vang|di vang)\\b"],"action":"today-report","slots":[],"required":[],"help":"bot-di-vang","question":true},{"id":"macro-start","examples":["ghi macro buổi sáng","bắt đầu ghi macro","record macro uk"],"patterns":["\\b(ghi|bat dau ghi|record|thu)\\s+macro\\b\\s*(?<q>.*)$"],"action":"macro-start","slots":["q"],"required":[],"help":"bot-macro"},{"id":"macro-stop","examples":["dừng macro","dừng ghi","stop macro"],"patterns":["\\b(dung|ngung|stop|ket thuc)\\s+(ghi\\s+)?(macro|ghi)\\b"],"action":"macro-stop","slots":[],"required":[],"help":"bot-macro"},{"id":"macro-run","examples":["chạy macro buổi sáng","run macro uk","phát lại macro"],"patterns":["\\b(chay|run|phat lai|play)\\s+macro\\s+(?<q>.+)$"],"action":"macro-run","slots":["q"],"required":["q"],"help":"bot-macro"},{"id":"macro-list","examples":["danh sách macro","có macro nào","macro"],"patterns":["^(danh sach\\s+)?macro(s| cua toi| nao)?$","\\bmacro nao\\b"],"action":"macro-list","slots":[],"required":[],"help":"bot-macro","question":true},{"id":"toggle-pause","examples":["tạm dừng chuyển động","đứng yên","tiếp tục nhúc nhích","bớt chuyển động"],"patterns":["\\b(tam dung|dung yen|dung lai|bot chuyen dong|giam chuyen dong|tiep tuc|pause)\\b"],"action":"toggle-pause","slots":[],"required":[],"help":"bot-tam-dung"},{"id":"hide-bot","examples":["ẩn bot","ẩn Lotus Bot 24 giờ","biến đi","tắt bot"],"patterns":["\\b(an|tat|giau|cat)\\s+(lotus\\s+)?bot\\b","^(bien di|di cho khac|an di)$"],"action":"hide-bot","slots":[],"required":[],"help":"bot-an"},{"id":"show-bot","examples":["hiện bot","gọi Lotus Bot ra","quay lại đi"],"patterns":["\\b(hien|goi|cho)\\s+(lotus\\s+)?bot\\b(\\s+ra)?","^quay lai di$"],"action":"show-bot","slots":[],"required":[],"help":"bot-an"},{"id":"open-video","examples":["mở trang video","tạo video","làm reels"],"patterns":["\\b(tao|mo|lam|sang)\\s+(trang\\s+)?(video|reels|tiktok)\\b"],"action":"open-video","slots":[],"required":[],"help":"video-trang"},{"id":"set-wa","examples":["số WhatsApp của tôi là +84 912 345 678","đặt số +84912345678","số của tôi +84..."],"patterns":["\\b(so|whatsapp|sdt|dien thoai)\\b.*?(?<phone>\\+?\\d[\\d .-]{7,}\\d)"],"action":"set-wa","slots":["phone"],"required":["phone"],"help":"wa-nhap"},{"id":"set-name","examples":["tên tôi là Hạnh","gọi tôi là Linh","tôi tên Trang"],"patterns":["^(ten toi la|goi toi la|toi ten la|toi ten|ten toi|minh la|toi la)\\s+(?<q>.+)$"],"action":"set-name","slots":["q"],"required":["q"],"help":"wa-nhap"},{"id":"greet","examples":["chào","hello","hi bot","chào buổi sáng"],"patterns":["^(chao|hello|hi|hey|alo|xin chao|chao buoi sang|chao bot|chao lotus bot)( bot| ban| lotus bot)?!?$"],"action":"greet","slots":[],"required":[],"help":"bot-la-ai"},{"id":"thanks","examples":["cảm ơn","thanks","cám ơn bot"],"patterns":["^(cam on|cam on bot|thanks|thank you|tks|cam on nhe|cam on nhieu)!?$"],"action":"thanks","slots":[],"required":[],"help":null},{"id":"tease","examples":["trêu tôi đi","kể chuyện cười","nói gì vui đi","cà khịa đi"],"patterns":["\\b(treu|ca khia|chuyen cuoi|noi gi vui|choc)\\b"],"action":"tease","slots":[],"required":[],"help":"bot-tuong-tac"},{"id":"who","examples":["bạn là ai","bot là gì","giới thiệu bản thân"],"patterns":["\\b(ban la ai|bot la ai|bot la gi|may la ai|gioi thieu (ban than|minh))\\b"],"action":"doc:bot-la-ai","slots":[],"required":[],"help":"bot-la-ai","question":true}];
+const BOT_INTENTS = [{"id":"set-market","examples":["đổi sang US","chuyển sang UK","thị trường US","sang Mỹ"],"patterns":["(doi|chuyen|sang|chon|dung|bat|lam|chinh|set|ve)\\b.*\\b(thi truong|market|uk|us|my|anh quoc|chau au|eu|hoa ky)\\b","^(uk|us)$","^thi truong( \\w+)?$"],"action":"set-market","slots":["market"],"required":["market"],"help":"market-la-gi"},{"id":"set-format","examples":["đổi khổ 9:16","khổ vuông","tỉ lệ 4:5","chuyển sang story"],"patterns":["\\b(kho|ty le|ti le|format|khung)\\b.*\\b(9:16|1:1|4:5|vuong|doc|story|stories|reels|square)\\b","^(9:16|1:1|4:5)$","^(doi|chuyen|sang)\\s+(story|reels|vuong)$"],"action":"set-format","slots":["format"],"required":["format"],"help":"format-kho"},{"id":"set-theme","examples":["đổi tông màu Lotus kem","bảng màu Valentine","dùng tông navy"],"patterns":["\\b(tong mau|bang mau|mau nen|theme|tong)\\s+(?<q>.+)$"],"action":"set-theme","slots":["q"],"required":["q"],"help":"theme-tong-mau"},{"id":"random","examples":["mẫu ngẫu nhiên","đổi mẫu khác","xúc xắc","random"],"patterns":["\\b(ngau nhien|bat ky|random|xuc xac)\\b","^(doi|chon|lay|cho)\\s+(mot\\s+)?mau\\s+(khac|moi|nua)$"],"action":"random","slots":[],"required":[],"help":"templates-ngau-nhien"},{"id":"open-section","examples":["mở mục chữ","vào mục che mặt bé","đến phần logo","xem mục màu và ánh sáng"],"patterns":["^(mo|vao|den|chuyen den|xem|cho toi xem|mo ra)\\s+(muc|phan|nhom|tab|o)\\s+(?<q>.+)$","^(muc|phan)\\s+(?<q>.+)$"],"action":"open-section","slots":["section"],"required":["section"],"help":"editor-sections"},{"id":"toggle-wa","examples":["tắt WhatsApp","bật WhatsApp lên","ẩn số WhatsApp","hiện số điện thoại"],"patterns":["\\b(bat|tat|an|hien|mo|bo)\\b.*\\b(whatsapp|so dien thoai|so dt|so wa)\\b","\\b(whatsapp|so dien thoai)\\b.*\\b(bat|tat|len|di|on|off|an|hien)\\b"],"action":"toggle-wa","slots":["toggle"],"required":["toggle"],"help":"wa-tat-bat"},{"id":"toggle-footer","examples":["tắt chữ chân","bật chữ chân","ẩn dòng Lotus Smock Factory dưới cùng"],"patterns":["\\b(bat|tat|an|hien|bo)\\b.*\\b(chu chan|footer|dong duoi cung|dong chan)\\b"],"action":"toggle-footer","slots":["toggle"],"required":["toggle"],"help":"text-chu-chan"},{"id":"set-logo","examples":["logo trắng","chọn logo navy","đổi logo sang vàng","dùng logo hồng"],"patterns":["\\blogo\\b.*\\b(hong|pink|navy|xanh|vang|gold|trang|white)\\b","\\b(hong|pink|navy|vang|gold|trang|white)\\b.*\\blogo\\b"],"action":"set-logo","slots":["logo"],"required":["logo"],"help":"logo-chon-ban"},{"id":"export-many","examples":["tải 5 ảnh UK mẫu Q&A","xuất hết ảnh","áp dụng cho cả loạt","tải tất cả ảnh"],"patterns":["^(tai|xuat|luu|ap dung|lam)\\s+(?:(?:het|tat ca|ca|toan bo|cho ca|cho tat ca|cho)\\s+(?:\\d+\\s+)?|\\d+\\s+)(?:anh|hinh|tam|buc|loat|lo)(?:\\s+(?!mau|loat|theo|voi)\\w+)*(?:\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+))?$","^(tai|xuat|luu)\\s+(?:anh|hinh)(?:\\s+(?!mau|loat|theo|voi)\\w+)*\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+)$"],"action":"export-many","slots":["n","market","q"],"required":[],"help":"export-ca-loat"},{"id":"export-one","examples":["tải ảnh này","lưu ảnh","tải về","xuất ảnh đang xem"],"patterns":["^(tai|luu|xuat|download)(\\s+(anh|hinh)(\\s+nay|\\s+dang xem)?|\\s+ve|\\s+xuong)?$"],"action":"export-one","slots":[],"required":[],"help":"export-mot"},{"id":"export-pptx","examples":["tải PPTX","xuất file nhiều lớp","lấy file powerpoint"],"patterns":["\\b(pptx|powerpoint|nhieu lop)\\b"],"action":"export-pptx","slots":[],"required":[],"help":"pptx-tai"},{"id":"fill-canva","examples":["điền vào Canva","nhờ bot điền Canva","chèn vào thiết kế Canva","gửi vào canva"],"patterns":["\\b(dien|fill|chen|day|gui|dua)\\b.*\\bcanva\\b","\\bnho (lotus )?bot\\b"],"action":"fill-canva","slots":[],"required":[],"help":"fill-cach-dung"},{"id":"search-template","examples":["tìm mẫu có chữ sketch","lọc mẫu MOQ","tìm trang có chữ feedback"],"patterns":["^(tim|loc|kiem|search)\\s+(?:mau|trang|template)?\\s*(?:co chu|co|voi chu|chu|ve)?\\s*(?<q>.+)$"],"action":"search-template","slots":["q"],"required":["q"],"help":"canva-tim-chu"},{"id":"set-series","examples":["mở loạt Q&A","chọn loạt How to order","xem series Teaser","loạt Full image"],"patterns":["^(?:mo|chon|loc|xem|vao|lay)?\\s*(?:loat|series|loat bai)\\s+(?<q>.+)$"],"action":"set-series","slots":["series"],"required":["series"],"help":"canva-loc-loat"},{"id":"clear-photos","examples":["xoá hết ảnh","bỏ tất cả ảnh","dọn sạch ảnh đã chọn"],"patterns":["\\b(xoa|bo|don|clear)\\s+(het|tat ca|sach|toan bo)\\s*(anh|hinh)?\\b","\\b(xoa|bo)\\s+(anh|hinh)\\s+(het|tat ca|di het)"],"action":"clear-photos","slots":[],"required":[],"help":"photos-xoa","destructive":true},{"id":"add-cover","examples":["thêm miếng che","che mặt bé","thêm che mặt"],"patterns":["\\b(them|tao|dat)\\s+(mieng\\s+)?che\\b","^che mat( be)?$"],"action":"add-cover","slots":[],"required":[],"help":"cover-che-mat"},{"id":"undo","examples":["hoàn tác","quay lại bước trước","undo"],"patterns":["^(hoan tac|undo|quay lai buoc truoc|lui lai)$"],"action":"undo","slots":[],"required":[],"help":"undo-redo"},{"id":"redo","examples":["làm lại","redo","tiến lại"],"patterns":["^(lam lai|redo|tien lai)$"],"action":"redo","slots":[],"required":[],"help":"undo-redo"},{"id":"copy-image","examples":["chép ảnh","copy ảnh vào clipboard","sao chép ảnh"],"patterns":["\\b(chep|copy|sao chep)\\s+(anh|hinh)\\b"],"action":"copy-image","slots":[],"required":[],"help":"copy-image"},{"id":"go-back","examples":["về dãy ảnh","quay về bước 1","thoát trình sửa","về danh sách ảnh"],"patterns":["\\b(ve|quay ve|tro ve|thoat)\\b.*\\b(day anh|buoc 1|danh sach|trinh sua)\\b","^(thoat|quay ve|ve)$"],"action":"go-back","slots":[],"required":[],"help":"photos-quay-lai"},{"id":"show-keys","examples":["phím tắt","mở bảng phím tắt","có phím tắt gì"],"patterns":["\\bphim tat\\b","\\bshortcut"],"action":"show-keys","slots":[],"required":[],"help":"keys-danh-sach","question":true},{"id":"open-palette","examples":["mở bảng lệnh","ctrl k","bảng lệnh nhanh"],"patterns":["\\b(bang lenh|palette|ctrl k|command)\\b"],"action":"open-palette","slots":[],"required":[],"help":"bot-palette"},{"id":"list-commands","examples":["lệnh","danh sách lệnh","bạn làm được gì","giúp gì được"],"patterns":["^(lenh|cac lenh|danh sach lenh|help|menu|giup)$","\\b(lam duoc gi|lam gi duoc|giup gi|lam duoc nhung gi|biet lam gi)\\b"],"action":"list-commands","slots":[],"required":[],"help":"bot-danh-sach-lenh","question":true},{"id":"start-tour","examples":["bắt đầu tour","chỉ tôi xem từ đầu","hướng dẫn từng bước","tour lần đầu"],"patterns":["\\b(tour|dan duong|chi toi xem|tung buoc tu dau|huong dan tu dau)\\b"],"action":"start-tour","slots":["q"],"required":[],"help":"bot-tour"},{"id":"open-help","examples":["hướng dẫn về logo","giải thích mục chữ","cách dùng che mặt"],"patterns":["^(huong dan|giai thich|chi dan|cach dung|cach)\\s+(?:ve|muc|phan|cho)?\\s*(?<q>.+)$"],"action":"open-help","slots":["q"],"required":["q"],"help":"bot-cach-hoi","question":true},{"id":"mem-export","examples":["xuất trí nhớ","sao lưu trí nhớ","tải file trí nhớ","backup"],"patterns":["\\b(xuat|sao luu|backup|luu)\\b.*\\b(tri nho|bo nho|memory)\\b","^backup$"],"action":"mem-export","slots":[],"required":[],"help":"bot-xuat-tri-nho"},{"id":"mem-import","examples":["nhập trí nhớ","khôi phục trí nhớ","import memory"],"patterns":["\\b(nhap|khoi phuc|import|tai len)\\b.*\\b(tri nho|bo nho|memory)\\b"],"action":"mem-import","slots":[],"required":[],"help":"bot-nhap-tri-nho"},{"id":"mem-clear","examples":["xoá trí nhớ","quên hết đi","reset bot"],"patterns":["\\b(xoa|quen|reset|don)\\b.*\\b(tri nho|bo nho|memory|het)\\b","^reset bot$"],"action":"mem-clear","slots":[],"required":[],"help":"bot-xoa-tri-nho","destructive":true},{"id":"add-reminder","examples":["nhắc tôi 9:00 đăng bài UK","nhắc lúc 14h kiểm tra inbox","đặt nhắc 8:30","nhắc tôi 3h chiều gửi báo cáo"],"patterns":["\\b(nhac|dat nhac|bao thuc|remind)\\b(?:\\s+(?:toi|minh|em))?(?:\\s+(?:luc|vao|hoi))?\\s+(?<time>\\d{1,2}(?:[:h]\\d{0,2}|\\s*gio(?:\\s*\\d{1,2})?)?(?:\\s*(?:sang|trua|chieu|toi|dem))?)\\s*(?<q>.*)$"],"action":"add-reminder","slots":["time","q"],"required":["time"],"help":"bot-nhac-viec"},{"id":"set-goal","examples":["mục tiêu 5 ảnh một ngày","đặt mục tiêu ngày 4","goal 3"],"patterns":["\\b(muc tieu|goal|chi tieu)\\b.*?(?<n>\\d{1,2})"],"action":"set-goal","slots":["n"],"required":["n"],"help":"bot-muc-tieu-ngay"},{"id":"show-badges","examples":["huy hiệu","xem thành tích","badge của tôi"],"patterns":["\\b(huy hieu|thanh tich|badge|achievement)\\b"],"action":"show-badges","slots":[],"required":[],"help":"bot-huy-hieu","question":true},{"id":"today-report","examples":["hôm nay tôi làm gì rồi","báo cáo hôm nay","tôi đã làm gì","lịch sử"],"patterns":["\\b(lam gi roi|da lam gi|bao cao|tong ket|lich su|nhat ky|hom nay)\\b","\\b(luc toi vang|di vang)\\b"],"action":"today-report","slots":[],"required":[],"help":"bot-di-vang","question":true},{"id":"macro-start","examples":["ghi macro buổi sáng","bắt đầu ghi macro","record macro uk"],"patterns":["\\b(ghi|bat dau ghi|record|thu)\\s+macro\\b\\s*(?<q>.*)$"],"action":"macro-start","slots":["q"],"required":[],"help":"bot-macro"},{"id":"macro-stop","examples":["dừng macro","dừng ghi","stop macro"],"patterns":["\\b(dung|ngung|stop|ket thuc)\\s+(ghi\\s+)?(macro|ghi)\\b"],"action":"macro-stop","slots":[],"required":[],"help":"bot-macro"},{"id":"macro-run","examples":["chạy macro buổi sáng","run macro uk","phát lại macro"],"patterns":["\\b(chay|run|phat lai|play)\\s+macro\\s+(?<q>.+)$"],"action":"macro-run","slots":["q"],"required":["q"],"help":"bot-macro"},{"id":"macro-list","examples":["danh sách macro","có macro nào","macro"],"patterns":["^(danh sach\\s+)?macro(s| cua toi| nao)?$","\\bmacro nao\\b"],"action":"macro-list","slots":[],"required":[],"help":"bot-macro","question":true},{"id":"toggle-pause","examples":["tạm dừng chuyển động","đứng yên","tiếp tục nhúc nhích","bớt chuyển động"],"patterns":["\\b(tam dung|dung yen|dung lai|bot chuyen dong|giam chuyen dong|tiep tuc|pause)\\b"],"action":"toggle-pause","slots":[],"required":[],"help":"bot-tam-dung"},{"id":"hide-bot","examples":["ẩn bot","ẩn Lotus Bot 24 giờ","biến đi","tắt bot"],"patterns":["\\b(an|tat|giau|cat)\\s+(lotus\\s+)?bot\\b","^(bien di|di cho khac|an di)$"],"action":"hide-bot","slots":[],"required":[],"help":"bot-an"},{"id":"show-bot","examples":["hiện bot","gọi Lotus Bot ra","quay lại đi"],"patterns":["\\b(hien|goi|cho)\\s+(lotus\\s+)?bot\\b(\\s+ra)?","^quay lai di$"],"action":"show-bot","slots":[],"required":[],"help":"bot-an"},{"id":"open-video","examples":["mở trang video","tạo video","làm reels"],"patterns":["\\b(tao|mo|lam|sang)\\s+(trang\\s+)?(video|reels|tiktok)\\b"],"action":"open-video","slots":[],"required":[],"help":"video-trang"},{"id":"set-wa","examples":["số WhatsApp của tôi là +84 912 345 678","đặt số +84912345678","số của tôi +84..."],"patterns":["\\b(so|whatsapp|sdt|dien thoai)\\b.*?(?<phone>\\+?\\d[\\d .-]{7,}\\d)"],"action":"set-wa","slots":["phone"],"required":["phone"],"help":"wa-nhap"},{"id":"set-name","examples":["tên tôi là Hạnh","gọi tôi là Linh","tôi tên Trang"],"patterns":["^(ten toi la|goi toi la|toi ten la|toi ten|ten toi|minh la|minh ten)\\s+(?<q>.+)$"],"action":"set-name","slots":["q"],"required":["q"],"help":"wa-nhap"},{"id":"greet","examples":["chào","hello","hi bot","chào buổi sáng"],"patterns":["^(chao|hello|hi|hey|alo|xin chao|chao buoi sang|chao bot|chao lotus bot)( bot| ban| lotus bot)?!?$"],"action":"greet","slots":[],"required":[],"help":"bot-la-ai"},{"id":"thanks","examples":["cảm ơn","thanks","cám ơn bot"],"patterns":["^(cam on|cam on bot|thanks|thank you|tks|cam on nhe|cam on nhieu)!?$"],"action":"thanks","slots":[],"required":[],"help":null},{"id":"tease","examples":["trêu tôi đi","kể chuyện cười","nói gì vui đi","cà khịa đi"],"patterns":["\\b(treu|ca khia|chuyen cuoi|noi gi vui|choc)\\b"],"action":"tease","slots":[],"required":[],"help":"bot-tuong-tac"},{"id":"who","examples":["bạn là ai","bot là gì","giới thiệu bản thân"],"patterns":["\\b(ban la ai|bot la ai|bot la gi|may la ai|gioi thieu (ban than|minh))\\b"],"action":"doc:bot-la-ai","slots":[],"required":[],"help":"bot-la-ai","question":true}];
 /* Lotus Bot: sổ hành động. Mỗi hành động là một việc lặt vặt trong app mà bot làm thay khi được nhờ (qua chat, bảng lệnh Ctrl+K hay macro).
    run(slots, ctx) trả về câu báo kết quả. ctx là lớp nối vào app (botAppCtx) để test được bằng ctx giả; mọi hàm app đều kiểm tra typeof,
    phần nào chưa có thì báo "chưa bật" chứ không đổ lỗi. Không AI, không mạng, không giá. */
@@ -2128,12 +2144,17 @@ function botAppCtx() {
     setLogo(id) { const s = S(), p = P(); if (!p) return; p.logo = id; if (s && s.spec) s.spec.logo = id; refresh(); },
     exportOne() { const b = buttonWith('Tải ảnh này'); if (b) { b.click(); return true; } if (typeof saveNow === 'function') { saveNow(); return true; } return false; },
     async exportMany(n, opts = {}) {
-      const s = S(); if (!s || !s.spec) return false;
-      if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
-      if (opts.q) await this.search(opts.q, true);
+      const s = S(); if (!s) return false;
+      if (opts.q) {   // tìm mẫu trước, chưa đụng gì vào trạng thái; không có mẫu thì trả 0 và giữ nguyên mọi thứ
+        const mk = opts.market || s.market; if (typeof loadTplMarket === 'function') await loadTplMarket(mk);
+        const list = typeof canvaPages === 'function' ? canvaPages(mk, '', opts.q) : []; if (!list.length) return 0;
+        if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
+        if (typeof CV !== 'undefined') { CV.q = opts.q; CV.series = ''; } if (typeof CANVA !== 'undefined') s.cat = CANVA;
+        s.spec = typeof newCanvaSpec === 'function' ? newCanvaSpec(list[0].src) : null; await refresh();
+      } else if (opts.market && opts.market !== s.market) this.setMarket(opts.market);
       if (!s.spec) return false;
       const out = (typeof document !== 'undefined' && document.querySelector('.out')) || (typeof el === 'function' ? el('div', { className: 'out' }) : null);
-      const specs = s.photos.slice(0, n).map((_, i) => (s.spec.layout === 'canva' && typeof remapPhotos === 'function' ? remapPhotos(s.spec, i) : { ...s.spec, main: i, covers: i === s.spec.main ? s.spec.covers : [] }));
+      const specs = s.spec.layout === 'canva' && typeof batchSpecs === 'function' ? batchSpecs(s.spec, s.photos, n) : s.photos.slice(0, n).map((_, i) => ({ ...s.spec, main: i, covers: i === s.spec.main ? s.spec.covers : [] }));
       if (typeof exportMany === 'function') { await exportMany(specs, out); return specs.length; }
       return false;
     },
@@ -2173,23 +2194,26 @@ const notYet = 'Phần này chưa bật trong bản app hiện tại.';
 /** Sổ hành động: id → { label, hint, destructive?, confirmIf?, mood?, run(slots, ctx) }. label/hint dùng cho bảng lệnh Ctrl+K. */
 const BOT_ACTIONS = {
   'set-market': { label: 'Đổi thị trường', hint: 'US hoặc UK', run: (s, c) => { c.setMarket(s.market); return `Đã sang ${s.market.toUpperCase()}. Màu, font, logo, câu chữ và kho mẫu đổi theo.`; } },
-  'set-format': { label: 'Đổi khổ ảnh', hint: '4:5, 1:1, 9:16', run: (s, c) => { c.setFormat(s.format); return `Khổ ${s.format} rồi nhé.`; } },
-  'set-theme': { label: 'Đổi tông màu', hint: 'tên bảng màu', run: (s, c) => { const n = c.setTheme(s.q); return n ? `Tông màu "${n}".` : `Không có tông màu nào tên "${s.q}". Mở mục "Thị trường, khổ và tông màu" để xem danh sách.`; } },
-  random: { label: 'Mẫu ngẫu nhiên', hint: '🎲', run: (s, c) => { c.randomize(); return 'Xúc xắc đã gieo. Không ưng thì bảo tôi gieo tiếp.'; } },
+  'set-format': { undoable: true, label: 'Đổi khổ ảnh', hint: '4:5, 1:1, 9:16', run: (s, c) => { c.setFormat(s.format); return `Khổ ${s.format} rồi nhé.`; } },
+  'set-theme': { undoable: true, label: 'Đổi tông màu', hint: 'tên bảng màu', run: (s, c) => { const n = c.setTheme(s.q); return n ? `Tông màu "${n}".` : `Không có tông màu nào tên "${s.q}". Mở mục "Thị trường, khổ và tông màu" để xem danh sách.`; } },
+  random: { undoable: true, label: 'Mẫu ngẫu nhiên', hint: '🎲', run: (s, c) => { c.randomize(); return 'Xúc xắc đã gieo. Không ưng thì bảo tôi gieo tiếp.'; } },
   'open-section': { label: 'Mở một mục trong trình sửa', hint: 'ảnh, chữ, logo, che mặt, màu', run: (s, c) => { if (!c.inEditor()) return 'Bạn chưa mở mẫu nào. Chọn một mẫu trước rồi tôi mở mục đó cho.'; const t = c.openSection(s.section); return t ? `Mở mục "${t}" rồi, nhìn xuống nhé.` : `Mẫu này không có mục ${SECTION_NAMES[s.section] || s.section}.`; } },
-  'toggle-wa': { label: 'Bật / tắt WhatsApp', hint: '', run: (s, c) => { c.toggleWa(s.toggle === 'on'); return s.toggle === 'on' ? 'WhatsApp đã bật. Nhớ kiểm tra số trước khi tải.' : 'WhatsApp đã tắt cho ảnh này.'; } },
-  'toggle-footer': { label: 'Bật / tắt chữ chân', hint: 'LOTUS SMOCK FACTORY', run: (s, c) => { c.toggleFooter(s.toggle === 'on'); return `Chữ chân đã ${s.toggle === 'on' ? 'bật' : 'tắt'}.`; } },
-  'set-logo': { label: 'Chọn bản logo', hint: 'hồng, navy, vàng, trắng', run: (s, c) => { c.setLogo(s.logo); return `Logo ${LOGO_NAMES[s.logo]}. ${s.logo === 'white' ? 'Nền sáng thì logo trắng tàng hình đấy nhé.' : ''}`.trim(); } },
+  'toggle-wa': { undoable: true, label: 'Bật / tắt WhatsApp', hint: '', run: (s, c) => { c.toggleWa(s.toggle === 'on'); return s.toggle === 'on' ? 'WhatsApp đã bật. Nhớ kiểm tra số trước khi tải.' : 'WhatsApp đã tắt cho ảnh này.'; } },
+  'toggle-footer': { undoable: true, label: 'Bật / tắt chữ chân', hint: 'LOTUS SMOCK FACTORY', run: (s, c) => { c.toggleFooter(s.toggle === 'on'); return `Chữ chân đã ${s.toggle === 'on' ? 'bật' : 'tắt'}.`; } },
+  'set-logo': { undoable: true, label: 'Chọn bản logo', hint: 'hồng, navy, vàng, trắng', run: (s, c) => { c.setLogo(s.logo); return `Logo ${LOGO_NAMES[s.logo]}. ${s.logo === 'white' ? 'Nền sáng thì logo trắng tàng hình đấy nhé.' : ''}`.trim(); } },
   'export-one': { label: 'Tải ảnh này', hint: 'Ctrl+S', run: (s, c) => (c.inEditor() ? (c.exportOne(), 'Đang xuất ảnh đang xem.') : 'Chưa có mẫu nào đang mở để tải.') },
-  'export-many': { label: 'Tải nhiều ảnh cùng mẫu', hint: 'tải 5 ảnh UK mẫu Q&A', confirmIf: s => (s.n || 0) > 12, confirmText: s => `Xuất ${s.n} ảnh một lượt hơi nhiều, máy có thể chậm. Làm luôn chứ?`,
-    run: async (s, c) => { const have = c.photosCount(); if (!have) return 'Chưa có ảnh nào ở Bước 1.'; const n = Math.max(1, Math.min(s.n || have, have)); const opts = {}; if (s.market) opts.market = s.market; if (s.q) opts.q = s.q;
-      const r = Object.keys(opts).length ? await c.exportMany(n, opts) : await c.exportMany(n); if (r === false) return 'Chưa mở mẫu nào. Chọn mẫu trước rồi tôi xuất cho cả loạt.'; return `Đang xuất ${n} ảnh${s.n > have ? ` (bạn chỉ có ${have} ảnh)` : ''}${opts.q ? ` với mẫu "${opts.q}"` : ''}.`; } },
+  'export-many': { label: 'Tải nhiều ảnh cùng mẫu', hint: 'tải 5 ảnh UK mẫu Q&A', confirmIf: (s, c) => Math.min(s.n || 0, c.photosCount()) > 12, confirmText: (s, c) => `Xuất ${Math.min(s.n, c.photosCount())} ảnh một lượt hơi nhiều, máy có thể chậm. Làm luôn chứ?`,
+    run: async (s, c) => { const have = c.photosCount(); if (!have) return 'Chưa có ảnh nào ở Bước 1.'; if (s.n === 0) return '0 ảnh thì tôi nghỉ tay nhé.'; const n = Math.max(1, Math.min(s.n || have, have)); const opts = {}; if (s.market) opts.market = s.market; if (s.q) opts.q = s.q;
+      if (!s.q && !c.inEditor()) return 'Chưa mở mẫu nào. Chọn mẫu trước, hoặc nói rõ mẫu: "tải 5 ảnh UK mẫu Q&A".';
+      const r = Object.keys(opts).length ? await c.exportMany(n, opts) : await c.exportMany(n);
+      if (r === 0) return `Không có mẫu nào khớp "${s.q}", tôi chưa đổi gì cả.`; if (r === false) return 'Chưa mở mẫu nào. Chọn mẫu trước rồi tôi xuất cho cả loạt.';
+      return `Đang xuất ${n} ảnh${s.n > have ? ` (bạn chỉ có ${have} ảnh)` : ''}. Kéo xuống xem kết quả.`; } },
   'export-pptx': { label: 'Tải PPTX nhiều lớp', hint: 'mở được trong Canva', run: (s, c) => (c.exportPptx() ? 'Đang đóng gói PPTX.' : 'Nút PPTX chỉ có khi đang mở một mẫu.') },
   'fill-canva': { label: 'Nhờ Lotus Bot điền vào Canva', hint: 'cần link thiết kế đã bật chia sẻ', run: (s, c) => (!c.hasBot() ? 'Bản này chưa bật phần điền Canva. Tải PPTX rồi kéo vào Canva nhé.' : c.fillCanva() ? 'Đang điền vào Canva, theo dõi thanh tiến độ nhé.' : 'Mở một mẫu Canva trước, rồi dán link thiết kế vào ô dưới ảnh.') },
   'search-template': { label: 'Tìm mẫu có chữ', hint: 'tìm mẫu có chữ sketch', run: async (s, c) => { const n = await c.search(s.q); return n === 0 ? `Không có mẫu nào chứa "${s.q}".` : `Đang lọc mẫu có chữ "${s.q}".`; } },
   'set-series': { label: 'Mở loạt bài Canva (UK)', hint: 'Q&A, How to order…', run: async (s, c) => { await c.setSeries(s.series); return `Loạt "${s.series}" đây.`; } },
   'clear-photos': { label: 'Xoá hết ảnh đã chọn', hint: 'cần xác nhận', destructive: true, confirmText: () => 'Xoá hết ảnh đã chọn (ảnh trong máy bạn không mất)?', run: (s, c) => { c.clearPhotos(); return 'Đã dọn sạch. Chọn ảnh mới ở Bước 1.'; } },
-  'add-cover': { label: 'Thêm miếng che mặt', hint: '', run: (s, c) => (c.addCover() ? 'Thêm một miếng che rồi, kéo nó tới đúng mặt bé.' : 'Mở một mẫu trước đã.') },
+  'add-cover': { undoable: true, label: 'Thêm miếng che mặt', hint: '', run: (s, c) => (c.addCover() ? 'Thêm một miếng che rồi, kéo nó tới đúng mặt bé.' : 'Mở một mẫu trước đã.') },
   undo: { label: 'Hoàn tác', hint: 'Ctrl+Z', run: (s, c) => { c.undo(); return 'Lùi một bước.'; } },
   redo: { label: 'Làm lại', hint: 'Ctrl+Y', run: (s, c) => { c.redo(); return 'Tiến một bước.'; } },
   'copy-image': { label: 'Chép ảnh vào bộ nhớ tạm', hint: 'Ctrl+C', run: (s, c) => (c.copyImage() ? 'Đang chép ảnh, dán bằng Ctrl+V.' : 'Mở một mẫu trước đã.') },
@@ -2225,22 +2249,28 @@ const BOT_ACTIONS = {
    (bot_kb.js), không có nữa thì ghi câu hỏi lại để quản trị bổ sung. Máy trạng thái một bước: hỏi đúng một slot còn thiếu (30 s),
    hoặc xin xác nhận việc khó hoàn tác (15 s). Trả lời luôn kèm mood để linh vật diễn. */
 const SLOT_TTL = 30_000, CONFIRM_TTL = 15_000;
-const YES = /^(co|ok|oke|okay|dong y|yes|y|u|um|uh|duoc|lam di|lam|chac|chac chan|xac nhan|dung|dung roi|di|cu lam)$/;
-const NO = /^(khong|ko|k|thoi|huy|bo|no|dung lai|dung|khoan|chua|de sau|thoi khoi)$/;
+const YES = /^(co|ok|oke|okay|dong y|yes|y|u|um|uh|duoc|lam di|lam|lam luon|chac|chac chan|xac nhan|dung roi|dung vay|cu lam)$/;
+// 'dung' vừa là "đúng" vừa là "đừng/dừng" khi bỏ dấu: luôn coi là KHÔNG, và kiểm tra NO trước YES.
+const NO = /^(khong|ko|k|thoi|thoi di|huy|bo|no|dung lai|dung|khoan|chua|de sau|thoi khoi)$/;
 const QUESTION = /(\bla gi\b|\bnhu nao\b|\bnhu the nao\b|\bthe nao\b|\btai sao\b|\bvi sao\b|\bo dau\b|\bbao nhieu\b|\bkhi nao\b|\bcach nao\b|\?$|\bko\?|\bkhong\?)/;
 /** Bộ rút slot: mỗi loại là danh sách [regex trên chữ đã chuẩn hoá, giá trị] theo thứ tự ưu tiên, hoặc một hàm. */
 const SLOT_TYPES = {
   market: [[/\b(uk|anh quoc|chau au|eu|england|london)\b/, 'uk'], [/\b(us|my|hoa ky|america|usa)\b/, 'us']],
   format: [[/\b(9:16|story|stories|reels)\b/, '9:16'], [/\b(1:1|vuong|square)\b/, '1:1'], [/\b(4:5|doc|chuan)\b/, '4:5']],
-  toggle: [[/\b(tat|an|bo|khong|off|di)\b/, 'off'], [/\b(bat|mo|hien|len|on|co)\b/, 'on']],
+  toggle: [[/\b(tat|an|bo|khong|off)\b/, 'off'], [/\b(bat|mo|hien|len|on|co)\b/, 'on']],
   section: [[/\b(che mat|mieng che|cover)\b/, 'cover'], [/\b(mau va anh sang|anh sang|mau anh|sang toi|color|mau sac anh)\b/, 'color'], [/\b(o anh|anh|hinh|photo)\b/, 'photos'], [/\b(chu|text|dong chu|cau chu)\b/, 'text'],
     [/\b(logo|whatsapp)\b/, 'logo'], [/\b(mau|template|kho mau|doi tung phan)\b/, 'templates'], [/\b(canva)\b/, 'canva'], [/\b(tai|xuat|export)\b/, 'export']],
   logo: [[/\b(hong|pink)\b/, 'pink'], [/\b(navy|xanh)\b/, 'navy'], [/\b(vang|gold)\b/, 'gold'], [/\b(trang|white)\b/, 'white']],
-  n: t => { const m = t.replace(/\d+:\d+/g, ' ').match(/\b(\d{1,3})\b/); return m ? Number(m[1]) : undefined; },
-  time: t => { const m = t.match(/\b(\d{1,2})[:h](\d{0,2})\b/); if (!m) return undefined; const h = Math.min(23, Number(m[1])), mi = Math.min(59, Number(m[2] || 0)); return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; },
+  n: t => { const m = t.replace(/\d+:\d+/g, ' ').match(/\b(\d{1,5})\b/); return m ? Number(m[1]) : undefined; },
+  time: t => { const m = t.match(/\b(\d{1,2})\s*(?:[:h]|gio|g)\s*(\d{0,2})\s*(sang|trua|chieu|toi|dem)?\b/); if (!m) return undefined; let h = Math.min(23, Number(m[1])); const mi = Math.min(59, Number(m[2] || 0)), buoi = m[3] || '';
+    if (h < 12 && /^(chieu|toi|dem)$/.test(buoi)) h += 12; else if (h <= 2 && buoi === 'trua') h += 12;   // buổi phải đứng SAU giờ: "3h chiều" → 15:00; "nhắc tôi 9 giờ" thì 'tôi' không phải buổi tối
+    return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; },
   phone: t => { const m = t.match(/\+?\d[\d .-]{7,}\d/); return m ? m[0].replace(/\s+/g, ' ').trim() : undefined; },
   series: t => { const list = typeof KB_UK_SERIES !== 'undefined' ? KB_UK_SERIES : []; const n = ' ' + t + ' '; return list.find(s => n.includes(' ' + viNorm(s) + ' ')) || list.find(s => t.includes(viNorm(s))); },
-  q: (t, m) => { let q = m && m.groups && m.groups.q ? m.groups.q : undefined; if (q == null) return undefined; q = q.replace(/\b(uk|us|anh quoc|chau au|eu|my|hoa ky|nhe|nha|di|giup|voi|cho toi|cho minh|dum|ho)\b/g, ' ').replace(/\s+/g, ' ').trim(); return q || undefined; },
+  q: (t, m) => { let q = m && m.groups && m.groups.q ? m.groups.q : undefined; if (q == null) return undefined;
+    q = q.replace(m && m.stripMarket ? /\b(uk|us|anh quoc|chau au|eu|my|hoa ky|nhe|nha|di|giup|voi|cho toi|cho minh|dum|ho)\b/g : /\b(nhe|nha|giup|voi|cho toi|cho minh|dum|ho)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!q) return undefined;
+    if (m && m.rawQ) { const want = q.split(' '), out = []; for (const tok of m.rawQ.split(/\s+/)) { const c = tok.replace(/[!.,?]+$/, ''), i = want.indexOf(viNorm(c)); if (i >= 0) { want.splice(i, 1); out.push(c); } } if (out.length) return out.join(' '); }   // trả chữ có dấu như người dùng gõ
+    return q; },
 };
 function extractSlot(type, text, m) {
   const def = SLOT_TYPES[type]; if (!def) return undefined;
@@ -2252,18 +2282,19 @@ const jaccard = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; for
 /** Khớp câu với bảng ý định. Trả {id, intent, slots, score, missing} hoặc null. Câu hỏi (…là gì, như nào?) chỉ khớp ý định đánh dấu question. */
 function matchIntent(text, intents) {
   intents = intents || (typeof BOT_INTENTS !== 'undefined' ? BOT_INTENTS : []);
-  const t = viNorm(text).replace(/[!.,]+$/, '').trim(); if (!t) return null;
+  const nm = viNormMap(text); let t = nm.norm; while (t && /[!.,]$/.test(t)) t = t.slice(0, -1); t = t.trimEnd(); if (!t) return null; const raw = String(text);
   const isQ = QUESTION.test(t), toks = viTokens(t);
   let best = null;
   for (const it of intents) {
     if (isQ && !it.question) continue;
     let score = 0, m = null;
-    for (const p of it.patterns) { const r = new RegExp(p, 'i').exec(t); if (r && (!m || r[0].length > m[0].length)) m = r; }
+    for (const p of it.patterns) { const r = new RegExp(p, 'id').exec(t); if (r && (!m || r[0].length > m[0].length)) m = r; }
     if (m) score = 1 + m[0].length / t.length;
     else { const ex = Math.max(...it.examples.map(e => jaccard(toks, viTokens(e)))); if (ex >= 0.75) score = ex; }
     if (score > 0 && (!best || score > best.score)) best = { it, score, m };
   }
   if (!best) return null;
+  if (best.m) { best.m.stripMarket = (best.it.slots || []).includes('market'); const g = best.m.indices && best.m.indices.groups && best.m.indices.groups.q; if (g) best.m.rawQ = raw.slice(nm.map[g[0]], nm.map[g[1] - 1] + 1); }
   const slots = {}; for (const s of best.it.slots || []) { const v = extractSlot(s, t, best.m); if (v !== undefined) slots[s] = v; }
   if (best.m && best.m.groups) for (const [k, v] of Object.entries(best.m.groups)) if (v && slots[k] === undefined) { const vv = extractSlot(k, v, best.m) ?? v; if (vv !== undefined) slots[k] = vv; }
   const missing = (best.it.required || []).filter(s => slots[s] === undefined);
@@ -2306,13 +2337,14 @@ class BotChat {
     if (!a) { if (/^doc:/.test(intent.action)) { const d = this.kb().docs.find(d => d.id === intent.action.slice(4)); if (d) return this.docReply(d); } return say('think', 'Việc này tôi chưa làm được, nhưng đã ghi lại.'); }
     if (!confirmed && (a.destructive || (a.confirmIf && a.confirmIf(slots, this.ctx)))) {
       this.pending = { kind: 'confirm', intent, slots, until: this.now() + CONFIRM_TTL };
-      return say('think', (a.confirmText ? a.confirmText(slots) : 'Chắc chứ?'), { confirm: true, chips: [{ label: 'Có', send: 'có' }, { label: 'Không', send: 'không' }] });
+      return say('think', (a.confirmText ? a.confirmText(slots, this.ctx) : 'Chắc chứ?'), { confirm: true, chips: [{ label: 'Có', send: 'có' }, { label: 'Không', send: 'không' }] });
     }
     let text; try { text = await a.run(slots, this.ctx, this); } catch (e) { return say('dizzy', 'Ôi, việc này làm tôi vấp: ' + (e && e.message || e)); }
     if (text && typeof text === 'object') return text;   // hành động tự trả reply
-    if (this.onRun) this.onRun(intent.id, slots); else if (typeof macroRecordStep === 'function') macroRecordStep(intent.id, slots);
-    this.log('action', { id: intent.id, slots });
-    return say(a.mood || 'happy', text || 'Xong.', { action: intent.id, undo: !a.destructive && intent.id !== 'undo' && intent.id !== 'redo' && !!this.actions.undo });
+    const safe = { ...slots }; delete safe.phone;   // số điện thoại không vào trí nhớ hay macro
+    if (this.onRun) this.onRun(intent.id, safe); else if (typeof macroRecordStep === 'function') macroRecordStep(intent.id, safe);
+    this.log('action', { id: intent.id, slots: safe });
+    return say(a.mood || 'happy', text || 'Xong.', { action: intent.id, undo: !!a.undoable && !!this.actions.undo });
   }
   ask(m) { const s = m.missing[0], ask = SLOT_ASK[s] || { text: `Cho tôi biết ${s}?` }; this.pending = { kind: 'slot', intent: m.intent, slots: m.slots, slot: s, until: this.now() + SLOT_TTL };
     return say('think', ask.text, { chips: (ask.chips || []).map(([label, send]) => ({ label, send })) }); }
@@ -2321,11 +2353,11 @@ class BotChat {
     if (/^feedback:[+-]:/.test(raw)) { const ok = raw[9] === '+'; this.log('feedback', { id: raw.slice(11), ok }); return say(ok ? 'wink' : 'think', ok ? 'Cảm ơn, tôi ghi nhớ câu này trả lời được.' : 'Đã ghi lại là chưa đúng. Quản trị sẽ sửa; tạm thời thử hỏi cách khác hoặc bấm "?" cạnh mục đó.'); }
     if (/^doc:/.test(raw)) { const d = this.kb().docs.find(d => d.id === raw.slice(4)); return d ? this.docReply(d) : say('think', 'Mục này không còn.'); }
     if (/^help:/.test(raw)) { this.ctx.openHelp && this.ctx.openHelp(raw.slice(5)); return say('happy', 'Mở hướng dẫn rồi.'); }
-    if (/^run:/.test(raw)) { const [, id, arg] = raw.split(':'); const it = this.intents.find(i => i.id === id); if (!it) return say('think', 'Lệnh này không có.'); const slots = {}; if (arg) { const s0 = (it.slots || [])[0]; if (s0) slots[s0] = extractSlot(s0, viNorm(arg)) ?? arg; } return this.run(it, slots); }
+    if (/^run:/.test(raw)) { const [, id, arg] = raw.split(':'); const it = this.intents.find(i => i.id === id); if (!it) return say('think', 'Lệnh này không có.'); const slots = {}; if (arg) { const s0 = (it.slots || [])[0]; if (s0) slots[s0] = extractSlot(s0, viNorm(arg)) ?? arg; } const missing = (it.required || []).filter(s => slots[s] === undefined); if (missing.length) return this.ask({ intent: it, slots, missing }); return this.run(it, slots); }
     const t = viNorm(raw);
     if (this.pending && this.pending.until < this.now()) this.pending = null;
     const p = this.pending;
-    if (p && p.kind === 'confirm') { this.pending = null; if (YES.test(t)) return this.run(p.intent, p.slots, true); if (NO.test(t)) return say('wink', 'Thôi, không làm nữa.'); }
+    if (p && p.kind === 'confirm') { this.pending = null; if (NO.test(t)) return say('wink', 'Thôi, không làm nữa.'); if (YES.test(t)) return this.run(p.intent, p.slots, true); }
     if (p && p.kind === 'slot') { this.pending = null; const v = extractSlot(p.slot, t, null) ?? (p.slot === 'q' ? raw : undefined); if (v !== undefined) { const slots = { ...p.slots, [p.slot]: v }; const missing = (p.intent.required || []).filter(s => slots[s] === undefined); if (missing.length) return this.ask({ intent: p.intent, slots, missing }); return this.run(p.intent, slots); } }
     const m = matchIntent(raw, this.intents);
     if (m) { if (m.missing.length) return this.ask(m); return this.run(m.intent, m.slots); }
@@ -2343,6 +2375,9 @@ function memDefault() {
     streak: { last: '', count: 0, freeze: 0, best: 0 }, badges: [], reminders: [], hidden: 0, paused: false, tours: {}, hints: {}, lastSeen: 0 };
 }
 let memCache = null;
+/** Tab khác vừa ghi trí nhớ: bỏ bản đệm để lần đọc/ghi sau lấy bản mới, không ghi đè nhau. */
+function memInvalidate() { memCache = null; }
+if (typeof addEventListener === 'function') addEventListener('storage', e => { if (e && e.key === MEM_KEY) memInvalidate(); });
 function memLoad() {
   if (memCache) return memCache;
   try { const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(MEM_KEY) : null; const m = raw ? JSON.parse(raw) : null; memCache = m && m.v === MEM_V ? { ...memDefault(), ...m } : memDefault(); }
@@ -2355,7 +2390,7 @@ const dayKey = d => { d = d || new Date(memClock.now()); return `${d.getFullYear
 /** Ghi một sự kiện. type: export | fill | pptx | action | explained | unmatched | feedback | throw | pet | tap | ... meta không chứa ảnh hay số điện thoại. */
 function memLog(type, meta = {}) {
   const m = memLoad(), ts = memClock.now();
-  if (type === 'unmatched') { m.unmatched.push({ q: String(meta.q || '').slice(0, 120), ts }); if (m.unmatched.length > MEM_MAX.unmatched) m.unmatched.splice(0, m.unmatched.length - MEM_MAX.unmatched); }
+  if (type === 'unmatched') { m.unmatched.push({ q: String(meta.q || '').replace(/\+?\d[\d .-]{5,}\d/g, '•••').slice(0, 120), ts }); /* số điện thoại bị che */ if (m.unmatched.length > MEM_MAX.unmatched) m.unmatched.splice(0, m.unmatched.length - MEM_MAX.unmatched); }
   else if (type === 'feedback') { m.feedback.push({ id: meta.id, ok: !!meta.ok, ts }); if (m.feedback.length > MEM_MAX.feedback) m.feedback.splice(0, m.feedback.length - MEM_MAX.feedback); }
   else if (type === 'explained') { m.explained[meta.id] = ts; }
   else { m.events.push({ t: type, ...meta, ts }); if (m.events.length > MEM_MAX.events) m.events.splice(0, m.events.length - MEM_MAX.events); }
@@ -2366,18 +2401,26 @@ function memExport() { return JSON.stringify({ ...memLoad(), app: 'Lotus Studio'
 function memImport(json) {
   let inc; try { inc = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return { ok: false, error: 'File không đọc được (không phải JSON).' }; }
   if (!inc || typeof inc !== 'object' || inc.v !== MEM_V || !Array.isArray(inc.events)) return { ok: false, error: 'Đây không phải file trí nhớ của Lotus Bot (hoặc phiên bản khác).' };
-  const m = memLoad(), key = e => `${e.ts}|${e.t}`;
-  const seen = new Set(m.events.map(key)); for (const e of inc.events) if (e && typeof e.ts === 'number' && !seen.has(key(e))) { m.events.push(e); seen.add(key(e)); }
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  for (const k of ['unmatched', 'feedback', 'badges', 'reminders']) if (inc[k] !== undefined && !Array.isArray(inc[k])) return { ok: false, error: `File hỏng ở phần "${k}", không nhập.` };
+  for (const k of ['explained', 'macros', 'mascot', 'streak', 'tours', 'hints']) if (inc[k] !== undefined && !isObj(inc[k])) return { ok: false, error: `File hỏng ở phần "${k}", không nhập.` };
+  if (inc.name !== undefined && typeof inc.name !== 'string') return { ok: false, error: 'File hỏng ở phần "name", không nhập.' };
+  if (inc.goal !== undefined && typeof inc.goal !== 'number') return { ok: false, error: 'File hỏng ở phần "goal", không nhập.' };
+  // gộp vào bản sao; xong hết mới thay bản đang dùng, nên lỗi giữa chừng không để lại trí nhớ nửa vời
+  const m = JSON.parse(JSON.stringify(memLoad())), key = e => `${e.ts}|${e.t}`;
+  const seen = new Set(m.events.map(key)); for (const e of inc.events) if (isObj(e) && typeof e.ts === 'number' && !seen.has(key(e))) { m.events.push(e); seen.add(key(e)); }
   m.events.sort((a, b) => a.ts - b.ts); if (m.events.length > MEM_MAX.events) m.events.splice(0, m.events.length - MEM_MAX.events);
   for (const k of ['unmatched', 'feedback']) { const s = new Set(m[k].map(x => JSON.stringify(x))); for (const x of inc[k] || []) if (!s.has(JSON.stringify(x))) m[k].push(x); }
   for (const [k, v] of Object.entries(inc.explained || {})) m.explained[k] = Math.max(m.explained[k] || 0, v);
-  Object.assign(m.macros, inc.macros || {});
+  Object.assign(m.macros, inc.macros || {}); Object.assign(m.tours, inc.tours || {}); Object.assign(m.hints, inc.hints || {});
   for (const k of ['throws', 'pets', 'taps']) m.mascot[k] = Math.max(m.mascot[k] || 0, (inc.mascot || {})[k] || 0);
-  if (inc.streak && inc.streak.last >= (m.streak.last || '')) m.streak = { ...m.streak, ...inc.streak };
+  if (inc.streak) { const a = m.streak, b = inc.streak, newer = String(b.last || '') >= String(a.last || ''); m.streak = { last: newer ? b.last : a.last, count: newer ? (b.count || 0) : a.count, freeze: Math.max(a.freeze || 0, b.freeze || 0), best: Math.max(a.best || 0, b.best || 0, a.count || 0, b.count || 0) }; }
   m.badges = [...new Set([...m.badges, ...(inc.badges || [])])];
-  for (const k of ['name', 'goal', 'reminders', 'hints', 'tours', 'paused']) if (inc[k] !== undefined) m[k] = inc[k];
-  if (!m.created || (inc.created && inc.created < m.created)) m.created = inc.created || m.created;
-  memSave(); return { ok: true };
+  const ids = new Set(m.reminders.map(r => r.id)); for (const r of inc.reminders || []) if (isObj(r) && r.id && r.at && !ids.has(r.id)) { m.reminders.push({ id: r.id, at: r.at, text: String(r.text || '').slice(0, 80), fired: '' }); ids.add(r.id); }
+  if (typeof inc.name === 'string' && inc.name) m.name = inc.name.slice(0, 40);
+  if (typeof inc.goal === 'number' && inc.goal > 0) m.goal = Math.min(50, Math.round(inc.goal));
+  if (inc.created && (!m.created || inc.created < m.created)) m.created = inc.created;
+  memCache = m; memSave(); return { ok: true };
 }
 function memClear() { memCache = memDefault(); memSave(); }
 function memSummary(sinceTs = 0) { const by = {}; let n = 0; for (const e of memLoad().events) if (e.ts >= sinceTs) { n++; by[e.t] = (by[e.t] || 0) + 1; } return { count: n, byType: by }; }
@@ -2392,7 +2435,7 @@ function dueReminders(now, mem) {
 /** Tóm tắt hôm nay bằng lời (dùng cho lệnh "hôm nay tôi làm gì rồi"). */
 function memReport() {
   const m = memLoad(), d = new Date(memClock.now()); d.setHours(0, 0, 0, 0);
-  const s = memSummary(d.getTime()), ex = (s.byType.export || 0), fill = (s.byType.fill || 0), acts = (s.byType.action || 0);
+  const s = memSummary(d.getTime()), ex = m.events.filter(e => e.t === 'export' && e.ts >= d.getTime()).reduce((a, e) => a + (e.n || 1), 0), fill = (s.byType.fill || 0), acts = (s.byType.action || 0);
   const parts = [`Hôm nay: ${ex} ảnh đã tải`, fill ? `${fill} lần điền Canva` : '', acts ? `${acts} việc tôi làm giúp` : ''].filter(Boolean);
   const streak = m.streak.count ? ` Streak ${m.streak.count} ngày.` : '';
   const goal = m.goal ? (ex >= m.goal ? ' Đủ mục tiêu ngày rồi, thư giãn thôi.' : ` Còn ${m.goal - ex} ảnh nữa là đủ mục tiêu ${m.goal}.`) : '';
@@ -2479,17 +2522,18 @@ function openPalette() {
 }
 /* ---- macro ---- */
 let macroRec = null;   // { name, steps: [{id, slots}] } khi đang ghi
-function macroStart(name) { name = String(name || 'macro').trim().toLowerCase().replace(/\s+/g, '-').slice(0, 30) || 'macro'; macroRec = { name, steps: [] }; return name; }
+const macroName = n => viNorm(n || 'macro').replace(/\s+/g, '-').slice(0, 30) || 'macro';
+function macroStart(name) { name = macroName(name); macroRec = { name, steps: [] }; return name; }
 /** BotChat gọi sau mỗi lệnh chạy xong. Bỏ qua chính các lệnh macro để không ghi đệ quy. */
 function macroRecordStep(id, slots) { if (!macroRec || /^macro-/.test(id)) return; macroRec.steps.push({ id, slots: { ...slots } }); }
 function macroStop() { if (!macroRec) return null; const { name, steps } = macroRec; macroRec = null; if (typeof memLoad === 'function') { memLoad().macros[name] = steps; memSave(); } return name; }
 function macroList() { return typeof memLoad === 'function' ? Object.keys(memLoad().macros || {}) : []; }
 /** Chạy lại macro: runner mặc định là phiên chat của trang (bỏ qua xác nhận cho việc thường; việc phá hoại bị bỏ qua, không tự chạy). */
 async function macroRun(name, runner) {
-  const steps = (typeof memLoad === 'function' ? memLoad().macros[name] : null); if (!steps) return 0;
+  name = macroName(name); const steps = (typeof memLoad === 'function' ? memLoad().macros[name] : null); if (!steps) return 0;
   const chat = runner || (typeof botChatGet === 'function' ? botChatGet() : null); if (!chat) return 0;
   const intents = typeof BOT_INTENTS !== 'undefined' ? BOT_INTENTS : []; let n = 0;
-  for (const st of steps) { const it = intents.find(i => i.id === st.id); if (!it) continue; const a = typeof BOT_ACTIONS !== 'undefined' ? BOT_ACTIONS[it.action] : null; if (a && a.destructive) continue; await chat.run(it, st.slots, true); n++; }
+  for (const st of steps) { const it = intents.find(i => i.id === st.id); if (!it) continue; const a = typeof BOT_ACTIONS !== 'undefined' ? BOT_ACTIONS[it.action] : null; if (a && a.destructive) continue; if ((it.required || []).some(k => (st.slots || {})[k] === undefined)) continue; await chat.run(it, st.slots || {}, true); n++; }
   if (typeof memLog === 'function') memLog('macro', { name, n });
   return n;
 }
@@ -2566,7 +2610,7 @@ function streakTouch() {
   if (typeof memLoad !== 'function') return 0;
   const m = memLoad(), today = dayKey(new Date(memClock.now())), s = streakUpdate(m.streak, today);
   m.streak = { last: s.last, count: s.count, freeze: s.freeze, best: s.best }; memSave();
-  if (s.milestone && typeof document !== 'undefined') { const host = document.getElementById('botMascot'); if (host && typeof botBubble === 'function') document.body.append(botBubble(host, `🎉 Streak ${s.milestone} ngày! ${s.milestone === 7 ? 'Tặng bạn một lần đóng băng.' : 'Hoa sen cúi đầu.'}`)); }
+  if (s.milestone && typeof document !== 'undefined' && !(typeof botQuiet === 'function' && botQuiet())) { const host = document.getElementById('botMascot'); if (host && typeof botBubble === 'function') document.body.append(botBubble(host, `🎉 Streak ${s.milestone} ngày! ${s.milestone === 7 ? 'Tặng bạn một lần đóng băng.' : 'Hoa sen cúi đầu.'}`)); }
   return s.milestone;
 }
 /* ---- huy hiệu ---- */
@@ -2611,7 +2655,7 @@ const lifeState = { last: {}, idleSince: 0, hiddenAt: 0 };
 function botLifeStart() {
   if (typeof document === 'undefined' || typeof memLoad !== 'function') return;
   const host = () => document.getElementById('botMascot');
-  const quiet = () => (typeof botPaused === 'function' && botPaused()) || (typeof botHidden === 'function' && botHidden()) || !!document.querySelector('.botBubble');
+  const quiet = () => (typeof botQuiet === 'function' && botQuiet()) || !!document.querySelector('.botBubble');
   const bubble = text => { const h = host(); if (h && text && !quiet() && typeof botBubble === 'function') document.body.append(botBubble(h, text)); };
   const todayExports = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return memLoad().events.filter(e => e.t === 'export' && e.ts >= d.getTime()).reduce((a, e) => a + (e.n || 1), 0); };
   const setMood = () => { const h = host(); if (!h || document.querySelector('.botGhost') || h.classList.contains('lifted')) return; if (typeof isScared === 'function' && isScared()) return;
@@ -2635,7 +2679,6 @@ function botLifeStart() {
 const TOURS = {
   first: [
     { sel: 'label.drop', text: 'Bước 1: kéo ảnh sản phẩm vào đây hoặc bấm để chọn. Nhiều ảnh một lúc cũng được, ảnh không rời máy.' },
-    { sel: '#filter', text: 'Gõ vài chữ để lọc mẫu theo bộ sưu tập, mùa hay bố cục. Không dấu cũng hiểu.' },
     { sel: '.tpl', text: 'Bước 2: chọn mẫu. Cuộn xuống còn nhiều, bấm 🎲 để trộn mẫu khác. Bấm một mẫu là vào trình sửa.' },
     { sel: 'header .name', text: 'Đây là Lotus Studio: ảnh và video cho Lotus Smock Factory, tách US và UK. Góc dưới phải có tôi.' },
     { sel: '#botMascot', text: 'Tôi đây. Rê chuột lại gần, gõ đầu, xoa đầu, hoặc… ném (tôi không khuyến khích).' },
@@ -2667,14 +2710,15 @@ let tourNow = null;
 function tourDom() {
   let spot = null, card = null, onKey = null;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const place = (elm) => { const r = elm.getBoundingClientRect(), pad = 6; Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + 2 * pad + 'px', height: r.height + 2 * pad + 'px' });
+  const place = (elm) => { if (!spot || !card) return; const r = elm.getBoundingClientRect(), pad = 6; Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + 2 * pad + 'px', height: r.height + 2 * pad + 'px' });
     const below = r.bottom + 16, h = card.offsetHeight || 140, top = below + h < innerHeight - 8 ? below : Math.max(8, r.top - h - 16);
     Object.assign(card.style, { top: top + 'px', left: Math.max(8, Math.min(innerWidth - (card.offsetWidth || 320) - 8, r.left)) + 'px' }); };
   return {
-    find: step => document.querySelector(step.sel),
+    find: step => { const e = document.querySelector(step.sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? e : null; },   // phần tử ẩn/0 px coi như thiếu
     spot: (elm, step, i, n, tour) => {
       if (!spot) { spot = el('div', { className: 'botSpot' }); card = el('div', { className: 'botTourCard', role: 'dialog', ariaLabel: 'Lotus Bot dẫn tour' }); document.body.append(spot, card);
-        onKey = e => { if (e.key === 'Escape') tour.stop(); else if (e.key === 'ArrowRight' || e.key === 'Enter') tour.next(); else if (e.key === 'ArrowLeft') tour.back(); }; document.addEventListener('keydown', onKey); }
+        onKey = e => { if (!['Escape', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') tour.stop(); else if (e.key === 'ArrowRight') tour.next(); else tour.back(); };   // bắt ở pha capture để phím không lọt xuống trình sửa
+        document.addEventListener('keydown', onKey, true); }
       const av = el('span', { className: 'botAv' }); av.innerHTML = botSvg(40, i === n - 1 ? 'wink' : 'happy');
       const prev = el('button', { type: 'button', className: 'btn line', textContent: '← Lùi', disabled: i === 0 }); prev.onclick = () => tour.back();
       const nxt = el('button', { type: 'button', className: 'btn', textContent: i === n - 1 ? 'Xong ✓' : 'Tiếp →' }); nxt.onclick = () => tour.next();
@@ -2683,7 +2727,7 @@ function tourDom() {
       if (step.advanceOn) elm.addEventListener(step.advanceOn, () => tour.targetEvent(step.advanceOn), { once: true });
       elm.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); place(elm); setTimeout(() => place(elm), reduced ? 0 : 380); nxt.focus();
     },
-    clear: () => { if (spot) spot.remove(); if (card) card.remove(); if (onKey) document.removeEventListener('keydown', onKey); spot = card = onKey = null; },
+    clear: () => { if (spot) spot.remove(); if (card) card.remove(); if (onKey) document.removeEventListener('keydown', onKey, true); spot = card = onKey = null; },
   };
 }
 function startTour(name) {
@@ -2698,7 +2742,6 @@ const HINTS = [
   { sel: '.tpl', text: 'Mẫu ở đây. Cuộn xuống còn nhiều, bấm 🎲 để trộn kiểu khác.' },
   { sel: '.botFab', text: 'Tôi đây. Bấm để hỏi hoặc giao việc; phím / cũng được, Ctrl+K mở bảng lệnh.' },
   { sel: '#canvaLink', text: 'Dán link Canva "ai có link đều sửa được" vào đây, tôi điền vào trang trống.' },
-  { sel: '#filter', text: 'Gõ vài chữ để lọc mẫu: bộ sưu tập, mùa, bố cục. Không dấu cũng hiểu.' },
 ];
 function hintTargets() { const h = typeof memLoad === 'function' ? memLoad().hints || {} : {}; return HINTS.filter(x => !h[x.sel]); }
 function dismissHint(sel) { if (typeof memLoad !== 'function') return; memLoad().hints[sel] = memClock.now(); memSave(); }
@@ -2708,7 +2751,8 @@ function renderHints() {
   const want = botHidden() ? [] : hintTargets();
   for (const [sel, dot] of hintDots) if (!want.some(h => h.sel === sel) || !document.querySelector(sel)) { dot.remove(); hintDots.delete(sel); }
   for (const h of want) {
-    const t = document.querySelector(h.sel); if (!t) continue; const r = t.getBoundingClientRect(); if (!r.width) continue;
+    const t = document.querySelector(h.sel), r = t ? t.getBoundingClientRect() : null;
+    if (!r || !r.width || r.bottom < 0 || r.top > innerHeight) { const d = hintDots.get(h.sel); if (d) { d.remove(); hintDots.delete(h.sel); } continue; }   // ngoài màn hình thì không hiện chấm
     let dot = hintDots.get(h.sel);
     if (!dot) { dot = el('button', { type: 'button', className: 'botHint', ariaLabel: 'Gợi ý của Lotus Bot' }); dot.onclick = () => { const host = document.getElementById('botMascot') || dot; const b = botBubble(host, h.text); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Đã hiểu'; ok.onclick = () => { b.remove(); dismissHint(h.sel); renderHints(); }; } document.body.append(b); }; document.body.append(dot); hintDots.set(h.sel, dot); }
     Object.assign(dot.style, { left: Math.min(innerWidth - 20, r.right - 8) + 'px', top: Math.max(4, r.top - 6) + 'px' });
@@ -2735,13 +2779,17 @@ function botTourInit() {
   if (typeof document === 'undefined' || typeof memLoad !== 'function') return;
   document.body.classList.toggle('botPaused', botPaused()); applyHidden();
   setInterval(renderHints, 1500); addEventListener('resize', renderHints); addEventListener('scroll', renderHints, { passive: true });
-  const say = n => { if (!n || botHidden()) return; const h = document.getElementById('botMascot'); if (h && typeof botBubble === 'function') document.body.append(botBubble(h, n.text)); };
+  const say = n => { if (!n || (typeof botQuiet === 'function' ? botQuiet() : botHidden())) return; const h = document.getElementById('botMascot'); if (h && typeof botBubble === 'function') document.body.append(botBubble(h, n.text)); };
   document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.querySelector) return; const t = ((d.querySelector('summary') || {}).textContent || '').replace(/\s*\?\s*$/, '').trim(); if (d.open) { nudgeState.section = t; nudgeState.since = Date.now(); } else if (nudgeState.section === t) nudgeState.section = ''; }, true);
   setInterval(() => { if (nudgeState.section && nudgeState.since) say(botNudge({ kind: 'dwell', section: nudgeState.section, seconds: (Date.now() - nudgeState.since) / 1000 }, nudgeState)); }, 10_000);
   document.addEventListener('lotus-bot-error', () => { nudgeState.errors++; say(botNudge({ kind: 'errors', errors: nudgeState.errors }, nudgeState)); });
   document.documentElement.addEventListener('mouseleave', () => { const inEditor = typeof PS !== 'undefined' && !!PS.spec; const d = new Date(); d.setHours(0, 0, 0, 0); const ex = memLoad().events.some(e => e.t === 'export' && e.ts >= d.getTime()); say(botNudge({ kind: 'exit', inEditor, exportsToday: ex }, nudgeState)); });
   const m = memLoad();
-  if (!m.tours.first && !m.events.length && !botHidden()) setTimeout(() => { const h = document.getElementById('botMascot'); if (!h || document.querySelector('.botBubble')) return; const b = botBubble(h, 'Lần đầu dùng à? Để tôi dẫn một vòng, một phút thôi.'); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Dẫn tôi đi'; ok.onclick = () => { b.remove(); startTour('first'); }; } document.body.append(b); }, 4000);
+  const rc = el('button', { type: 'button', className: 'botRecall', ariaLabel: 'Gọi Lotus Bot lại', title: 'Gọi Lotus Bot lại' }); rc.innerHTML = botSvg(24, 'happy'); rc.onclick = () => { showBotAgain(); if (typeof openBot === 'function') openBot(''); }; document.body.append(rc);
+  // lần đầu: mời tour (giữ tới khi bấm); nếu đang có bong bóng khác (lời chào) thì đợi rồi thử lại
+  if (!m.tours.first && !m.events.length && !botHidden()) { let tries = 0; const invite = () => { const h = document.getElementById('botMascot'); if (!h || (typeof botQuiet === 'function' && botQuiet())) return; if (document.querySelector('.botBubble')) { if (++tries < 8) setTimeout(invite, 5000); return; }
+    const b = botBubble(h, 'Lần đầu dùng à? Để tôi dẫn một vòng, một phút thôi.', 0); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Dẫn tôi đi'; ok.onclick = () => { b.remove(); startTour('first'); }; }
+    const no = el('button', { type: 'button', className: 'btn line', textContent: 'Để sau' }); no.onclick = () => b.remove(); b.append(no); document.body.append(b); }; setTimeout(invite, 4000); }
 }
 
 /* Lotus Studio — kho "Mẫu Canva": nạp tpl/<thị trường>.json, thư viện mẫu, trình sửa phái sinh.
@@ -2804,6 +2852,11 @@ function newCanvaSpec(src) {
   syncMain(s); return s;
 }
 /** Bỏ ảnh i khỏi danh sách: ô trỏ tới i thành trống, ô trỏ tới ảnh sau i lùi một. */
+/** Bản sao mẫu cho từng ảnh (ảnh i làm chính, các ô còn lại xoay vòng), miếng che chỉ giữ ở ảnh chính gốc. Không sửa mẫu gốc. n: tối đa bao nhiêu ảnh. */
+function batchSpecs(s, photos, n) {
+  const slots = Object.keys(s.photos || {}).length || 1, total = photos.length;
+  return photos.slice(0, n == null ? total : n).map((_, i) => { const ph = {}; for (let k = 0; k < slots; k++) ph[k] = (i + k) % total; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; });
+}
 function remapPhotos(s, i) {
   const out = {};
   for (const [slot, idx] of Object.entries(s.photos)) { if (idx === i) continue; out[slot] = idx > i ? idx - 1 : idx; }
@@ -2870,7 +2923,7 @@ async function canvaGallery() {
 
 function canvaEditor() {
   thumbRun++;
-  const s = PS.spec, page = findPage(s.tpl), out = el('div');
+  const s = PS.spec, page = findPage(s.tpl), out = el('div', { className: 'out' });
   const back = mkBtn('← Chọn mẫu khác', () => { PS.spec = null; photos(); });
   if (!page) { view.append(el('div', { className: 'bar' }, back), el('p', { className: 'err', role: 'alert', textContent: 'Mẫu ' + s.tpl + ' không có trong kho của thị trường này.' })); return; }
   const n = photoSlots(page), preview = el('canvas', { className: 'preview' });
@@ -2917,7 +2970,7 @@ function canvaEditor() {
       mkBtn('Kéo ảnh / kéo miếng che', () => { coverMode = !coverMode && s.covers.length > 0; coverInfo.textContent = coverMode ? 'Kéo trên ảnh để dời miếng che.' : 'Kéo trên ảnh để dời ảnh.'; })),
     slider('Cỡ miếng che', 3, 20, s.covers.at(-1)?.r ?? 8, v => { const cv = s.covers.at(-1); if (cv) { cv.r = v; redraw(); } }), coverInfo);
   const save = mkBtn('Tải ảnh này', () => ready.then(() => exportMany([s], out)), 'btn');
-  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(PS.photos.map((_, i) => { const ph = {}; for (let k = 0; k < n; k++) ph[k] = (i + k) % PS.photos.length; const sp = { ...s, photos: ph, covers: i === s.main ? s.covers : [] }; syncMain(sp); return sp; }), out))) : '';
+  const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(batchSpecs(s, PS.photos), out))) : '';
   const extra = typeof canvaExportButtons === 'function' ? canvaExportButtons(s, page, out) : [];
   view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
     el('div', { className: 'previewBox' }, preview),
@@ -3201,6 +3254,7 @@ async function saveNow() {
   if (PS.spec.layout === 'canva' && !PS.photos.length) { toast('Chưa có ảnh: vẫn xuất được mẫu, nhưng nên tải ảnh trước'); }
   toast('Đang tạo ảnh...');
   const s = PS.spec, c = finalCanvas(), blob = await toBlob(c, 'image/jpeg', .93); c.width = c.height = 0;
+  if (typeof memLog === 'function') memLog('export', { n: 1, market: PS.market, layout: s.layout, tpl: s.tpl || '' }); if (typeof streakTouch === 'function') streakTouch();   // Ctrl+S cũng tính vào mục tiêu ngày
   const a = el('a', { href: URL.createObjectURL(blob), download: exportName(s, (PS.photos[s.main] || PS.photos[0] || { name: 'anh' }).name) });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('💾 Đã tải ảnh (' + EXPORT_W + ' px)');

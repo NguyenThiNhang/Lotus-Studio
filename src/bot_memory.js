@@ -8,6 +8,9 @@ function memDefault() {
     streak: { last: '', count: 0, freeze: 0, best: 0 }, badges: [], reminders: [], hidden: 0, paused: false, tours: {}, hints: {}, lastSeen: 0 };
 }
 let memCache = null;
+/** Tab khác vừa ghi trí nhớ: bỏ bản đệm để lần đọc/ghi sau lấy bản mới, không ghi đè nhau. */
+function memInvalidate() { memCache = null; }
+if (typeof addEventListener === 'function') addEventListener('storage', e => { if (e && e.key === MEM_KEY) memInvalidate(); });
 function memLoad() {
   if (memCache) return memCache;
   try { const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(MEM_KEY) : null; const m = raw ? JSON.parse(raw) : null; memCache = m && m.v === MEM_V ? { ...memDefault(), ...m } : memDefault(); }
@@ -20,7 +23,7 @@ const dayKey = d => { d = d || new Date(memClock.now()); return `${d.getFullYear
 /** Ghi một sự kiện. type: export | fill | pptx | action | explained | unmatched | feedback | throw | pet | tap | ... meta không chứa ảnh hay số điện thoại. */
 function memLog(type, meta = {}) {
   const m = memLoad(), ts = memClock.now();
-  if (type === 'unmatched') { m.unmatched.push({ q: String(meta.q || '').slice(0, 120), ts }); if (m.unmatched.length > MEM_MAX.unmatched) m.unmatched.splice(0, m.unmatched.length - MEM_MAX.unmatched); }
+  if (type === 'unmatched') { m.unmatched.push({ q: String(meta.q || '').replace(/\+?\d[\d .-]{5,}\d/g, '•••').slice(0, 120), ts }); /* số điện thoại bị che */ if (m.unmatched.length > MEM_MAX.unmatched) m.unmatched.splice(0, m.unmatched.length - MEM_MAX.unmatched); }
   else if (type === 'feedback') { m.feedback.push({ id: meta.id, ok: !!meta.ok, ts }); if (m.feedback.length > MEM_MAX.feedback) m.feedback.splice(0, m.feedback.length - MEM_MAX.feedback); }
   else if (type === 'explained') { m.explained[meta.id] = ts; }
   else { m.events.push({ t: type, ...meta, ts }); if (m.events.length > MEM_MAX.events) m.events.splice(0, m.events.length - MEM_MAX.events); }
@@ -31,18 +34,26 @@ function memExport() { return JSON.stringify({ ...memLoad(), app: 'Lotus Studio'
 function memImport(json) {
   let inc; try { inc = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return { ok: false, error: 'File không đọc được (không phải JSON).' }; }
   if (!inc || typeof inc !== 'object' || inc.v !== MEM_V || !Array.isArray(inc.events)) return { ok: false, error: 'Đây không phải file trí nhớ của Lotus Bot (hoặc phiên bản khác).' };
-  const m = memLoad(), key = e => `${e.ts}|${e.t}`;
-  const seen = new Set(m.events.map(key)); for (const e of inc.events) if (e && typeof e.ts === 'number' && !seen.has(key(e))) { m.events.push(e); seen.add(key(e)); }
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  for (const k of ['unmatched', 'feedback', 'badges', 'reminders']) if (inc[k] !== undefined && !Array.isArray(inc[k])) return { ok: false, error: `File hỏng ở phần "${k}", không nhập.` };
+  for (const k of ['explained', 'macros', 'mascot', 'streak', 'tours', 'hints']) if (inc[k] !== undefined && !isObj(inc[k])) return { ok: false, error: `File hỏng ở phần "${k}", không nhập.` };
+  if (inc.name !== undefined && typeof inc.name !== 'string') return { ok: false, error: 'File hỏng ở phần "name", không nhập.' };
+  if (inc.goal !== undefined && typeof inc.goal !== 'number') return { ok: false, error: 'File hỏng ở phần "goal", không nhập.' };
+  // gộp vào bản sao; xong hết mới thay bản đang dùng, nên lỗi giữa chừng không để lại trí nhớ nửa vời
+  const m = JSON.parse(JSON.stringify(memLoad())), key = e => `${e.ts}|${e.t}`;
+  const seen = new Set(m.events.map(key)); for (const e of inc.events) if (isObj(e) && typeof e.ts === 'number' && !seen.has(key(e))) { m.events.push(e); seen.add(key(e)); }
   m.events.sort((a, b) => a.ts - b.ts); if (m.events.length > MEM_MAX.events) m.events.splice(0, m.events.length - MEM_MAX.events);
   for (const k of ['unmatched', 'feedback']) { const s = new Set(m[k].map(x => JSON.stringify(x))); for (const x of inc[k] || []) if (!s.has(JSON.stringify(x))) m[k].push(x); }
   for (const [k, v] of Object.entries(inc.explained || {})) m.explained[k] = Math.max(m.explained[k] || 0, v);
-  Object.assign(m.macros, inc.macros || {});
+  Object.assign(m.macros, inc.macros || {}); Object.assign(m.tours, inc.tours || {}); Object.assign(m.hints, inc.hints || {});
   for (const k of ['throws', 'pets', 'taps']) m.mascot[k] = Math.max(m.mascot[k] || 0, (inc.mascot || {})[k] || 0);
-  if (inc.streak && inc.streak.last >= (m.streak.last || '')) m.streak = { ...m.streak, ...inc.streak };
+  if (inc.streak) { const a = m.streak, b = inc.streak, newer = String(b.last || '') >= String(a.last || ''); m.streak = { last: newer ? b.last : a.last, count: newer ? (b.count || 0) : a.count, freeze: Math.max(a.freeze || 0, b.freeze || 0), best: Math.max(a.best || 0, b.best || 0, a.count || 0, b.count || 0) }; }
   m.badges = [...new Set([...m.badges, ...(inc.badges || [])])];
-  for (const k of ['name', 'goal', 'reminders', 'hints', 'tours', 'paused']) if (inc[k] !== undefined) m[k] = inc[k];
-  if (!m.created || (inc.created && inc.created < m.created)) m.created = inc.created || m.created;
-  memSave(); return { ok: true };
+  const ids = new Set(m.reminders.map(r => r.id)); for (const r of inc.reminders || []) if (isObj(r) && r.id && r.at && !ids.has(r.id)) { m.reminders.push({ id: r.id, at: r.at, text: String(r.text || '').slice(0, 80), fired: '' }); ids.add(r.id); }
+  if (typeof inc.name === 'string' && inc.name) m.name = inc.name.slice(0, 40);
+  if (typeof inc.goal === 'number' && inc.goal > 0) m.goal = Math.min(50, Math.round(inc.goal));
+  if (inc.created && (!m.created || inc.created < m.created)) m.created = inc.created;
+  memCache = m; memSave(); return { ok: true };
 }
 function memClear() { memCache = memDefault(); memSave(); }
 function memSummary(sinceTs = 0) { const by = {}; let n = 0; for (const e of memLoad().events) if (e.ts >= sinceTs) { n++; by[e.t] = (by[e.t] || 0) + 1; } return { count: n, byType: by }; }
@@ -57,7 +68,7 @@ function dueReminders(now, mem) {
 /** Tóm tắt hôm nay bằng lời (dùng cho lệnh "hôm nay tôi làm gì rồi"). */
 function memReport() {
   const m = memLoad(), d = new Date(memClock.now()); d.setHours(0, 0, 0, 0);
-  const s = memSummary(d.getTime()), ex = (s.byType.export || 0), fill = (s.byType.fill || 0), acts = (s.byType.action || 0);
+  const s = memSummary(d.getTime()), ex = m.events.filter(e => e.t === 'export' && e.ts >= d.getTime()).reduce((a, e) => a + (e.n || 1), 0), fill = (s.byType.fill || 0), acts = (s.byType.action || 0);
   const parts = [`Hôm nay: ${ex} ảnh đã tải`, fill ? `${fill} lần điền Canva` : '', acts ? `${acts} việc tôi làm giúp` : ''].filter(Boolean);
   const streak = m.streak.count ? ` Streak ${m.streak.count} ngày.` : '';
   const goal = m.goal ? (ex >= m.goal ? ' Đủ mục tiêu ngày rồi, thư giãn thôi.' : ` Còn ${m.goal - ex} ảnh nữa là đủ mục tiêu ${m.goal}.`) : '';

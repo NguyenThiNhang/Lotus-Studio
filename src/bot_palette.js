@@ -43,17 +43,18 @@ function openPalette() {
 }
 /* ---- macro ---- */
 let macroRec = null;   // { name, steps: [{id, slots}] } khi đang ghi
-function macroStart(name) { name = String(name || 'macro').trim().toLowerCase().replace(/\s+/g, '-').slice(0, 30) || 'macro'; macroRec = { name, steps: [] }; return name; }
+const macroName = n => viNorm(n || 'macro').replace(/\s+/g, '-').slice(0, 30) || 'macro';
+function macroStart(name) { name = macroName(name); macroRec = { name, steps: [] }; return name; }
 /** BotChat gọi sau mỗi lệnh chạy xong. Bỏ qua chính các lệnh macro để không ghi đệ quy. */
 function macroRecordStep(id, slots) { if (!macroRec || /^macro-/.test(id)) return; macroRec.steps.push({ id, slots: { ...slots } }); }
 function macroStop() { if (!macroRec) return null; const { name, steps } = macroRec; macroRec = null; if (typeof memLoad === 'function') { memLoad().macros[name] = steps; memSave(); } return name; }
 function macroList() { return typeof memLoad === 'function' ? Object.keys(memLoad().macros || {}) : []; }
 /** Chạy lại macro: runner mặc định là phiên chat của trang (bỏ qua xác nhận cho việc thường; việc phá hoại bị bỏ qua, không tự chạy). */
 async function macroRun(name, runner) {
-  const steps = (typeof memLoad === 'function' ? memLoad().macros[name] : null); if (!steps) return 0;
+  name = macroName(name); const steps = (typeof memLoad === 'function' ? memLoad().macros[name] : null); if (!steps) return 0;
   const chat = runner || (typeof botChatGet === 'function' ? botChatGet() : null); if (!chat) return 0;
   const intents = typeof BOT_INTENTS !== 'undefined' ? BOT_INTENTS : []; let n = 0;
-  for (const st of steps) { const it = intents.find(i => i.id === st.id); if (!it) continue; const a = typeof BOT_ACTIONS !== 'undefined' ? BOT_ACTIONS[it.action] : null; if (a && a.destructive) continue; await chat.run(it, st.slots, true); n++; }
+  for (const st of steps) { const it = intents.find(i => i.id === st.id); if (!it) continue; const a = typeof BOT_ACTIONS !== 'undefined' ? BOT_ACTIONS[it.action] : null; if (a && a.destructive) continue; if ((it.required || []).some(k => (st.slots || {})[k] === undefined)) continue; await chat.run(it, st.slots || {}, true); n++; }
   if (typeof memLog === 'function') memLog('macro', { name, n });
   return n;
 }

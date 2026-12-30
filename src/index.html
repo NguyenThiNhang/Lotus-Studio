@@ -177,6 +177,8 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16p
 /* tạm dừng: bot đứng im; ẩn 24 giờ: không thấy linh vật, nút, chấm */
 body.botPaused .botMascot *, body.botPaused .botFab *, body.botPaused .botHint { animation:none !important; transition:none !important; }
 body.botHidden .botFab, body.botHidden #botMascot, body.botHidden .botHint { display:none !important; }
+.botRecall { position:fixed; right:12px; bottom:12px; z-index:60; display:none; width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--cream); cursor:pointer; box-shadow:0 4px 14px rgba(1,30,70,.18); align-items:center; justify-content:center; opacity:.85; transition:opacity .18s ease-out, transform .18s ease-out; }
+.botRecall:hover { opacity:1; transform:translateY(-1px); } body.botHidden .botRecall { display:flex; }
 @media (prefers-reduced-motion: reduce) { .botPanel, .botMsg, .botPalette, .botPaletteBack, .botTourCard, .botHint { animation:none; } .botSpot, .botTourCard, .botHint, .chip, .botTab, .botInput { transition:none; } .botChat { scroll-behavior:auto; } }
 @media (max-width:600px) { .botPanel { right:0; left:0; bottom:0; width:auto; max-height:min(82vh, 100dvh); border-radius:18px 18px 0 0; border-bottom:0; padding-bottom:max(12px, env(safe-area-inset-bottom)); } .botFab span { display:none; } .botFab { padding:6px; } .botChat { max-height:46vh; } .botPaletteWrap { padding-top:8px; } }
 @media (min-width:900px) { .editorWrap { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; } }

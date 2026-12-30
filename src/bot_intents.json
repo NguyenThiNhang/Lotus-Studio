@@ -1,809 +1,811 @@
 [
- {
-  "id": "set-market",
-  "examples": [
-   "đổi sang US",
-   "chuyển sang UK",
-   "thị trường US",
-   "sang Mỹ"
-  ],
-  "patterns": [
-   "(doi|chuyen|sang|chon|dung|bat|lam|chinh|set|ve)\\b.*\\b(thi truong|market|uk|us|my|anh quoc|chau au|eu|hoa ky)\\b",
-   "^(uk|us)$",
-   "^thi truong( \\w+)?$"
-  ],
-  "action": "set-market",
-  "slots": [
-   "market"
-  ],
-  "required": [
-   "market"
-  ],
-  "help": "market-la-gi"
- },
- {
-  "id": "set-format",
-  "examples": [
-   "đổi khổ 9:16",
-   "khổ vuông",
-   "tỉ lệ 4:5",
-   "chuyển sang story"
-  ],
-  "patterns": [
-   "\\b(kho|ty le|ti le|format|khung)\\b.*\\b(9:16|1:1|4:5|vuong|doc|story|stories|reels|square)\\b",
-   "^(9:16|1:1|4:5)$",
-   "^(doi|chuyen|sang)\\s+(story|reels|vuong)$"
-  ],
-  "action": "set-format",
-  "slots": [
-   "format"
-  ],
-  "required": [
-   "format"
-  ],
-  "help": "format-kho"
- },
- {
-  "id": "set-theme",
-  "examples": [
-   "đổi tông màu Lotus kem",
-   "bảng màu Valentine",
-   "dùng tông navy"
-  ],
-  "patterns": [
-   "\\b(tong mau|bang mau|mau nen|theme|tong)\\s+(?<q>.+)$"
-  ],
-  "action": "set-theme",
-  "slots": [
-   "q"
-  ],
-  "required": [
-   "q"
-  ],
-  "help": "theme-tong-mau"
- },
- {
-  "id": "random",
-  "examples": [
-   "mẫu ngẫu nhiên",
-   "đổi mẫu khác",
-   "xúc xắc",
-   "random"
-  ],
-  "patterns": [
-   "\\b(ngau nhien|bat ky|random|xuc xac)\\b",
-   "^(doi|chon|lay|cho)\\s+(mot\\s+)?mau\\s+(khac|moi|nua)$"
-  ],
-  "action": "random",
-  "slots": [],
-  "required": [],
-  "help": "templates-ngau-nhien"
- },
- {
-  "id": "open-section",
-  "examples": [
-   "mở mục chữ",
-   "vào mục che mặt bé",
-   "đến phần logo",
-   "xem mục màu và ánh sáng"
-  ],
-  "patterns": [
-   "^(mo|vao|den|chuyen den|xem|cho toi xem|mo ra)\\s+(muc|phan|nhom|tab|o)\\s+(?<q>.+)$",
-   "^(muc|phan)\\s+(?<q>.+)$"
-  ],
-  "action": "open-section",
-  "slots": [
-   "section"
-  ],
-  "required": [
-   "section"
-  ],
-  "help": "editor-sections"
- },
- {
-  "id": "toggle-wa",
-  "examples": [
-   "tắt WhatsApp",
-   "bật WhatsApp lên",
-   "ẩn số WhatsApp",
-   "hiện số điện thoại"
-  ],
-  "patterns": [
-   "\\b(bat|tat|an|hien|mo|bo)\\b.*\\b(whatsapp|so dien thoai|so dt|so wa)\\b",
-   "\\b(whatsapp|so dien thoai)\\b.*\\b(bat|tat|len|di|on|off|an|hien)\\b"
-  ],
-  "action": "toggle-wa",
-  "slots": [
-   "toggle"
-  ],
-  "required": [
-   "toggle"
-  ],
-  "help": "wa-tat-bat"
- },
- {
-  "id": "toggle-footer",
-  "examples": [
-   "tắt chữ chân",
-   "bật chữ chân",
-   "ẩn dòng Lotus Smock Factory dưới cùng"
-  ],
-  "patterns": [
-   "\\b(bat|tat|an|hien|bo)\\b.*\\b(chu chan|footer|dong duoi cung|dong chan)\\b"
-  ],
-  "action": "toggle-footer",
-  "slots": [
-   "toggle"
-  ],
-  "required": [
-   "toggle"
-  ],
-  "help": "text-chu-chan"
- },
- {
-  "id": "set-logo",
-  "examples": [
-   "logo trắng",
-   "chọn logo navy",
-   "đổi logo sang vàng",
-   "dùng logo hồng"
-  ],
-  "patterns": [
-   "\\blogo\\b.*\\b(hong|pink|navy|xanh|vang|gold|trang|white)\\b",
-   "\\b(hong|pink|navy|vang|gold|trang|white)\\b.*\\blogo\\b"
-  ],
-  "action": "set-logo",
-  "slots": [
-   "logo"
-  ],
-  "required": [
-   "logo"
-  ],
-  "help": "logo-chon-ban"
- },
- {
-  "id": "export-many",
-  "examples": [
-   "tải 5 ảnh UK mẫu Q&A",
-   "xuất hết ảnh",
-   "áp dụng cho cả loạt",
-   "tải tất cả ảnh"
-  ],
-  "patterns": [
-   "^(tai|xuat|luu|ap dung|lam)\\s+(?:(?:het|tat ca|ca|toan bo|cho ca|cho tat ca|cho)\\s+)?(?:\\d+\\s+)?(?:anh|hinh|tam|buc|loat|lo)(?:\\s+(?!mau|loat|theo|voi)\\w+)*(?:\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+))?$"
-  ],
-  "action": "export-many",
-  "slots": [
-   "n",
-   "market",
-   "q"
-  ],
-  "required": [],
-  "help": "export-ca-loat"
- },
- {
-  "id": "export-one",
-  "examples": [
-   "tải ảnh này",
-   "lưu ảnh",
-   "tải về",
-   "xuất ảnh đang xem"
-  ],
-  "patterns": [
-   "^(tai|luu|xuat|download)(\\s+(anh|hinh)(\\s+nay|\\s+dang xem)?|\\s+ve|\\s+xuong)?$"
-  ],
-  "action": "export-one",
-  "slots": [],
-  "required": [],
-  "help": "export-mot"
- },
- {
-  "id": "export-pptx",
-  "examples": [
-   "tải PPTX",
-   "xuất file nhiều lớp",
-   "lấy file powerpoint"
-  ],
-  "patterns": [
-   "\\b(pptx|powerpoint|nhieu lop)\\b"
-  ],
-  "action": "export-pptx",
-  "slots": [],
-  "required": [],
-  "help": "pptx-tai"
- },
- {
-  "id": "fill-canva",
-  "examples": [
-   "điền vào Canva",
-   "nhờ bot điền Canva",
-   "chèn vào thiết kế Canva",
-   "gửi vào canva"
-  ],
-  "patterns": [
-   "\\b(dien|fill|chen|day|gui|dua)\\b.*\\bcanva\\b",
-   "\\bnho (lotus )?bot\\b"
-  ],
-  "action": "fill-canva",
-  "slots": [],
-  "required": [],
-  "help": "fill-cach-dung"
- },
- {
-  "id": "search-template",
-  "examples": [
-   "tìm mẫu có chữ sketch",
-   "lọc mẫu MOQ",
-   "tìm trang có chữ feedback"
-  ],
-  "patterns": [
-   "^(tim|loc|kiem|search)\\s+(?:mau|trang|template)?\\s*(?:co chu|co|voi chu|chu|ve)?\\s*(?<q>.+)$"
-  ],
-  "action": "search-template",
-  "slots": [
-   "q"
-  ],
-  "required": [
-   "q"
-  ],
-  "help": "canva-tim-chu"
- },
- {
-  "id": "set-series",
-  "examples": [
-   "mở loạt Q&A",
-   "chọn loạt How to order",
-   "xem series Teaser",
-   "loạt Full image"
-  ],
-  "patterns": [
-   "^(?:mo|chon|loc|xem|vao|lay)?\\s*(?:loat|series|loat bai)\\s+(?<q>.+)$"
-  ],
-  "action": "set-series",
-  "slots": [
-   "series"
-  ],
-  "required": [
-   "series"
-  ],
-  "help": "canva-loc-loat"
- },
- {
-  "id": "clear-photos",
-  "examples": [
-   "xoá hết ảnh",
-   "bỏ tất cả ảnh",
-   "dọn sạch ảnh đã chọn"
-  ],
-  "patterns": [
-   "\\b(xoa|bo|don|clear)\\s+(het|tat ca|sach|toan bo)\\s*(anh|hinh)?\\b",
-   "\\b(xoa|bo)\\s+(anh|hinh)\\s+(het|tat ca|di het)"
-  ],
-  "action": "clear-photos",
-  "slots": [],
-  "required": [],
-  "help": "photos-xoa",
-  "destructive": true
- },
- {
-  "id": "add-cover",
-  "examples": [
-   "thêm miếng che",
-   "che mặt bé",
-   "thêm che mặt"
-  ],
-  "patterns": [
-   "\\b(them|tao|dat)\\s+(mieng\\s+)?che\\b",
-   "^che mat( be)?$"
-  ],
-  "action": "add-cover",
-  "slots": [],
-  "required": [],
-  "help": "cover-che-mat"
- },
- {
-  "id": "undo",
-  "examples": [
-   "hoàn tác",
-   "quay lại bước trước",
-   "undo"
-  ],
-  "patterns": [
-   "^(hoan tac|undo|quay lai buoc truoc|lui lai)$"
-  ],
-  "action": "undo",
-  "slots": [],
-  "required": [],
-  "help": "undo-redo"
- },
- {
-  "id": "redo",
-  "examples": [
-   "làm lại",
-   "redo",
-   "tiến lại"
-  ],
-  "patterns": [
-   "^(lam lai|redo|tien lai)$"
-  ],
-  "action": "redo",
-  "slots": [],
-  "required": [],
-  "help": "undo-redo"
- },
- {
-  "id": "copy-image",
-  "examples": [
-   "chép ảnh",
-   "copy ảnh vào clipboard",
-   "sao chép ảnh"
-  ],
-  "patterns": [
-   "\\b(chep|copy|sao chep)\\s+(anh|hinh)\\b"
-  ],
-  "action": "copy-image",
-  "slots": [],
-  "required": [],
-  "help": "copy-image"
- },
- {
-  "id": "go-back",
-  "examples": [
-   "về dãy ảnh",
-   "quay về bước 1",
-   "thoát trình sửa",
-   "về danh sách ảnh"
-  ],
-  "patterns": [
-   "\\b(ve|quay ve|tro ve|thoat)\\b.*\\b(day anh|buoc 1|danh sach|trinh sua)\\b",
-   "^(thoat|quay ve|ve)$"
-  ],
-  "action": "go-back",
-  "slots": [],
-  "required": [],
-  "help": "photos-quay-lai"
- },
- {
-  "id": "show-keys",
-  "examples": [
-   "phím tắt",
-   "mở bảng phím tắt",
-   "có phím tắt gì"
-  ],
-  "patterns": [
-   "\\bphim tat\\b",
-   "\\bshortcut"
-  ],
-  "action": "show-keys",
-  "slots": [],
-  "required": [],
-  "help": "keys-danh-sach",
-  "question": true
- },
- {
-  "id": "open-palette",
-  "examples": [
-   "mở bảng lệnh",
-   "ctrl k",
-   "bảng lệnh nhanh"
-  ],
-  "patterns": [
-   "\\b(bang lenh|palette|ctrl k|command)\\b"
-  ],
-  "action": "open-palette",
-  "slots": [],
-  "required": [],
-  "help": "bot-palette"
- },
- {
-  "id": "list-commands",
-  "examples": [
-   "lệnh",
-   "danh sách lệnh",
-   "bạn làm được gì",
-   "giúp gì được"
-  ],
-  "patterns": [
-   "^(lenh|cac lenh|danh sach lenh|help|menu|giup)$",
-   "\\b(lam duoc gi|lam gi duoc|giup gi|lam duoc nhung gi|biet lam gi)\\b"
-  ],
-  "action": "list-commands",
-  "slots": [],
-  "required": [],
-  "help": "bot-danh-sach-lenh",
-  "question": true
- },
- {
-  "id": "start-tour",
-  "examples": [
-   "bắt đầu tour",
-   "chỉ tôi xem từ đầu",
-   "hướng dẫn từng bước",
-   "tour lần đầu"
-  ],
-  "patterns": [
-   "\\b(tour|dan duong|chi toi xem|tung buoc tu dau|huong dan tu dau)\\b"
-  ],
-  "action": "start-tour",
-  "slots": [
-   "q"
-  ],
-  "required": [],
-  "help": "bot-tour"
- },
- {
-  "id": "open-help",
-  "examples": [
-   "hướng dẫn về logo",
-   "giải thích mục chữ",
-   "cách dùng che mặt"
-  ],
-  "patterns": [
-   "^(huong dan|giai thich|chi dan|cach dung|cach)\\s+(?:ve|muc|phan|cho)?\\s*(?<q>.+)$"
-  ],
-  "action": "open-help",
-  "slots": [
-   "q"
-  ],
-  "required": [
-   "q"
-  ],
-  "help": "bot-cach-hoi",
-  "question": true
- },
- {
-  "id": "mem-export",
-  "examples": [
-   "xuất trí nhớ",
-   "sao lưu trí nhớ",
-   "tải file trí nhớ",
-   "backup"
-  ],
-  "patterns": [
-   "\\b(xuat|sao luu|backup|luu)\\b.*\\b(tri nho|bo nho|memory)\\b",
-   "^backup$"
-  ],
-  "action": "mem-export",
-  "slots": [],
-  "required": [],
-  "help": "bot-xuat-tri-nho"
- },
- {
-  "id": "mem-import",
-  "examples": [
-   "nhập trí nhớ",
-   "khôi phục trí nhớ",
-   "import memory"
-  ],
-  "patterns": [
-   "\\b(nhap|khoi phuc|import|tai len)\\b.*\\b(tri nho|bo nho|memory)\\b"
-  ],
-  "action": "mem-import",
-  "slots": [],
-  "required": [],
-  "help": "bot-nhap-tri-nho"
- },
- {
-  "id": "mem-clear",
-  "examples": [
-   "xoá trí nhớ",
-   "quên hết đi",
-   "reset bot"
-  ],
-  "patterns": [
-   "\\b(xoa|quen|reset|don)\\b.*\\b(tri nho|bo nho|memory|het)\\b",
-   "^reset bot$"
-  ],
-  "action": "mem-clear",
-  "slots": [],
-  "required": [],
-  "help": "bot-xoa-tri-nho",
-  "destructive": true
- },
- {
-  "id": "add-reminder",
-  "examples": [
-   "nhắc tôi 9:00 đăng bài UK",
-   "nhắc lúc 14h kiểm tra inbox",
-   "đặt nhắc 8:30"
-  ],
-  "patterns": [
-   "\\b(nhac|dat nhac|bao thuc|remind)\\b(?:\\s+(?:toi|minh|em))?(?:\\s+(?:luc|vao|hoi))?\\s+(?<time>\\d{1,2}[:h]\\d{0,2})\\s*(?<q>.*)$"
-  ],
-  "action": "add-reminder",
-  "slots": [
-   "time",
-   "q"
-  ],
-  "required": [
-   "time"
-  ],
-  "help": "bot-nhac-viec"
- },
- {
-  "id": "set-goal",
-  "examples": [
-   "mục tiêu 5 ảnh một ngày",
-   "đặt mục tiêu ngày 4",
-   "goal 3"
-  ],
-  "patterns": [
-   "\\b(muc tieu|goal|chi tieu)\\b.*?(?<n>\\d{1,2})"
-  ],
-  "action": "set-goal",
-  "slots": [
-   "n"
-  ],
-  "required": [
-   "n"
-  ],
-  "help": "bot-muc-tieu-ngay"
- },
- {
-  "id": "show-badges",
-  "examples": [
-   "huy hiệu",
-   "xem thành tích",
-   "badge của tôi"
-  ],
-  "patterns": [
-   "\\b(huy hieu|thanh tich|badge|achievement)\\b"
-  ],
-  "action": "show-badges",
-  "slots": [],
-  "required": [],
-  "help": "bot-huy-hieu",
-  "question": true
- },
- {
-  "id": "today-report",
-  "examples": [
-   "hôm nay tôi làm gì rồi",
-   "báo cáo hôm nay",
-   "tôi đã làm gì",
-   "lịch sử"
-  ],
-  "patterns": [
-   "\\b(lam gi roi|da lam gi|bao cao|tong ket|lich su|nhat ky|hom nay)\\b",
-   "\\b(luc toi vang|di vang)\\b"
-  ],
-  "action": "today-report",
-  "slots": [],
-  "required": [],
-  "help": "bot-di-vang",
-  "question": true
- },
- {
-  "id": "macro-start",
-  "examples": [
-   "ghi macro buổi sáng",
-   "bắt đầu ghi macro",
-   "record macro uk"
-  ],
-  "patterns": [
-   "\\b(ghi|bat dau ghi|record|thu)\\s+macro\\b\\s*(?<q>.*)$"
-  ],
-  "action": "macro-start",
-  "slots": [
-   "q"
-  ],
-  "required": [],
-  "help": "bot-macro"
- },
- {
-  "id": "macro-stop",
-  "examples": [
-   "dừng macro",
-   "dừng ghi",
-   "stop macro"
-  ],
-  "patterns": [
-   "\\b(dung|ngung|stop|ket thuc)\\s+(ghi\\s+)?(macro|ghi)\\b"
-  ],
-  "action": "macro-stop",
-  "slots": [],
-  "required": [],
-  "help": "bot-macro"
- },
- {
-  "id": "macro-run",
-  "examples": [
-   "chạy macro buổi sáng",
-   "run macro uk",
-   "phát lại macro"
-  ],
-  "patterns": [
-   "\\b(chay|run|phat lai|play)\\s+macro\\s+(?<q>.+)$"
-  ],
-  "action": "macro-run",
-  "slots": [
-   "q"
-  ],
-  "required": [
-   "q"
-  ],
-  "help": "bot-macro"
- },
- {
-  "id": "macro-list",
-  "examples": [
-   "danh sách macro",
-   "có macro nào",
-   "macro"
-  ],
-  "patterns": [
-   "^(danh sach\\s+)?macro(s| cua toi| nao)?$",
-   "\\bmacro nao\\b"
-  ],
-  "action": "macro-list",
-  "slots": [],
-  "required": [],
-  "help": "bot-macro",
-  "question": true
- },
- {
-  "id": "toggle-pause",
-  "examples": [
-   "tạm dừng chuyển động",
-   "đứng yên",
-   "tiếp tục nhúc nhích",
-   "bớt chuyển động"
-  ],
-  "patterns": [
-   "\\b(tam dung|dung yen|dung lai|bot chuyen dong|giam chuyen dong|tiep tuc|pause)\\b"
-  ],
-  "action": "toggle-pause",
-  "slots": [],
-  "required": [],
-  "help": "bot-tam-dung"
- },
- {
-  "id": "hide-bot",
-  "examples": [
-   "ẩn bot",
-   "ẩn Lotus Bot 24 giờ",
-   "biến đi",
-   "tắt bot"
-  ],
-  "patterns": [
-   "\\b(an|tat|giau|cat)\\s+(lotus\\s+)?bot\\b",
-   "^(bien di|di cho khac|an di)$"
-  ],
-  "action": "hide-bot",
-  "slots": [],
-  "required": [],
-  "help": "bot-an"
- },
- {
-  "id": "show-bot",
-  "examples": [
-   "hiện bot",
-   "gọi Lotus Bot ra",
-   "quay lại đi"
-  ],
-  "patterns": [
-   "\\b(hien|goi|cho)\\s+(lotus\\s+)?bot\\b(\\s+ra)?",
-   "^quay lai di$"
-  ],
-  "action": "show-bot",
-  "slots": [],
-  "required": [],
-  "help": "bot-an"
- },
- {
-  "id": "open-video",
-  "examples": [
-   "mở trang video",
-   "tạo video",
-   "làm reels"
-  ],
-  "patterns": [
-   "\\b(tao|mo|lam|sang)\\s+(trang\\s+)?(video|reels|tiktok)\\b"
-  ],
-  "action": "open-video",
-  "slots": [],
-  "required": [],
-  "help": "video-trang"
- },
- {
-  "id": "set-wa",
-  "examples": [
-   "số WhatsApp của tôi là +84 912 345 678",
-   "đặt số +84912345678",
-   "số của tôi +84..."
-  ],
-  "patterns": [
-   "\\b(so|whatsapp|sdt|dien thoai)\\b.*?(?<phone>\\+?\\d[\\d .-]{7,}\\d)"
-  ],
-  "action": "set-wa",
-  "slots": [
-   "phone"
-  ],
-  "required": [
-   "phone"
-  ],
-  "help": "wa-nhap"
- },
- {
-  "id": "set-name",
-  "examples": [
-   "tên tôi là Hạnh",
-   "gọi tôi là Linh",
-   "tôi tên Trang"
-  ],
-  "patterns": [
-   "^(ten toi la|goi toi la|toi ten la|toi ten|ten toi|minh la|toi la)\\s+(?<q>.+)$"
-  ],
-  "action": "set-name",
-  "slots": [
-   "q"
-  ],
-  "required": [
-   "q"
-  ],
-  "help": "wa-nhap"
- },
- {
-  "id": "greet",
-  "examples": [
-   "chào",
-   "hello",
-   "hi bot",
-   "chào buổi sáng"
-  ],
-  "patterns": [
-   "^(chao|hello|hi|hey|alo|xin chao|chao buoi sang|chao bot|chao lotus bot)( bot| ban| lotus bot)?!?$"
-  ],
-  "action": "greet",
-  "slots": [],
-  "required": [],
-  "help": "bot-la-ai"
- },
- {
-  "id": "thanks",
-  "examples": [
-   "cảm ơn",
-   "thanks",
-   "cám ơn bot"
-  ],
-  "patterns": [
-   "^(cam on|cam on bot|thanks|thank you|tks|cam on nhe|cam on nhieu)!?$"
-  ],
-  "action": "thanks",
-  "slots": [],
-  "required": [],
-  "help": null
- },
- {
-  "id": "tease",
-  "examples": [
-   "trêu tôi đi",
-   "kể chuyện cười",
-   "nói gì vui đi",
-   "cà khịa đi"
-  ],
-  "patterns": [
-   "\\b(treu|ca khia|chuyen cuoi|noi gi vui|choc)\\b"
-  ],
-  "action": "tease",
-  "slots": [],
-  "required": [],
-  "help": "bot-tuong-tac"
- },
- {
-  "id": "who",
-  "examples": [
-   "bạn là ai",
-   "bot là gì",
-   "giới thiệu bản thân"
-  ],
-  "patterns": [
-   "\\b(ban la ai|bot la ai|bot la gi|may la ai|gioi thieu (ban than|minh))\\b"
-  ],
-  "action": "doc:bot-la-ai",
-  "slots": [],
-  "required": [],
-  "help": "bot-la-ai",
-  "question": true
- }
+  {
+    "id": "set-market",
+    "examples": [
+      "đổi sang US",
+      "chuyển sang UK",
+      "thị trường US",
+      "sang Mỹ"
+    ],
+    "patterns": [
+      "(doi|chuyen|sang|chon|dung|bat|lam|chinh|set|ve)\\b.*\\b(thi truong|market|uk|us|my|anh quoc|chau au|eu|hoa ky)\\b",
+      "^(uk|us)$",
+      "^thi truong( \\w+)?$"
+    ],
+    "action": "set-market",
+    "slots": [
+      "market"
+    ],
+    "required": [
+      "market"
+    ],
+    "help": "market-la-gi"
+  },
+  {
+    "id": "set-format",
+    "examples": [
+      "đổi khổ 9:16",
+      "khổ vuông",
+      "tỉ lệ 4:5",
+      "chuyển sang story"
+    ],
+    "patterns": [
+      "\\b(kho|ty le|ti le|format|khung)\\b.*\\b(9:16|1:1|4:5|vuong|doc|story|stories|reels|square)\\b",
+      "^(9:16|1:1|4:5)$",
+      "^(doi|chuyen|sang)\\s+(story|reels|vuong)$"
+    ],
+    "action": "set-format",
+    "slots": [
+      "format"
+    ],
+    "required": [
+      "format"
+    ],
+    "help": "format-kho"
+  },
+  {
+    "id": "set-theme",
+    "examples": [
+      "đổi tông màu Lotus kem",
+      "bảng màu Valentine",
+      "dùng tông navy"
+    ],
+    "patterns": [
+      "\\b(tong mau|bang mau|mau nen|theme|tong)\\s+(?<q>.+)$"
+    ],
+    "action": "set-theme",
+    "slots": [
+      "q"
+    ],
+    "required": [
+      "q"
+    ],
+    "help": "theme-tong-mau"
+  },
+  {
+    "id": "random",
+    "examples": [
+      "mẫu ngẫu nhiên",
+      "đổi mẫu khác",
+      "xúc xắc",
+      "random"
+    ],
+    "patterns": [
+      "\\b(ngau nhien|bat ky|random|xuc xac)\\b",
+      "^(doi|chon|lay|cho)\\s+(mot\\s+)?mau\\s+(khac|moi|nua)$"
+    ],
+    "action": "random",
+    "slots": [],
+    "required": [],
+    "help": "templates-ngau-nhien"
+  },
+  {
+    "id": "open-section",
+    "examples": [
+      "mở mục chữ",
+      "vào mục che mặt bé",
+      "đến phần logo",
+      "xem mục màu và ánh sáng"
+    ],
+    "patterns": [
+      "^(mo|vao|den|chuyen den|xem|cho toi xem|mo ra)\\s+(muc|phan|nhom|tab|o)\\s+(?<q>.+)$",
+      "^(muc|phan)\\s+(?<q>.+)$"
+    ],
+    "action": "open-section",
+    "slots": [
+      "section"
+    ],
+    "required": [
+      "section"
+    ],
+    "help": "editor-sections"
+  },
+  {
+    "id": "toggle-wa",
+    "examples": [
+      "tắt WhatsApp",
+      "bật WhatsApp lên",
+      "ẩn số WhatsApp",
+      "hiện số điện thoại"
+    ],
+    "patterns": [
+      "\\b(bat|tat|an|hien|mo|bo)\\b.*\\b(whatsapp|so dien thoai|so dt|so wa)\\b",
+      "\\b(whatsapp|so dien thoai)\\b.*\\b(bat|tat|len|di|on|off|an|hien)\\b"
+    ],
+    "action": "toggle-wa",
+    "slots": [
+      "toggle"
+    ],
+    "required": [
+      "toggle"
+    ],
+    "help": "wa-tat-bat"
+  },
+  {
+    "id": "toggle-footer",
+    "examples": [
+      "tắt chữ chân",
+      "bật chữ chân",
+      "ẩn dòng Lotus Smock Factory dưới cùng"
+    ],
+    "patterns": [
+      "\\b(bat|tat|an|hien|bo)\\b.*\\b(chu chan|footer|dong duoi cung|dong chan)\\b"
+    ],
+    "action": "toggle-footer",
+    "slots": [
+      "toggle"
+    ],
+    "required": [
+      "toggle"
+    ],
+    "help": "text-chu-chan"
+  },
+  {
+    "id": "set-logo",
+    "examples": [
+      "logo trắng",
+      "chọn logo navy",
+      "đổi logo sang vàng",
+      "dùng logo hồng"
+    ],
+    "patterns": [
+      "\\blogo\\b.*\\b(hong|pink|navy|xanh|vang|gold|trang|white)\\b",
+      "\\b(hong|pink|navy|vang|gold|trang|white)\\b.*\\blogo\\b"
+    ],
+    "action": "set-logo",
+    "slots": [
+      "logo"
+    ],
+    "required": [
+      "logo"
+    ],
+    "help": "logo-chon-ban"
+  },
+  {
+    "id": "export-many",
+    "examples": [
+      "tải 5 ảnh UK mẫu Q&A",
+      "xuất hết ảnh",
+      "áp dụng cho cả loạt",
+      "tải tất cả ảnh"
+    ],
+    "patterns": [
+      "^(tai|xuat|luu|ap dung|lam)\\s+(?:(?:het|tat ca|ca|toan bo|cho ca|cho tat ca|cho)\\s+(?:\\d+\\s+)?|\\d+\\s+)(?:anh|hinh|tam|buc|loat|lo)(?:\\s+(?!mau|loat|theo|voi)\\w+)*(?:\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+))?$",
+      "^(tai|xuat|luu)\\s+(?:anh|hinh)(?:\\s+(?!mau|loat|theo|voi)\\w+)*\\s+(?:mau|theo mau|voi mau|loat|theo loat)\\s+(?<q>.+)$"
+    ],
+    "action": "export-many",
+    "slots": [
+      "n",
+      "market",
+      "q"
+    ],
+    "required": [],
+    "help": "export-ca-loat"
+  },
+  {
+    "id": "export-one",
+    "examples": [
+      "tải ảnh này",
+      "lưu ảnh",
+      "tải về",
+      "xuất ảnh đang xem"
+    ],
+    "patterns": [
+      "^(tai|luu|xuat|download)(\\s+(anh|hinh)(\\s+nay|\\s+dang xem)?|\\s+ve|\\s+xuong)?$"
+    ],
+    "action": "export-one",
+    "slots": [],
+    "required": [],
+    "help": "export-mot"
+  },
+  {
+    "id": "export-pptx",
+    "examples": [
+      "tải PPTX",
+      "xuất file nhiều lớp",
+      "lấy file powerpoint"
+    ],
+    "patterns": [
+      "\\b(pptx|powerpoint|nhieu lop)\\b"
+    ],
+    "action": "export-pptx",
+    "slots": [],
+    "required": [],
+    "help": "pptx-tai"
+  },
+  {
+    "id": "fill-canva",
+    "examples": [
+      "điền vào Canva",
+      "nhờ bot điền Canva",
+      "chèn vào thiết kế Canva",
+      "gửi vào canva"
+    ],
+    "patterns": [
+      "\\b(dien|fill|chen|day|gui|dua)\\b.*\\bcanva\\b",
+      "\\bnho (lotus )?bot\\b"
+    ],
+    "action": "fill-canva",
+    "slots": [],
+    "required": [],
+    "help": "fill-cach-dung"
+  },
+  {
+    "id": "search-template",
+    "examples": [
+      "tìm mẫu có chữ sketch",
+      "lọc mẫu MOQ",
+      "tìm trang có chữ feedback"
+    ],
+    "patterns": [
+      "^(tim|loc|kiem|search)\\s+(?:mau|trang|template)?\\s*(?:co chu|co|voi chu|chu|ve)?\\s*(?<q>.+)$"
+    ],
+    "action": "search-template",
+    "slots": [
+      "q"
+    ],
+    "required": [
+      "q"
+    ],
+    "help": "canva-tim-chu"
+  },
+  {
+    "id": "set-series",
+    "examples": [
+      "mở loạt Q&A",
+      "chọn loạt How to order",
+      "xem series Teaser",
+      "loạt Full image"
+    ],
+    "patterns": [
+      "^(?:mo|chon|loc|xem|vao|lay)?\\s*(?:loat|series|loat bai)\\s+(?<q>.+)$"
+    ],
+    "action": "set-series",
+    "slots": [
+      "series"
+    ],
+    "required": [
+      "series"
+    ],
+    "help": "canva-loc-loat"
+  },
+  {
+    "id": "clear-photos",
+    "examples": [
+      "xoá hết ảnh",
+      "bỏ tất cả ảnh",
+      "dọn sạch ảnh đã chọn"
+    ],
+    "patterns": [
+      "\\b(xoa|bo|don|clear)\\s+(het|tat ca|sach|toan bo)\\s*(anh|hinh)?\\b",
+      "\\b(xoa|bo)\\s+(anh|hinh)\\s+(het|tat ca|di het)"
+    ],
+    "action": "clear-photos",
+    "slots": [],
+    "required": [],
+    "help": "photos-xoa",
+    "destructive": true
+  },
+  {
+    "id": "add-cover",
+    "examples": [
+      "thêm miếng che",
+      "che mặt bé",
+      "thêm che mặt"
+    ],
+    "patterns": [
+      "\\b(them|tao|dat)\\s+(mieng\\s+)?che\\b",
+      "^che mat( be)?$"
+    ],
+    "action": "add-cover",
+    "slots": [],
+    "required": [],
+    "help": "cover-che-mat"
+  },
+  {
+    "id": "undo",
+    "examples": [
+      "hoàn tác",
+      "quay lại bước trước",
+      "undo"
+    ],
+    "patterns": [
+      "^(hoan tac|undo|quay lai buoc truoc|lui lai)$"
+    ],
+    "action": "undo",
+    "slots": [],
+    "required": [],
+    "help": "undo-redo"
+  },
+  {
+    "id": "redo",
+    "examples": [
+      "làm lại",
+      "redo",
+      "tiến lại"
+    ],
+    "patterns": [
+      "^(lam lai|redo|tien lai)$"
+    ],
+    "action": "redo",
+    "slots": [],
+    "required": [],
+    "help": "undo-redo"
+  },
+  {
+    "id": "copy-image",
+    "examples": [
+      "chép ảnh",
+      "copy ảnh vào clipboard",
+      "sao chép ảnh"
+    ],
+    "patterns": [
+      "\\b(chep|copy|sao chep)\\s+(anh|hinh)\\b"
+    ],
+    "action": "copy-image",
+    "slots": [],
+    "required": [],
+    "help": "copy-image"
+  },
+  {
+    "id": "go-back",
+    "examples": [
+      "về dãy ảnh",
+      "quay về bước 1",
+      "thoát trình sửa",
+      "về danh sách ảnh"
+    ],
+    "patterns": [
+      "\\b(ve|quay ve|tro ve|thoat)\\b.*\\b(day anh|buoc 1|danh sach|trinh sua)\\b",
+      "^(thoat|quay ve|ve)$"
+    ],
+    "action": "go-back",
+    "slots": [],
+    "required": [],
+    "help": "photos-quay-lai"
+  },
+  {
+    "id": "show-keys",
+    "examples": [
+      "phím tắt",
+      "mở bảng phím tắt",
+      "có phím tắt gì"
+    ],
+    "patterns": [
+      "\\bphim tat\\b",
+      "\\bshortcut"
+    ],
+    "action": "show-keys",
+    "slots": [],
+    "required": [],
+    "help": "keys-danh-sach",
+    "question": true
+  },
+  {
+    "id": "open-palette",
+    "examples": [
+      "mở bảng lệnh",
+      "ctrl k",
+      "bảng lệnh nhanh"
+    ],
+    "patterns": [
+      "\\b(bang lenh|palette|ctrl k|command)\\b"
+    ],
+    "action": "open-palette",
+    "slots": [],
+    "required": [],
+    "help": "bot-palette"
+  },
+  {
+    "id": "list-commands",
+    "examples": [
+      "lệnh",
+      "danh sách lệnh",
+      "bạn làm được gì",
+      "giúp gì được"
+    ],
+    "patterns": [
+      "^(lenh|cac lenh|danh sach lenh|help|menu|giup)$",
+      "\\b(lam duoc gi|lam gi duoc|giup gi|lam duoc nhung gi|biet lam gi)\\b"
+    ],
+    "action": "list-commands",
+    "slots": [],
+    "required": [],
+    "help": "bot-danh-sach-lenh",
+    "question": true
+  },
+  {
+    "id": "start-tour",
+    "examples": [
+      "bắt đầu tour",
+      "chỉ tôi xem từ đầu",
+      "hướng dẫn từng bước",
+      "tour lần đầu"
+    ],
+    "patterns": [
+      "\\b(tour|dan duong|chi toi xem|tung buoc tu dau|huong dan tu dau)\\b"
+    ],
+    "action": "start-tour",
+    "slots": [
+      "q"
+    ],
+    "required": [],
+    "help": "bot-tour"
+  },
+  {
+    "id": "open-help",
+    "examples": [
+      "hướng dẫn về logo",
+      "giải thích mục chữ",
+      "cách dùng che mặt"
+    ],
+    "patterns": [
+      "^(huong dan|giai thich|chi dan|cach dung|cach)\\s+(?:ve|muc|phan|cho)?\\s*(?<q>.+)$"
+    ],
+    "action": "open-help",
+    "slots": [
+      "q"
+    ],
+    "required": [
+      "q"
+    ],
+    "help": "bot-cach-hoi",
+    "question": true
+  },
+  {
+    "id": "mem-export",
+    "examples": [
+      "xuất trí nhớ",
+      "sao lưu trí nhớ",
+      "tải file trí nhớ",
+      "backup"
+    ],
+    "patterns": [
+      "\\b(xuat|sao luu|backup|luu)\\b.*\\b(tri nho|bo nho|memory)\\b",
+      "^backup$"
+    ],
+    "action": "mem-export",
+    "slots": [],
+    "required": [],
+    "help": "bot-xuat-tri-nho"
+  },
+  {
+    "id": "mem-import",
+    "examples": [
+      "nhập trí nhớ",
+      "khôi phục trí nhớ",
+      "import memory"
+    ],
+    "patterns": [
+      "\\b(nhap|khoi phuc|import|tai len)\\b.*\\b(tri nho|bo nho|memory)\\b"
+    ],
+    "action": "mem-import",
+    "slots": [],
+    "required": [],
+    "help": "bot-nhap-tri-nho"
+  },
+  {
+    "id": "mem-clear",
+    "examples": [
+      "xoá trí nhớ",
+      "quên hết đi",
+      "reset bot"
+    ],
+    "patterns": [
+      "\\b(xoa|quen|reset|don)\\b.*\\b(tri nho|bo nho|memory|het)\\b",
+      "^reset bot$"
+    ],
+    "action": "mem-clear",
+    "slots": [],
+    "required": [],
+    "help": "bot-xoa-tri-nho",
+    "destructive": true
+  },
+  {
+    "id": "add-reminder",
+    "examples": [
+      "nhắc tôi 9:00 đăng bài UK",
+      "nhắc lúc 14h kiểm tra inbox",
+      "đặt nhắc 8:30",
+      "nhắc tôi 3h chiều gửi báo cáo"
+    ],
+    "patterns": [
+      "\\b(nhac|dat nhac|bao thuc|remind)\\b(?:\\s+(?:toi|minh|em))?(?:\\s+(?:luc|vao|hoi))?\\s+(?<time>\\d{1,2}(?:[:h]\\d{0,2}|\\s*gio(?:\\s*\\d{1,2})?)?(?:\\s*(?:sang|trua|chieu|toi|dem))?)\\s*(?<q>.*)$"
+    ],
+    "action": "add-reminder",
+    "slots": [
+      "time",
+      "q"
+    ],
+    "required": [
+      "time"
+    ],
+    "help": "bot-nhac-viec"
+  },
+  {
+    "id": "set-goal",
+    "examples": [
+      "mục tiêu 5 ảnh một ngày",
+      "đặt mục tiêu ngày 4",
+      "goal 3"
+    ],
+    "patterns": [
+      "\\b(muc tieu|goal|chi tieu)\\b.*?(?<n>\\d{1,2})"
+    ],
+    "action": "set-goal",
+    "slots": [
+      "n"
+    ],
+    "required": [
+      "n"
+    ],
+    "help": "bot-muc-tieu-ngay"
+  },
+  {
+    "id": "show-badges",
+    "examples": [
+      "huy hiệu",
+      "xem thành tích",
+      "badge của tôi"
+    ],
+    "patterns": [
+      "\\b(huy hieu|thanh tich|badge|achievement)\\b"
+    ],
+    "action": "show-badges",
+    "slots": [],
+    "required": [],
+    "help": "bot-huy-hieu",
+    "question": true
+  },
+  {
+    "id": "today-report",
+    "examples": [
+      "hôm nay tôi làm gì rồi",
+      "báo cáo hôm nay",
+      "tôi đã làm gì",
+      "lịch sử"
+    ],
+    "patterns": [
+      "\\b(lam gi roi|da lam gi|bao cao|tong ket|lich su|nhat ky|hom nay)\\b",
+      "\\b(luc toi vang|di vang)\\b"
+    ],
+    "action": "today-report",
+    "slots": [],
+    "required": [],
+    "help": "bot-di-vang",
+    "question": true
+  },
+  {
+    "id": "macro-start",
+    "examples": [
+      "ghi macro buổi sáng",
+      "bắt đầu ghi macro",
+      "record macro uk"
+    ],
+    "patterns": [
+      "\\b(ghi|bat dau ghi|record|thu)\\s+macro\\b\\s*(?<q>.*)$"
+    ],
+    "action": "macro-start",
+    "slots": [
+      "q"
+    ],
+    "required": [],
+    "help": "bot-macro"
+  },
+  {
+    "id": "macro-stop",
+    "examples": [
+      "dừng macro",
+      "dừng ghi",
+      "stop macro"
+    ],
+    "patterns": [
+      "\\b(dung|ngung|stop|ket thuc)\\s+(ghi\\s+)?(macro|ghi)\\b"
+    ],
+    "action": "macro-stop",
+    "slots": [],
+    "required": [],
+    "help": "bot-macro"
+  },
+  {
+    "id": "macro-run",
+    "examples": [
+      "chạy macro buổi sáng",
+      "run macro uk",
+      "phát lại macro"
+    ],
+    "patterns": [
+      "\\b(chay|run|phat lai|play)\\s+macro\\s+(?<q>.+)$"
+    ],
+    "action": "macro-run",
+    "slots": [
+      "q"
+    ],
+    "required": [
+      "q"
+    ],
+    "help": "bot-macro"
+  },
+  {
+    "id": "macro-list",
+    "examples": [
+      "danh sách macro",
+      "có macro nào",
+      "macro"
+    ],
+    "patterns": [
+      "^(danh sach\\s+)?macro(s| cua toi| nao)?$",
+      "\\bmacro nao\\b"
+    ],
+    "action": "macro-list",
+    "slots": [],
+    "required": [],
+    "help": "bot-macro",
+    "question": true
+  },
+  {
+    "id": "toggle-pause",
+    "examples": [
+      "tạm dừng chuyển động",
+      "đứng yên",
+      "tiếp tục nhúc nhích",
+      "bớt chuyển động"
+    ],
+    "patterns": [
+      "\\b(tam dung|dung yen|dung lai|bot chuyen dong|giam chuyen dong|tiep tuc|pause)\\b"
+    ],
+    "action": "toggle-pause",
+    "slots": [],
+    "required": [],
+    "help": "bot-tam-dung"
+  },
+  {
+    "id": "hide-bot",
+    "examples": [
+      "ẩn bot",
+      "ẩn Lotus Bot 24 giờ",
+      "biến đi",
+      "tắt bot"
+    ],
+    "patterns": [
+      "\\b(an|tat|giau|cat)\\s+(lotus\\s+)?bot\\b",
+      "^(bien di|di cho khac|an di)$"
+    ],
+    "action": "hide-bot",
+    "slots": [],
+    "required": [],
+    "help": "bot-an"
+  },
+  {
+    "id": "show-bot",
+    "examples": [
+      "hiện bot",
+      "gọi Lotus Bot ra",
+      "quay lại đi"
+    ],
+    "patterns": [
+      "\\b(hien|goi|cho)\\s+(lotus\\s+)?bot\\b(\\s+ra)?",
+      "^quay lai di$"
+    ],
+    "action": "show-bot",
+    "slots": [],
+    "required": [],
+    "help": "bot-an"
+  },
+  {
+    "id": "open-video",
+    "examples": [
+      "mở trang video",
+      "tạo video",
+      "làm reels"
+    ],
+    "patterns": [
+      "\\b(tao|mo|lam|sang)\\s+(trang\\s+)?(video|reels|tiktok)\\b"
+    ],
+    "action": "open-video",
+    "slots": [],
+    "required": [],
+    "help": "video-trang"
+  },
+  {
+    "id": "set-wa",
+    "examples": [
+      "số WhatsApp của tôi là +84 912 345 678",
+      "đặt số +84912345678",
+      "số của tôi +84..."
+    ],
+    "patterns": [
+      "\\b(so|whatsapp|sdt|dien thoai)\\b.*?(?<phone>\\+?\\d[\\d .-]{7,}\\d)"
+    ],
+    "action": "set-wa",
+    "slots": [
+      "phone"
+    ],
+    "required": [
+      "phone"
+    ],
+    "help": "wa-nhap"
+  },
+  {
+    "id": "set-name",
+    "examples": [
+      "tên tôi là Hạnh",
+      "gọi tôi là Linh",
+      "tôi tên Trang"
+    ],
+    "patterns": [
+      "^(ten toi la|goi toi la|toi ten la|toi ten|ten toi|minh la|minh ten)\\s+(?<q>.+)$"
+    ],
+    "action": "set-name",
+    "slots": [
+      "q"
+    ],
+    "required": [
+      "q"
+    ],
+    "help": "wa-nhap"
+  },
+  {
+    "id": "greet",
+    "examples": [
+      "chào",
+      "hello",
+      "hi bot",
+      "chào buổi sáng"
+    ],
+    "patterns": [
+      "^(chao|hello|hi|hey|alo|xin chao|chao buoi sang|chao bot|chao lotus bot)( bot| ban| lotus bot)?!?$"
+    ],
+    "action": "greet",
+    "slots": [],
+    "required": [],
+    "help": "bot-la-ai"
+  },
+  {
+    "id": "thanks",
+    "examples": [
+      "cảm ơn",
+      "thanks",
+      "cám ơn bot"
+    ],
+    "patterns": [
+      "^(cam on|cam on bot|thanks|thank you|tks|cam on nhe|cam on nhieu)!?$"
+    ],
+    "action": "thanks",
+    "slots": [],
+    "required": [],
+    "help": null
+  },
+  {
+    "id": "tease",
+    "examples": [
+      "trêu tôi đi",
+      "kể chuyện cười",
+      "nói gì vui đi",
+      "cà khịa đi"
+    ],
+    "patterns": [
+      "\\b(treu|ca khia|chuyen cuoi|noi gi vui|choc)\\b"
+    ],
+    "action": "tease",
+    "slots": [],
+    "required": [],
+    "help": "bot-tuong-tac"
+  },
+  {
+    "id": "who",
+    "examples": [
+      "bạn là ai",
+      "bot là gì",
+      "giới thiệu bản thân"
+    ],
+    "patterns": [
+      "\\b(ban la ai|bot la ai|bot la gi|may la ai|gioi thieu (ban than|minh))\\b"
+    ],
+    "action": "doc:bot-la-ai",
+    "slots": [],
+    "required": [],
+    "help": "bot-la-ai",
+    "question": true
+  }
 ]
