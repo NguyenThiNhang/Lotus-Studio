@@ -46,6 +46,8 @@ export function loadSrc(files, names, storage = {}) {
     document, localStorage, navigator: { clipboard: null, userAgent: 'test' }, location: { href: 'http://localhost/', search: '' },
     Image: function () { return { set src(v) { this.width = this.naturalWidth = 1600; this.height = this.naturalHeight = 730; if (this.onload) setTimeout(() => this.onload()); } }; },
     URL: { createObjectURL: () => 'blob:x', revokeObjectURL: noop }, performance: { now: () => 0 }, requestAnimationFrame: f => setTimeout(f, 0),
+    Path2D: class Path2D { constructor(d) { this.d = d; this.parts = []; } addPath(p, m) { this.parts.push([p, m]); } rect() {} roundRect() {} },
+    DOMMatrix: class DOMMatrix { constructor(a) { this.a = a; } },
     LOTUS_LOGOS: { pink: 'data:,', navy: 'data:,', gold: 'data:,', white: 'data:,' }, KE_LOGO: 'data:,' };
   sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
   sandbox.window.addEventListener = noop;
