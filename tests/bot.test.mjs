@@ -19,10 +19,10 @@ test('BOT_HELP: du 14 chu de, moi chu de co title, quip (cau treu), steps 3-7 ca
 });
 test('botSvg: SVG co role=img, aria-label Lotus Bot, 4 mood cho hinh khac nhau', () => {
   const g = boot();
-  assert.deepEqual([...g.BOT_MOODS], ['happy', 'wink', 'tease', 'think', 'dizzy', 'scared', 'sleepy']);
+  assert.deepEqual([...g.BOT_MOODS], ['happy', 'wink', 'tease', 'think', 'dizzy', 'scared', 'sleepy', 'bonk']);
   const svgs = g.BOT_MOODS.map(m => g.botSvg(48, m));
   for (const s of svgs) { assert.match(s, /^<svg/); assert.match(s, /role="img"/); assert.match(s, /aria-label="Lotus Bot[^"]*"/); assert.match(s, /width="48"/); }
-  assert.equal(new Set(svgs).size, 7);
+  assert.equal(new Set(svgs).size, 8);
   assert.match(g.botSvg(32), /width="32"/);
 });
 test('botSay: khung thoai co linh vat (mood) va loi; helpButton: nut tron ? co aria-label theo chu de', () => {
@@ -164,4 +164,15 @@ test('dang tai / tac vu lau: botWorking(text) sinh 3-5 bot con dang keo thanh ta
   w.say('Sắp xong rồi'); assert.ok(textOf(w).includes('Sắp xong rồi')); assert.ok(!textOf(w).includes('Đang đóng gói'));
   assert.ok(g.BOT_WORK.length >= 5, 'co loi lam viec de doi ngau nhien'); for (const q of g.BOT_WORK) assert.doesNotMatch(q, /\$|giá|USD|GBP/i);
   w.done(); assert.equal(w.classList.added.includes('done'), true);
+});
+
+test('linh vat day du than hinh, gia 3D: co dau (botBody nghieng), than, tay, chan (botLegs), bong do, gradient; id gradient rieng moi lan ve', () => {
+  const g = boot(); const a = g.botSvg(48, 'happy'), b = g.botSvg(48, 'happy');
+  for (const c of ['class="botBody"', 'class="botLegs"', 'class="botShadow"', 'class="botArm"', 'class="botTorso"', 'Gradient id="']) assert.ok(a.includes(c), c);
+  assert.notEqual(/Gradient id="([^"]+)"/.exec(a)[1], /Gradient id="([^"]+)"/.exec(b)[1], 'id gradient khong trung giua hai ban ve');
+});
+test('mood bonk (bi go dau): mot mat tron xoe, mot mat nheo, luoi the ra, tran nhan', () => {
+  const g = boot(); const s = g.botSvg(48, 'bonk');
+  assert.ok(s.includes('class="tongue"'), 'luoi'); assert.ok(s.includes('class="pupil"'), 'con mot dong tu de liec'); assert.ok(s.includes('class="brow"'), 'tran nhan');
+  assert.match(s, /aria-label="Lotus Bot[^"]*g[õo]/);
 });

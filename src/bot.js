@@ -3,37 +3,61 @@
    title, quip (câu trêu nhẹ mở đầu, vui vẻ, không bao giờ chê sale/khách/sản phẩm, không nhắc giá) và steps (từng bước, một câu một).
    helpButton(topic) là nút "?" đặt cạnh từng mục; botPanel(topic) là hộp hướng dẫn; botFab() là nút nổi "Hỏi Lotus Bot". */
 
-const BOT_MOODS = ['happy', 'wink', 'tease', 'think', 'dizzy', 'scared', 'sleepy'];
-/** Linh vật: hoa sen hồng 5 cánh, mặt navy, má hồng. mood đổi mắt/miệng: happy (cười), wink (nháy), tease (nhướn mày), think (nhìn lên, tay cằm). */
+const BOT_MOODS = ['happy', 'wink', 'tease', 'think', 'dizzy', 'scared', 'sleepy', 'bonk'];
+let botSvgN = 0;
+/** Linh vật Lotus Bot đầy đủ thân hình, vẽ "giả 3D" (gradient, bóng đổ, vệt sáng): đầu là bông sen hồng 5 cánh với mặt kem,
+    cổ, thân áo navy thắt đai vàng, hai tay, hai chân giày hồng, bóng dưới chân. Nhóm class="botBody" (đầu + thân trên) nghiêng né chuột,
+    class="pupil" liếc theo chuột. mood đổi mắt/miệng: happy, wink, tease (nhướn mày), think, dizzy (mắt xoáy), scared (mắt tròn xoe),
+    sleepy (lim dim), bonk (bị gõ đầu: một mắt trợn, một mắt nheo, trán nhăn, lưỡi thè). Mỗi lần vẽ dùng id gradient riêng. */
 function botSvg(size = 48, mood = 'happy') {
-  const m = BOT_MOODS.includes(mood) ? mood : 'happy';
-  const label = { happy: 'Lotus Bot đang cười', wink: 'Lotus Bot nháy mắt', tease: 'Lotus Bot trêu', think: 'Lotus Bot đang nghĩ', dizzy: 'Lotus Bot choáng váng', scared: 'Lotus Bot sợ', sleepy: 'Lotus Bot lim dim' }[m];
-  const petal = (rot, c) => `<ellipse cx="32" cy="18" rx="7.5" ry="15" fill="${c}" transform="rotate(${rot} 32 36)"/>`;
-  const petals = [-56, -28, 0, 28, 56].map((r, i) => petal(r, i % 2 ? '#FD87BE' : '#DB2260')).join('');
+  const m = BOT_MOODS.includes(mood) ? mood : 'happy', u = 'lb' + (++botSvgN);
+  const label = { happy: 'Lotus Bot đang cười', wink: 'Lotus Bot nháy mắt', tease: 'Lotus Bot trêu', think: 'Lotus Bot đang nghĩ', dizzy: 'Lotus Bot choáng váng', scared: 'Lotus Bot sợ', sleepy: 'Lotus Bot lim dim', bonk: 'Lotus Bot bị gõ đầu' }[m];
+  const petal = (rot, c) => `<ellipse cx="32" cy="18" rx="7.5" ry="15" fill="${c}" transform="rotate(${rot} 32 36)"/><ellipse cx="30.5" cy="14" rx="2.2" ry="7" fill="#fff" opacity=".22" transform="rotate(${rot} 32 36)"/>`;
+  const petals = [-56, -28, 0, 28, 56].map((r, i) => petal(r, i % 2 ? `url(#${u}-pl)` : `url(#${u}-pd)`)).join('');
+  const N = '#011E46';
   const eyes = {
-    happy: '<circle class="pupil" cx="25" cy="39" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="39" r="2.6" fill="#011E46"/>',
-    wink: '<circle class="pupil" cx="25" cy="39" r="2.6" fill="#011E46"/><path d="M35.5 39.5q3.5-3 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    tease: '<circle class="pupil" cx="25" cy="40" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="40" r="2.6" fill="#011E46"/><path d="M21 33.5l7 1.5M43 33.5l-7 1.5" stroke="#011E46" stroke-width="2" stroke-linecap="round"/>',
-    think: '<circle class="pupil" cx="25" cy="37.5" r="2.6" fill="#011E46"/><circle class="pupil" cx="39" cy="37.5" r="2.6" fill="#011E46"/><circle cx="47" cy="28" r="1.6" fill="#011E46" opacity=".6"/><circle cx="51" cy="23" r="1.1" fill="#011E46" opacity=".4"/>',
-    // mắt xoáy ốc (choáng), mắt tròn xoe (sợ), mắt lim dim (được xoa đầu)
-    dizzy: '<path class="pupil" d="M25 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="#011E46" stroke-width="1.2" fill="none"/><path class="pupil" d="M39 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="#011E46" stroke-width="1.2" fill="none"/>',
-    scared: '<circle cx="25" cy="39" r="4" fill="#fff" stroke="#011E46" stroke-width="1.2"/><circle cx="39" cy="39" r="4" fill="#fff" stroke="#011E46" stroke-width="1.2"/><circle class="pupil" cx="25" cy="39" r="1.6" fill="#011E46"/><circle class="pupil" cx="39" cy="39" r="1.6" fill="#011E46"/>',
-    sleepy: '<path d="M21.5 39.5q3.5 2.5 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M35.5 39.5q3.5 2.5 7 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/><circle cx="42.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/>',
+    happy: `<circle class="pupil" cx="25" cy="39" r="2.6" fill="${N}"/><circle class="pupil" cx="39" cy="39" r="2.6" fill="${N}"/>`,
+    wink: `<circle class="pupil" cx="25" cy="39" r="2.6" fill="${N}"/><path d="M35.5 39.5q3.5-3 7 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    tease: `<circle class="pupil" cx="25" cy="40" r="2.6" fill="${N}"/><circle class="pupil" cx="39" cy="40" r="2.6" fill="${N}"/><path d="M21 33.5l7 1.5M43 33.5l-7 1.5" stroke="${N}" stroke-width="2" stroke-linecap="round"/>`,
+    think: `<circle class="pupil" cx="25" cy="37.5" r="2.6" fill="${N}"/><circle class="pupil" cx="39" cy="37.5" r="2.6" fill="${N}"/><circle cx="47" cy="28" r="1.6" fill="${N}" opacity=".6"/><circle cx="51" cy="23" r="1.1" fill="${N}" opacity=".4"/>`,
+    dizzy: `<path class="pupil" d="M25 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="${N}" stroke-width="1.2" fill="none"/><path class="pupil" d="M39 39m2.6 0a2.6 2.6 0 1 1-2.6-2.6a1.6 1.6 0 1 1 1.6 1.6a.7 .7 0 1 1-.7-.7" stroke="${N}" stroke-width="1.2" fill="none"/>`,
+    scared: `<circle cx="25" cy="39" r="4" fill="#fff" stroke="${N}" stroke-width="1.2"/><circle cx="39" cy="39" r="4" fill="#fff" stroke="${N}" stroke-width="1.2"/><circle class="pupil" cx="25" cy="39" r="1.6" fill="${N}"/><circle class="pupil" cx="39" cy="39" r="1.6" fill="${N}"/>`,
+    sleepy: `<path d="M21.5 39.5q3.5 2.5 7 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M35.5 39.5q3.5 2.5 7 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/><circle cx="42.5" cy="44.5" r="3.2" fill="#FD87BE" opacity=".9"/>`,
+    // bị gõ đầu: mắt trái trợn tròn, mắt phải nheo tịt, lông mày xô vào nhau, trán nhăn ba nếp
+    bonk: `<path class="brow" d="M27.5 29.5q4.5-2 9 0M28.5 26.8q3.5-1.6 7 0M29.5 24.2q2.5-1.2 5 0" stroke="${N}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/><path class="brow" d="M19.5 33.5l9.5 2.2M44.5 32.5l-8.5 3" stroke="${N}" stroke-width="1.9" stroke-linecap="round"/><circle cx="25" cy="39.5" r="4.3" fill="#fff" stroke="${N}" stroke-width="1.2"/><circle class="pupil" cx="25" cy="39.5" r="1.9" fill="${N}"/><path d="M35 40.2l7.5-1.6" stroke="${N}" stroke-width="2.2" stroke-linecap="round"/><path d="M36.5 42.6l5-1" stroke="${N}" stroke-width="1" stroke-linecap="round" opacity=".5"/>`,
   }[m];
   const mouth = {
-    happy: '<path d="M26 45q6 5 12 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    wink: '<path d="M25 45q7 6 14 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    tease: '<path d="M26 46q5 3 11-1" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    think: '<path d="M28 46h8" stroke="#011E46" stroke-width="2" stroke-linecap="round"/>',
-    dizzy: '<path d="M26 47q3-3 6 0t6 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    scared: '<ellipse cx="32" cy="47" rx="3" ry="3.6" fill="#011E46"/>',
-    sleepy: '<path d="M27 46q5 3.5 10 0" stroke="#011E46" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    happy: `<path d="M26 45q6 5 12 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    wink: `<path d="M25 45q7 6 14 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    tease: `<path d="M26 46q5 3 11-1" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    think: `<path d="M28 46h8" stroke="${N}" stroke-width="2" stroke-linecap="round"/>`,
+    dizzy: `<path d="M26 47q3-3 6 0t6 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    scared: `<ellipse cx="32" cy="47" rx="3" ry="3.6" fill="${N}"/>`,
+    sleepy: `<path d="M27 46q5 3.5 10 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    bonk: `<path d="M25.5 45.5q6.5 6.5 13 0q-6.5 2-13 0z" fill="${N}"/><path class="tongue" d="M28.5 47.2q-.8 5.4 3.5 7.6q4.3-2.2 3.5-7.6q-3.5 1.2-7 0z" fill="#F0507E" stroke="#B21E52" stroke-width=".6"/><path d="M32 48.5v4.6" stroke="#B21E52" stroke-width=".6" opacity=".7"/>`,
   }[m];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${label}">` +
-    `<circle cx="32" cy="34" r="30" fill="#FDFAF0"/><g class="botBody">${petals}` +
-    `<circle cx="32" cy="42" r="14" fill="#FFF6EA" stroke="#D3215C" stroke-width="1.5"/>` +
-    `<circle cx="21.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/><circle cx="42.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/>` +
-    `${eyes}${mouth}</g><path d="M26 60q6 -5 12 0" stroke="#4C4D3B" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  // đầu vẽ theo toạ độ cũ (mặt tâm 32,42 r14) rồi thu .78 và đẩy lên: mặt về tâm (32,30), chừa chỗ cho thân và chân bên dưới
+  const head = `<g transform="translate(32 0) scale(.78) translate(-32 -3)" filter="url(#${u}-sh)">${petals}` +
+    `<circle cx="32" cy="42" r="14" fill="url(#${u}-f)" stroke="#D3215C" stroke-width="1.5"/><ellipse cx="26.5" cy="34.5" rx="4" ry="2.4" fill="#fff" opacity=".45"/>` +
+    `<circle cx="21.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/><circle cx="42.5" cy="44.5" r="2.4" fill="#FD87BE" opacity=".7"/>${eyes}${mouth}</g>`;
+  const torso = `<rect x="29.6" y="39.5" width="4.8" height="3.5" fill="#F6E3CF"/>` +
+    `<path class="botTorso" d="M24.2 41.3q-2.2 6.3-1.4 11.9h18.4q.8-5.6-1.4-11.9z" fill="url(#${u}-t)"/>` +
+    `<path d="M26 42q-1.6 5-1.2 10" stroke="#fff" stroke-width="1" opacity=".16" fill="none" stroke-linecap="round"/>` +
+    `<rect x="23.1" y="49.2" width="17.8" height="2.4" fill="#F0C485"/><circle cx="32" cy="50.4" r="1.3" fill="#D3215C"/>` +
+    `<circle cx="32" cy="45" r="1.9" fill="#FD87BE"/><circle cx="32" cy="45" r=".8" fill="#FFF6EA"/>`;
+  const arm = (sx, sy, hx, hy, c) => `<path class="botArm" d="M${sx} ${sy}Q${c} ${hx} ${hy}" stroke="url(#${u}-t)" stroke-width="3.8" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="2.3" fill="#FFF6EA" stroke="#D3215C" stroke-width=".8"/>`;
+  const arms = arm(25, 43.5, 18.3, 52.4, '17.5 46.5') + arm(39, 43.5, 45.7, 52.4, '46.5 46.5');
+  const legs = `<g class="botLegs"><rect x="26.2" y="52.4" width="4.6" height="7" rx="2.1" fill="url(#${u}-l)"/><rect x="33.2" y="52.4" width="4.6" height="7" rx="2.1" fill="url(#${u}-l)"/>` +
+    `<ellipse cx="28.4" cy="59.6" rx="3.3" ry="1.7" fill="#D3215C"/><ellipse cx="35.6" cy="59.6" rx="3.3" ry="1.7" fill="#D3215C"/><ellipse cx="27.6" cy="59" rx="1.1" ry=".5" fill="#fff" opacity=".45"/><ellipse cx="34.8" cy="59" rx="1.1" ry=".5" fill="#fff" opacity=".45"/></g>`;
+  const defs = `<defs><radialGradient id="${u}-f" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F1DFC6"/></radialGradient>` +
+    `<linearGradient id="${u}-pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2457F"/><stop offset="1" stop-color="#BE1A4F"/></linearGradient>` +
+    `<linearGradient id="${u}-pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFAAD3"/><stop offset="1" stop-color="#EE64A2"/></linearGradient>` +
+    `<linearGradient id="${u}-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C5290"/><stop offset="1" stop-color="#011E46"/></linearGradient>` +
+    `<linearGradient id="${u}-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#244878"/><stop offset="1" stop-color="#011E46"/></linearGradient>` +
+    `<filter id="${u}-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation=".8" flood-color="#011E46" flood-opacity=".22"/></filter></defs>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${label}">${defs}` +
+    `<circle cx="32" cy="32" r="30" fill="#FDFAF0"/><ellipse class="botShadow" cx="32" cy="61.6" rx="11" ry="2" fill="#011E46" opacity=".14"/>` +
+    `${legs}<g class="botBody">${arms}${torso}${head}</g></svg>`;
 }
 
 const BOT_HELP = {
@@ -336,7 +360,13 @@ function botInteractive(host, fab) {
   host.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); drag = { x0: e.clientX, y0: e.clientY, samples: [[e.clientX, e.clientY, performance.now()]], lifted: false }; try { host.setPointerCapture(e.pointerId); } catch (err) {} });
   const release = e => {
     if (!drag) return; const d = drag; drag = null; host.classList.remove('lifted'); host.style.transform = '';
-    if (!d.lifted) { tapCount++; document.body.append(botTap(host, tapCount)); if (tapCount >= 6 && !isScared()) host.innerHTML = botSvg(30, 'tease'); return; }
+    if (!d.lifted) {
+      tapCount++; document.body.append(botTap(host, tapCount));
+      // mặt "bị gõ đầu" (mắt trợn, mắt nheo, lưỡi thè) 1,3 s rồi về nét thường (gõ nhiều → trêu, sợ → sợ)
+      const size = host.getBoundingClientRect().width || 30; host.innerHTML = botSvg(size, 'bonk');
+      setTimeout(() => { if (/gõ đầu/.test(host.innerHTML)) host.innerHTML = botSvg(size, isScared() ? 'scared' : tapCount >= 6 ? 'tease' : 'happy'); }, 1300);
+      return;
+    }
     const [vx, vy] = throwVelocity(d.samples), r = host.getBoundingClientRect();
     if (Math.hypot(vx, vy) < 0.15) return;   // thả nhẹ: về chỗ
     throwCount++; memMascot('throws', 1); botFly(host, vx, vy, [r.left + (e.clientX - d.x0), r.top + (e.clientY - d.y0)]);

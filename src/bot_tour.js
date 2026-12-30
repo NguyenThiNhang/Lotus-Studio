@@ -40,6 +40,7 @@ function tourDom() {
   return {
     find: step => { const e = document.querySelector(step.sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? e : null; },   // phần tử ẩn/0 px coi như thiếu
     spot: (elm, step, i, n, tour) => {
+      if (document.body.classList) document.body.classList.add('botTourOn');   // ẩn nút "Dẫn tôi đi" khi tour đang chạy
       if (!spot) { spot = el('div', { className: 'botSpot' }); card = el('div', { className: 'botTourCard', role: 'dialog', ariaLabel: 'Lotus Bot dẫn tour' }); document.body.append(spot, card);
         onKey = e => { if (!['Escape', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') tour.stop(); else if (e.key === 'ArrowRight') tour.next(); else tour.back(); };   // bắt ở pha capture để phím không lọt xuống trình sửa
         document.addEventListener('keydown', onKey, true); }
@@ -51,8 +52,16 @@ function tourDom() {
       if (step.advanceOn) elm.addEventListener(step.advanceOn, () => tour.targetEvent(step.advanceOn), { once: true });
       elm.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); place(elm); setTimeout(() => place(elm), reduced ? 0 : 380); nxt.focus();
     },
-    clear: () => { if (spot) spot.remove(); if (card) card.remove(); if (onKey) document.removeEventListener('keydown', onKey, true); spot = card = onKey = null; },
+    clear: () => { if (document.body.classList) document.body.classList.remove('botTourOn'); if (spot) spot.remove(); if (card) card.remove(); if (onKey) document.removeEventListener('keydown', onKey, true); spot = card = onKey = null; },
   };
+}
+/** Tour nào cho chỗ đang đứng: trong trình sửa mẫu → tour Canva, còn lại → tour lần đầu. */
+const tourFor = () => (typeof PS !== 'undefined' && PS.spec ? 'canva' : 'first');
+/** Nút riêng, luôn thấy (góc dưới trái): bật tour từng bước mà không phải mở hộp Lotus Bot. */
+function botTourButton() {
+  const b = el('button', { type: 'button', className: 'botTourBtn', textContent: '🧭 Dẫn tôi đi', title: 'Lotus Bot dẫn từng bước ngay trên màn hình (Esc để dừng)', ariaLabel: 'Lotus Bot dẫn tôi đi một vòng' });
+  b.onclick = () => startTour(tourFor());
+  return b;
 }
 function startTour(name) {
   const steps = TOURS[name || 'first']; if (!steps || typeof document === 'undefined') return null;
@@ -109,7 +118,7 @@ function botTourInit() {
   document.addEventListener('lotus-bot-error', () => { nudgeState.errors++; say(botNudge({ kind: 'errors', errors: nudgeState.errors }, nudgeState)); });
   document.documentElement.addEventListener('mouseleave', () => { const inEditor = typeof PS !== 'undefined' && !!PS.spec; const d = new Date(); d.setHours(0, 0, 0, 0); const ex = memLoad().events.some(e => e.t === 'export' && e.ts >= d.getTime()); say(botNudge({ kind: 'exit', inEditor, exportsToday: ex }, nudgeState)); });
   const m = memLoad();
-  const rc = el('button', { type: 'button', className: 'botRecall', ariaLabel: 'Gọi Lotus Bot lại', title: 'Gọi Lotus Bot lại' }); rc.innerHTML = botSvg(24, 'happy'); rc.onclick = () => { showBotAgain(); if (typeof openBot === 'function') openBot(''); }; document.body.append(rc);
+  const rc = el('button', { type: 'button', className: 'botRecall', ariaLabel: 'Gọi Lotus Bot lại', title: 'Gọi Lotus Bot lại' }); rc.innerHTML = botSvg(24, 'happy'); rc.onclick = () => { showBotAgain(); if (typeof openBot === 'function') openBot(''); }; document.body.append(rc, botTourButton());
   // lần đầu: mời tour (giữ tới khi bấm); nếu đang có bong bóng khác (lời chào) thì đợi rồi thử lại
   if (!m.tours.first && !m.events.length && !botHidden()) { let tries = 0; const invite = () => { const h = document.getElementById('botMascot'); if (!h || (typeof botQuiet === 'function' && botQuiet())) return; if (document.querySelector('.botBubble')) { if (++tries < 8) setTimeout(invite, 5000); return; }
     const b = botBubble(h, 'Lần đầu dùng à? Để tôi dẫn một vòng, một phút thôi.', 0); const ok = b.querySelector('button'); if (ok) { ok.textContent = 'Dẫn tôi đi'; ok.onclick = () => { b.remove(); startTour('first'); }; }

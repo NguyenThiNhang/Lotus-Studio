@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadSrc } from './load.mjs';
 
 const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'bot.js', 'bot_memory.js', 'bot_tour.js'];
-const NAMES = ['TOURS', 'Tour', 'HINTS', 'hintTargets', 'dismissHint', 'botNudge', 'setPaused', 'botPaused', 'togglePause', 'hideFor24h', 'botHidden', 'showBotAgain', 'memLoad', 'memClock', 'startTour'];
+const NAMES = ['TOURS', 'Tour', 'HINTS', 'hintTargets', 'dismissHint', 'botNudge', 'setPaused', 'botPaused', 'togglePause', 'hideFor24h', 'botHidden', 'showBotAgain', 'memLoad', 'memClock', 'startTour', 'botTourButton', 'tourFor', 'PS'];
 const boot = () => loadSrc(FILES, NAMES);
 const fakeDom = (present) => { const shown = [], cleared = []; return { shown, cleared, find: s => (present.includes(s.sel) ? { sel: s.sel } : null), spot: (elm, step, i, n) => shown.push([step.sel, i, n]), clear: () => cleared.push(1) }; };
 
@@ -59,4 +59,10 @@ test('tạm dừng và ẩn 24 giờ lưu trong trí nhớ', () => {
   assert.equal(g.botHidden(), false); g.hideFor24h(); assert.equal(g.botHidden(), true);
   g.memClock.now = () => 1_000_000 + 24 * 3600_000 + 1; assert.equal(g.botHidden(), false);
   g.hideFor24h(); g.showBotAgain(); assert.equal(g.botHidden(), false);
+});
+
+test('nút riêng bật tour: class botTourBtn, chữ "Dẫn tôi đi"; tourFor chọn tour canva khi đang trong trình sửa', () => {
+  const g = boot(); const b = g.botTourButton();
+  assert.equal(b.className, 'botTourBtn'); assert.match(b.textContent, /Dẫn tôi đi/);
+  g.PS.spec = null; assert.equal(g.tourFor(), 'first'); g.PS.spec = { tpl: 'x' }; assert.equal(g.tourFor(), 'canva');
 });
