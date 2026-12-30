@@ -147,6 +147,5 @@ function canvaExportButtons(s, page, out) {
       out.replaceChildren(el('p', { className: 'sub', textContent: `Đã tải ${name}. Trong Canva: Tạo thiết kế → Nhập tệp (hoặc kéo file vào trang chủ Canva) → mở ra sửa từng lớp. Hoạ tiết chưa có bitmap sẽ không có trong file.` }));
     } catch (e) { out.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'Không tạo được PPTX: ' + e.message })); }
   });
-  const push = typeof canvaPushButton === 'function' ? canvaPushButton(s, page, out) : null;
-  return push ? [b, push] : [b];
+  return [b];
 }

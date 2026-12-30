@@ -1,6 +1,9 @@
 /* Lotus Studio — dữ liệu nhận diện hai thị trường (BRAND.md). Mỗi thị trường: bảng màu, font, câu chữ, mùa lễ, logo, kiểu WhatsApp.
    setMarket(id) gán lại các biến toàn cục mà engine (studio.js, gen.js) đọc lúc vẽ: THEMES, FONTS, FONT_IDS, LINES, SUBS, TOPS, SEASONS. */
 
+/* Địa chỉ Worker Lotus Bot (worker/). Rỗng → app ẩn nút gọi bot, vẫn tải PPTX và có hướng dẫn. Quản trị điền sau khi deploy. */
+const LOTUS_BOT_URL = '';
+
 const FONT_SETS = {
   serif: { head: '400 {s}px Alice, Georgia, serif', sub: 'italic 400 {s}px "UTM Avo", Jost, Arial, sans-serif', upper: true },
   sans: { head: '700 {s}px "UTM Avo", Jost, Arial, sans-serif', sub: 'italic 400 {s}px Alice, Georgia, serif', upper: true },
