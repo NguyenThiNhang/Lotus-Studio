@@ -9,7 +9,7 @@ function viNorm(s) {
 }
 /** Từ dừng ngắn: chỉ những từ đệm hay gặp trong câu hỏi; không bỏ các từ lệnh (mở, bật, tắt, đổi, tải…). */
 const VI_STOP = new Set(['cho', 'toi', 'minh', 'giup', 'lam', 'nhu', 'nao', 'the', 'voi', 'la', 'cai', 'cac', 'nhe', 'oi', 'a', 'u', 'di', 'on', 'hay', 'thi', 'ma',
-  'bot', 'lotus', 'ban', 'em', 'anh oi', 'xin', 'hoi', 'muon', 'can', 'duoc', 'khong', 'ko', 'k', 'gi', 'sao', 'de', 'o', 'dau', 'co', 'va', 'roi', 'cua', 'nay', 'kia', 'do', 'thay', 'xem']);
+  'bot', 'lotus', 'ban', 'em', 'bao', 'nhieu', 'anh oi', 'xin', 'hoi', 'muon', 'can', 'duoc', 'khong', 'ko', 'k', 'gi', 'sao', 'de', 'o', 'dau', 'co', 'va', 'roi', 'cua', 'nay', 'kia', 'do', 'thay', 'xem']);
 /** Tách âm tiết (tiếng Việt cách nhau bằng dấu cách); giữ số và ký tự & (Q&A), bỏ từ dừng. */
 function viTokens(s) {
   return viNorm(s).split(/[^a-z0-9&:]+/).filter(t => t && !VI_STOP.has(t));
@@ -76,7 +76,9 @@ function kbSearch(idx, q, limit = 5) {
     }
   }
   // khớp đủ mọi từ hỏi ×1.8; tiêu đề hoặc alias chứa nguyên cụm hỏi ×1.6 (cụm lệnh/alias viết đúng thắng mục chỉ nhắc tới)
-  const phrase = i => { const d = idx.docs[i]; return nq.length >= 4 && (viTokens(d.title).join(' ').includes(nq) || (d.aliases || []).some(a => viTokens(a).join(' ').includes(nq))); };
+  // ...hoặc câu hỏi chứa trọn một alias ≥2 âm tiết (người dùng gõ đúng cụm quen thuộc kèm thêm chữ)
+  const phrase = i => { const d = idx.docs[i]; const T = viTokens(d.title).join(' '), al = (d.aliases || []).map(a => viTokens(a).join(' '));
+    return nq.length >= 4 && (T.includes(nq) || al.some(a => a.includes(nq)) || al.some(a => a.includes(' ') && (' ' + nq + ' ').includes(' ' + a + ' '))); };
   // doc.weight (mặc định 1) hạ ưu tiên mục phụ (từng bước hướng dẫn) để mục viết tay thắng khi ngang điểm
   return [...score].map(([i, s]) => ({ doc: idx.docs[i], score: s * (hits.get(i).size === qs.length ? 1.8 : 1) * (phrase(i) ? 1.6 : 1) * (idx.docs[i].weight || 1) }))
     .sort((a, b) => b.score - a.score).slice(0, limit);
@@ -86,6 +88,8 @@ function kbAnswer(idx, q) {
   const r = kbSearch(idx, q, 3);
   if (!r.length) return { kind: 'none' };
   if (r.length === 1 || r[0].score >= 1.5 * r[1].score) return { kind: 'one', doc: r[0].doc };
+  // các ứng viên cùng trỏ về một hành động/chủ đề hướng dẫn (mục chính + từng bước của nó) thì coi là một
+  if (r[0].doc.action && r.every(x => x.doc.action === r[0].doc.action)) return { kind: 'one', doc: r[0].doc };
   return { kind: 'many', docs: r.map(x => x.doc) };
 }
 

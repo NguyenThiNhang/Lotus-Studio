@@ -103,6 +103,7 @@ window.addEventListener('keydown', e => {
   if (mod && k === 'x') { if (getSelection().toString()) return; e.preventDefault(); cutPhoto(); return; }
   if (mod || e.altKey || typing()) return;
   if (k === 'f1' || e.key === '?') { e.preventDefault(); showKeys(); return; }
+  if (e.key === '/' && typeof openBot === 'function') { e.preventDefault(); openBot(''); return; }   // hỏi Lotus Bot
   if (k === 'escape' && PS.spec) { e.preventDefault(); PS.spec = null; photos(); return; }
   if (k === 'r' && PS.photos.length) { e.preventDefault(); randomize(); return; }
   if (!inEditor()) return;

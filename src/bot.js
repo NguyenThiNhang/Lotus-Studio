@@ -83,19 +83,64 @@ function helpButton(topic) {
   return b;
 }
 /** Hộp hướng dẫn: linh vật, ô tìm, danh sách chủ đề, nội dung chủ đề đang chọn. */
-function botPanel(topic) {
-  const p = el('div', { className: 'botPanel', role: 'dialog', ariaLabel: 'Lotus Bot hướng dẫn' });
-  const body = el('div', { className: 'botBody' }), list = el('div', { className: 'botList' }), q = el('input', { type: 'search', className: 'txt', placeholder: 'Bạn đang kẹt ở đâu? (vd: sửa chữ, Canva, WhatsApp)', ariaLabel: 'Tìm hướng dẫn' });
-  const close = el('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Đóng Lotus Bot' }); close.onclick = () => closeBot();
+/** Thẻ Hướng dẫn: ô tìm + danh sách chủ đề + các bước của chủ đề đang chọn (như bản đầu). */
+function botGuidePane(topic) {
+  const pane = el('div', { className: 'botPane botGuide' });
+  const body = el('div', { className: 'botBody' }), list = el('div', { className: 'botList' }), q = el('input', { type: 'search', className: 'txt', placeholder: 'Bạn đang kẹt ở đâu? (vd: sửa chữ, Canva, WhatsApp)', ariaLabel: 'Tìm chủ đề hướng dẫn' });
   let cur = BOT_HELP[topic] ? topic : '';
-  const show = t => { cur = t; const h = BOT_HELP[t]; body.replaceChildren(botSay('tease', h.quip), el('h4', { textContent: h.title }), el('ol', {}, ...h.steps.map(s => el('li', { textContent: s })))); refill(); };
-  const refill = () => { const f = (q.value || '').trim().toLowerCase(); list.replaceChildren(...Object.entries(BOT_HELP).filter(([k, h]) => !f || (h.title + ' ' + h.quip + ' ' + h.steps.join(' ')).toLowerCase().includes(f)).map(([k, h]) => { const b = el('button', { type: 'button', textContent: h.title }); b.setAttribute('aria-pressed', k === cur); b.onclick = () => show(k); return b; })); };
+  const show = t => { cur = t; const h = BOT_HELP[t]; body.replaceChildren(botSay('tease', h.quip), el('h4', { textContent: h.title }), el('ol', {}, ...h.steps.map(s => el('li', { textContent: s })))); refill(); if (typeof memLog === 'function') memLog('explained', { id: 'help-' + t }); };
+  const refill = () => { const f = (q.value || '').trim().toLowerCase(); list.replaceChildren(...Object.entries(BOT_HELP).filter(([k, h]) => !f || (h.title + ' ' + h.quip + ' ' + h.steps.join(' ')).toLowerCase().includes(f) || (typeof viNorm === 'function' && viNorm(h.title + ' ' + h.steps.join(' ')).includes(viNorm(f)))).map(([k, h]) => { const b = el('button', { type: 'button', textContent: h.title }); b.setAttribute('aria-pressed', String(k === cur)); b.onclick = () => show(k); return b; })); };
   q.oninput = refill;
-  p.append(el('div', { className: 'botHead' }, botSay('happy', 'Tôi là Lotus Bot. Kẹt chỗ nào cứ hỏi, tôi chỉ tận nơi (và trêu một tí).'), close), q, list, body);
-  if (cur) show(cur); else { refill(); body.replaceChildren(el('p', { className: 'sub', textContent: 'Chọn một chủ đề ở trên, hoặc gõ vài chữ vào ô tìm.' })); }
+  pane.append(q, list, body);
+  if (cur) show(cur); else { refill(); body.replaceChildren(el('p', { className: 'sub', textContent: 'Chọn một chủ đề ở trên, hoặc gõ vài chữ vào ô tìm. Muốn hỏi tự do thì sang thẻ "Hỏi".' })); }
+  return pane;
+}
+let botChatInst = null, botChatLog = [];   // một phiên chat cho cả trang; log giữ lại khi đóng/mở hộp
+function botChatGet() { if (!botChatInst && typeof BotChat === 'function') botChatInst = new BotChat(); return botChatInst; }
+/** Thẻ Hỏi: ô chat + lịch sử + chip trả lời nhanh. Không AI: BotChat định tuyến lệnh rồi tra kho kiến thức. */
+function botChatPane() {
+  const pane = el('div', { className: 'botPane' }), log = el('div', { className: 'botChat', role: 'log', ariaLive: 'polite' }), chipsRow = el('div', { className: 'botChips' });
+  const inp = el('input', { type: 'text', className: 'botInput', placeholder: 'Hỏi hoặc giao việc: "đổi sang UK", "tải 5 ảnh UK mẫu Q&A", "share link là gì"…', ariaLabel: 'Hỏi Lotus Bot', autocomplete: 'off' });
+  const send = el('button', { type: 'button', className: 'btn botSend', textContent: 'Gửi', ariaLabel: 'Gửi cho Lotus Bot' });
+  const form = el('div', { className: 'botForm' }, inp, send);
+  const render = () => {
+    log.replaceChildren(...botChatLog.map(m => m.me ? el('div', { className: 'botMsg me', textContent: m.text }) : el('div', { className: 'botMsg bot' }, botSay(m.mood || 'happy', m.text))));
+    const last = botChatLog[botChatLog.length - 1];
+    chipsRow.replaceChildren(...((last && !last.me && last.chips) || []).map(c => { const b = el('button', { type: 'button', className: 'chip', textContent: c.label }); b.onclick = () => ask(c.send, c.label); return b; }));
+    if (log.scrollTo) log.scrollTo({ top: 1e9 });
+  };
+  const ask = async (text, shown) => {
+    const chat = botChatGet(); if (!chat) return;
+    text = String(text || '').trim(); if (!text) return;
+    botChatLog.push({ me: true, text: shown || text }); render();
+    const r = await chat.handle(text);
+    const chips = [...(r.chips || [])]; if (r.undo) chips.push({ label: '↩ Hoàn tác', send: 'hoàn tác' });
+    botChatLog.push({ text: r.text, mood: r.mood, chips }); if (botChatLog.length > 60) botChatLog.splice(0, botChatLog.length - 60); render();
+  };
+  send.onclick = () => { const t = inp.value; inp.value = ''; ask(t); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send.onclick(); } };
+  if (!botChatLog.length) botChatLog.push({ text: 'Hỏi gì cũng được, có dấu hay không dấu. Giao việc thì gõ như nói: "đổi sang UK", "mở mục chữ", "tải 5 ảnh UK mẫu Q&A".', mood: 'happy',
+    chips: [{ label: 'Tôi làm được gì?', send: 'lệnh' }, { label: 'Bắt đầu tour', send: 'bắt đầu tour' }, { label: 'Điền vào Canva là gì?', send: 'điền vào canva là gì' }] });
+  render();
+  pane.append(log, chipsRow, form);
+  pane.focusInput = () => inp.focus && inp.focus();
+  return pane;
+}
+function botPanel(topic) {
+  const p = el('div', { className: 'botPanel', role: 'dialog', ariaLabel: 'Lotus Bot' });
+  const close = el('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Đóng Lotus Bot' }); close.onclick = () => closeBot();
+  const tabs = el('div', { className: 'botTabs', role: 'tablist' }), host = el('div', { className: 'botPaneHost' });
+  const panes = { chat: botChatPane(), guide: botGuidePane(topic), memory: typeof botMemoryPane === 'function' ? botMemoryPane() : null };
+  const order = [['chat', 'Hỏi'], ['guide', 'Hướng dẫn'], ['memory', 'Trí nhớ']].filter(([k]) => panes[k]);
+  const btns = {};
+  const show = k => { host.replaceChildren(panes[k]); for (const [kk, b] of Object.entries(btns)) { b.setAttribute('aria-selected', String(kk === k)); b.className = 'botTab' + (kk === k ? ' on' : ''); } p.tab = k; };
+  for (const [k, label] of order) { const b = el('button', { type: 'button', className: 'botTab', role: 'tab', textContent: label }); b.onclick = () => show(k); btns[k] = b; tabs.append(b); }
+  p.append(el('div', { className: 'botHead' }, botSay('happy', 'Tôi là Lotus Bot. Kẹt chỗ nào cứ hỏi, tôi chỉ tận nơi (và trêu một tí).'), close), tabs, host);
+  show(BOT_HELP[topic] ? 'guide' : 'chat');
+  p.focusInput = () => panes.chat.focusInput && panes.chat.focusInput();
   return p;
 }
-function openBot(topic) { closeBot(); botPanelEl = botPanel(topic); document.body.append(botPanelEl); const f = botPanelEl.querySelector && botPanelEl.querySelector('input'); if (f && f.focus) f.focus(); }
+function openBot(topic) { closeBot(); botPanelEl = botPanel(topic); document.body.append(botPanelEl); if (!BOT_HELP[topic] && botPanelEl.focusInput) botPanelEl.focusInput(); }
 function closeBot() { if (botPanelEl) { botPanelEl.remove(); botPanelEl = null; } }
 /** Nút nổi góc phải dưới: mở hộp hướng dẫn (không chủ đề). */
 function botFab() {
