@@ -168,3 +168,26 @@ Telegram Bot API https://core.telegram.org/bots/api#sendmessage · ninja-keys (�
    và giấy phép; tour spotlight **tự viết** (~80 dòng) thay vì driver.js, cùng lý do. Kho kiến thức = `kb/*.md` biên dịch sang `kb/kb.json`
    (nhúng vào bundle) **+ mục sinh lúc chạy** từ dữ liệu app (mùa, bảng màu, bố cục, kiểu chữ, hoạ tiết, loạt Canva, chủ đề hướng dẫn, mã lỗi)
    để luôn khớp với app.
+
+## 14. Quyết định 30/12/2026 (tối): sale tự đăng nhập Canva, bỏ tài khoản cố định
+
+**Kiểm chứng thật** trên thiết kế test của chủ dự án (`DAHfOAfFp8E`, chia sẻ "bất kỳ ai có link → có thể chỉnh sửa"): đọc qua
+đường link đầy đủ thì được, nhưng mọi lệnh ghi theo mã thiết kế (merges, mở phiên sửa, kể cả sao chép trang sang thiết kế mới) đều
+bị Canva từ chối "Not allowed to access design". Quyền "ai có link" nằm trong đoạn mã bí mật của link; Connect API chỉ nhận mã thiết
+kế 11 ký tự nên không có chỗ đưa đoạn mã đó vào. Kết luận: một tài khoản bot cố định **không thể** ghi vào thiết kế trong tài khoản
+riêng của sale, dù sale đã bật chia sẻ link.
+
+**Quyết định của chủ dự án:** "cho sale họ tự login là được". Thiết kế mới:
+
+- Worker giữ **phiên riêng cho từng sale** (`sess:<sid>`, 30 ngày, refresh token xoay): `/auth/start?origin=` ai cũng mở được,
+  `/auth/callback` trả `sid` cho app qua `postMessage` tới đúng origin đã khai và qua `POST /auth/claim` với nonce app sinh
+  (không cần opener, không cần cookie bên thứ ba; mở link ở tab mới vẫn xong). Trạng thái PKCE nằm trong cookie ký HMAC, không
+  ghi KV. App gửi `Authorization: Bearer <sid>`; `/status` → `{ready, auth_url}`; `/fill` không phiên → 401 `login` (chỉ khi
+  Canva từ chối refresh token; lỗi tạm → 503 `canva_busy`, không đăng xuất); `/logout` thu hồi token ở Canva.
+  Bỏ `ADMIN_KEY` và phiên `bot:session`. Scope: `design:content:read design:content:write design:meta:read`. Thiết kế tạm từ
+  PPTX nằm trong Dự án của chính sale (không còn thư mục tạm của Lotus).
+- App: trong hộp "Nhờ Lotus Bot điền vào Canva" có dòng trạng thái và nút **Đăng nhập Canva** (cửa sổ nhỏ, một lần, bot nhớ 30 ngày
+  trên máy đó) và **Đăng xuất**; đang điền mà chưa đăng nhập thì bot mở cửa sổ đăng nhập rồi điền tiếp ngay sau khi xong.
+  Sale dán link thiết kế **của chính mình** (hoặc thiết kế đã được chia sẻ cho tài khoản họ đăng nhập), không cần bật chia sẻ link.
+- Lời bot, kho kiến thức, tour, README, worker/README đổi theo: "đăng nhập Canva một lần" thay cho "bật chia sẻ link".
+- Vẫn giữ: không AI, không cài gì, không ghi đè/xoá trang, giới hạn mỗi IP mỗi giờ, chặn mẫu gốc của Lotus.

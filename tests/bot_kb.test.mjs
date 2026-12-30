@@ -66,8 +66,8 @@ test('kbRuntimeDocs sinh ≥100 mục từ dữ liệu app; cộng kb.json ≥30
   const all = [...KB.docs, ...rt];
   assert.ok(all.length >= 300, 'tổng ' + all.length);
   const idx = g2.kbIndex(all);
-  assert.equal(g2.kbSearch(idx, 'bat chia se link')[0].doc.id, 'canva-share-link');
-  assert.equal(g2.kbSearch(idx, 'share link')[0].doc.id, 'canva-share-link');
+  assert.equal(g2.kbSearch(idx, 'dang nhap canva')[0].doc.id, 'canva-login');
+  assert.equal(g2.kbSearch(idx, 'share link')[0].doc.id, 'canva-login');
   assert.match(g2.kbSearch(idx, 'valentine us')[0].doc.id, /^season-us-valentine/);
   assert.match(g2.kbSearch(idx, 'loi share required')[0].doc.id, /err-share-required|error-share_required/);
   assert.match(g2.kbSearch(idx, 'hoa tiet gingham')[0].doc.id, /decor-gingham/);

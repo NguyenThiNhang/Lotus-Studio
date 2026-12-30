@@ -1,9 +1,55 @@
-/* Lotus Studio — "Nhờ Lotus Bot điền vào Canva": sale dán link thiết kế Canva (đã bật chia sẻ "có thể chỉnh sửa"), app đóng gói
-   PPTX nhiều lớp và gửi tới Worker Lotus Bot (worker/), Worker tìm trang trống đầu tiên trong thiết kế đó, điền mẫu vào rồi báo lại.
-   Không đăng nhập, không token phía sale. Địa chỉ Worker: LOTUS_BOT_URL (brand.js) hoặc PREF.botUrl (quản trị dán vào, tuỳ chọn). */
+/* Lotus Studio — "Nhờ Lotus Bot điền vào Canva": sale đăng nhập Canva MỘT LẦN (cửa sổ nhỏ, Worker giữ phiên 30 ngày), rồi dán link
+   thiết kế của chính mình; app đóng gói PPTX nhiều lớp gửi tới Worker Lotus Bot (worker/), Worker tìm trang trống đầu tiên, điền mẫu
+   vào rồi báo lại. Mã phiên (sid) về app qua postMessage từ cửa sổ đăng nhập, lưu PREF.lotusBotSid, gửi kèm Authorization Bearer
+   (không dựa vào cookie bên thứ ba). Địa chỉ Worker: LOTUS_BOT_URL (brand.js) hoặc PREF.botUrl (quản trị dán vào, tuỳ chọn). */
 
 const botUrl = () => String(PREF.botUrl || (typeof LOTUS_BOT_URL === 'string' ? LOTUS_BOT_URL : '') || '').trim().replace(/\/+$/, '');
 const setBotUrl = u => { PREF.botUrl = String(u || '').trim().replace(/\/+$/, ''); savePref(); };
+const SID_RE = /^[A-Za-z0-9_-]{20,}$/;
+const botSid = () => (SID_RE.test(String(PREF.lotusBotSid || '')) ? PREF.lotusBotSid : '');
+const setBotSid = v => { PREF.lotusBotSid = SID_RE.test(String(v || '')) ? v : ''; savePref(); };
+const botOrigin = () => botUrl().replace(/^(https?:\/\/[^/]+).*$/, '$1');
+/** Link mở cửa sổ đăng nhập Canva của Worker; kèm origin của app để Worker postMessage sid về đúng nơi. */
+const appOrigin = () => { if (typeof location === 'undefined') return ''; const o = location.origin && location.origin !== 'null' ? location.origin : (/^(https?:\/\/[^/]+)/.exec(String(location.href || '')) || [])[1]; return o || ''; };
+const botAuthUrl = () => botUrl() + '/auth/start' + (appOrigin() ? '?origin=' + encodeURIComponent(appOrigin()) : '');
+const botLoginEvent = () => { if (typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('lotus-bot-login')); };
+/** Nhận sid từ cửa sổ đăng nhập (đường nhanh): chỉ tin tin nhắn đến từ đúng origin của Worker. */
+function onLotusBotMessage(ev) {
+  if (!botUrl() || !ev || ev.origin !== botOrigin() || !ev.data || typeof ev.data.lotusBotSid !== 'string' || !SID_RE.test(ev.data.lotusBotSid)) return;
+  setBotSid(ev.data.lotusBotSid); botLoginEvent();
+}
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('message', onLotusBotMessage);
+/** Mã một lần cho mỗi lượt đăng nhập (app giữ, Worker chỉ giữ sha256): đường nhận sid không cần opener. */
+function botNonce() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const b = crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let s = ''; for (let i = 0; i < 40; i++) s += A[Math.floor(Math.random() * 64)]; return s;
+}
+/** Mở cửa sổ đăng nhập Canva. Trả {done: Promise<sid|null>, url, blocked, cancel}. sid về bằng postMessage (nhanh) hoặc bằng
+    POST /auth/claim với nonce (mỗi 1,5 s; chạy được cả khi popup mất opener hay bị chặn và người dùng mở link ở tab mới).
+    Đóng popup mà chưa có sid → đợi thêm một lát (closeGrace) rồi trả null; quá 5 phút → null. */
+function botLogin(opts = {}) {
+  const nonce = botNonce(), url = botAuthUrl() + (botAuthUrl().includes('?') ? '&' : '?') + 'nonce=' + nonce;
+  const open = opts.open || (u => window.open(u, 'lotus-bot-auth', 'width=560,height=720'));
+  const w = open(url), f = opts.fetch || ((...a) => fetch(...a)), every = opts.every || 1500, grace = opts.closeGrace != null ? opts.closeGrace : 6000;
+  let done = false, closedAt = 0, t = 0, to = 0, finish;
+  const p = new Promise(resolve => {
+    finish = v => { if (done) return; done = true; document.removeEventListener('lotus-bot-login', onMsg); clearInterval(t); clearTimeout(to); resolve(v); };
+    const onMsg = () => finish(botSid() || null);
+    document.addEventListener('lotus-bot-login', onMsg);
+    const poll = async () => {
+      try { const r = await f(botUrl() + '/auth/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce }) }); const j = await r.json(); if (j && j.ready && SID_RE.test(String(j.sid || ''))) { setBotSid(j.sid); botLoginEvent(); finish(botSid()); } } catch (e) {}
+      if (done) return;
+      if (w && w.closed) { if (!closedAt) closedAt = Date.now(); else if (Date.now() - closedAt >= grace) finish(null); }
+    };
+    t = setInterval(poll, every); to = setTimeout(() => finish(null), 5 * 60e3);
+  });
+  return { done: p, url, blocked: !w, cancel: () => finish(null) };
+}
+async function botLogout(opts = {}) {
+  const sid = botSid(), f = opts.fetch || ((...a) => fetch(...a));
+  setBotSid('');
+  if (sid && botUrl()) { try { await f(botUrl() + '/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + sid } }); } catch (e) {} }
+}
 function parseDesignId(url) { const m = /design\/(D[A-Za-z0-9_-]{10})(?![A-Za-z0-9_-])/.exec(String(url || '')); return m ? m[1] : null; }
 const botErr = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
 
@@ -15,8 +61,10 @@ async function fillViaBot(blob, title, designUrl, opts = {}) {
   const f = opts.fetch || ((...a) => fetch(...a));
   const fd = new FormData(); const t = String(title || 'Lotus Studio').slice(0, 50);
   fd.set('title', t); fd.set('design_url', String(designUrl).trim()); fd.set('file', blob, t + '.pptx');
-  let r; try { r = await f(base + '/fill', { method: 'POST', body: fd }); } catch (e) { throw botErr('network', 'Không gọi được Lotus Bot: ' + e.message); }
+  const headers = botSid() ? { Authorization: 'Bearer ' + botSid() } : {};
+  let r; try { r = await f(base + '/fill', { method: 'POST', body: fd, headers }); } catch (e) { throw botErr('network', 'Không gọi được Lotus Bot: ' + e.message); }
   let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401) { setBotSid(''); const err = botErr('login', 'Cần đăng nhập Canva'); err.authUrl = botAuthUrl(); throw err; }
   if (!r.ok || !j.ok) throw botErr(j.error || 'canva_failed', j.detail || ('Lotus Bot trả lỗi ' + r.status));
   // link mở Canva dựng từ id đã kiểm tra, không dùng chuỗi Worker trả về làm href
   return { ...j, edit_url: 'https://www.canva.com/design/' + parseDesignId(designUrl) + '/edit' };
@@ -26,21 +74,22 @@ async function fillViaBot(blob, title, designUrl, opts = {}) {
 const BOT_ERRORS = {
   not_configured: ['Bản này chưa bật Lotus Bot, nên tôi chỉ đứng đây cười thôi.', 'Bạn vẫn tải PPTX rồi kéo vào Canva bằng tay được.'],
   bad_link: ['Link này mà là Canva thì tôi là hoa hồng.', 'Mở thiết kế trong Canva, copy link trên thanh địa chỉ (có chữ /design/) rồi dán lại nhé.'],
-  share_required: ['Khoá cửa rồi bảo tôi vào dọn nhà là hơi khó.', 'Trong Canva: Chia sẻ → Bất kỳ ai có liên kết → Có thể chỉnh sửa → Sao chép liên kết, rồi dán lại.'],
-  design_not_found: ['Tôi tìm mãi không thấy thiết kế này, chắc nó trốn.', 'Kiểm tra lại link, hoặc thiết kế đã bị xoá hay chuyển sang tài khoản khác.'],
+  login: ['Chưa đăng nhập mà bảo tôi vào Canva thì tôi đứng ngoài cửa thôi.', 'Bấm "Đăng nhập Canva" (một lần, tôi nhớ 30 ngày trên máy này) rồi nhờ tôi điền lại.'],
+  popup_blocked: ['Trình duyệt chặn cửa sổ đăng nhập, tôi gõ cửa mà cửa khoá.', 'Cho phép cửa sổ bật lên cho trang này, hoặc bấm link "Mở trang đăng nhập Canva" bên dưới rồi quay lại đây.'],
+  canva_busy: ['Canva đang bận, tôi gõ cửa mà chưa ai mở.', 'Thử lại sau vài phút; bạn vẫn đang đăng nhập, không phải làm lại.'],
+  share_required: ['Thiết kế này không nằm trong tài khoản Canva bạn vừa đăng nhập.', 'Dán link thiết kế của chính bạn, hoặc đăng nhập đúng tài khoản có thiết kế đó (Đăng xuất rồi Đăng nhập lại).'],
+  design_not_found: ['Tôi tìm mãi không thấy thiết kế này, chắc nó trốn.', 'Kiểm tra lại link, hoặc thiết kế đã bị xoá hay nằm ở tài khoản khác.'],
   design_blocked: ['Đây là mẫu gốc của Lotus, tôi không dám điền vào đó đâu.', 'Dán link thiết kế riêng của bạn nhé.'],
   insert_unverified: ['Canva bảo xong mà số trang lại khác tôi tính, nên tôi dừng lại cho chắc.', 'Mở thiết kế xem đã có trang mới chưa rồi hãy thử lại, kẻo bị đúp.'],
   too_many: ['Hôm nay bạn nhờ tôi hơi nhiều, tay tôi mỏi rồi.', 'Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva.'],
   unsupported_design: ['Thiết kế này không phải loại trang cố định, tôi không điền được.', 'Dùng thiết kế kiểu Bài đăng Instagram / Áp phích (có trang) nhé.'],
-  bot_not_ready: ['Tôi chưa được quản trị đăng nhập Canva, tay chân còn bị trói.', 'Báo quản trị Lotus Studio mở link đăng nhập Lotus Bot một lần là xong.'],
-  canva_busy: ['Canva đang bận hoặc hết lượt hôm nay, tôi gõ cửa mà không ai mở.', 'Thử lại sau vài phút nhé.'],
   network: ['Tôi gọi Worker mà không ai bắt máy.', 'Kiểm tra mạng rồi thử lại; không được thì tải PPTX nhập tay.'],
   canva_failed: ['Canva trả lời tôi bằng một câu khó hiểu.', 'Thử lại; vẫn lỗi thì tải PPTX rồi kéo vào Canva.'],
 };
 function botError(e) {
   const [quip, how] = BOT_ERRORS[e.code] || BOT_ERRORS.canva_failed;
   const box = el('div', { className: 'botResult', role: 'alert' }, botSay('tease', quip), el('p', { className: 'sub', textContent: how + (e.message && !BOT_ERRORS[e.code] ? ' (' + e.message + ')' : '') }));
-  if (e.code === 'share_required' || e.code === 'bad_link') box.append(el('p', {}, helpButton(e.code === 'bad_link' ? 'canva-fill' : 'share-link'), ' Bấm "?" để Lotus Bot chỉ từng bước.'));
+  if (e.code === 'share_required' || e.code === 'bad_link' || e.code === 'login' || e.code === 'popup_blocked') box.append(el('p', {}, helpButton(e.code === 'bad_link' ? 'canva-fill' : 'canva-login'), ' Bấm "?" để Lotus Bot chỉ từng bước.'));
   return box;
 }
 function botResult(r) {
@@ -51,28 +100,51 @@ function botResult(r) {
     el('p', {}, el('a', { className: 'btn', href: r.edit_url, target: '_blank', rel: 'noopener', textContent: 'Mở trong Canva ↗' })));
 }
 
-/** Ô dán link + nút gọi Lotus Bot, đặt dưới các nút xuất của mẫu Canva. Không có địa chỉ bot → chỉ hướng dẫn (và vẫn tải PPTX được). */
+/** Ô dán link + đăng nhập Canva + nút gọi Lotus Bot, đặt dưới các nút xuất của mẫu Canva. Không có địa chỉ bot → chỉ hướng dẫn (và vẫn tải PPTX được). */
 function lotusBotFillBox(s, page, out) {
   const inp = el('input', { type: 'url', id: 'canvaLink', className: 'txt', value: PREF.canvaLink || '', placeholder: 'https://www.canva.com/design/…/edit', ariaLabel: 'Link thiết kế Canva của bạn' });
   inp.onchange = () => { PREF.canvaLink = inp.value.trim(); savePref(); };
   const res = el('div');
   const head = el('div', { className: 'bar' }, el('b', { textContent: '🪷 Lotus Bot điền mẫu này vào Canva của bạn' }), helpButton('canva-fill'));
   const box = el('div', { className: 'field waBox' }, head,
-    el('label', { htmlFor: 'canvaLink', textContent: 'Link thiết kế Canva của bạn (đã bật "Bất kỳ ai có link → Có thể chỉnh sửa")' }, helpButton('share-link')), inp);
+    el('label', { htmlFor: 'canvaLink', textContent: 'Link thiết kế Canva của bạn (trong tài khoản bạn đăng nhập bên dưới)' }), inp);
   if (!botUrl()) { box.append(botSay('happy', 'Bản này chưa bật Lotus Bot, nên tạm thời bạn tải PPTX rồi kéo vào Canva nhé. Bấm "?" tôi chỉ cách.'), res); return box; }
+  // trạng thái đăng nhập: một dòng + nút Đăng nhập / Đăng xuất
+  const status = el('div', { className: 'bar botAuth', id: 'botAuth' });
+  const renderAuth = () => {
+    status.replaceChildren();
+    if (botSid()) status.append(el('span', { className: 'botAuthOn', textContent: '● Đã đăng nhập Canva trên máy này' }), mkBtn('Đăng xuất', async () => { await botLogout(); renderAuth(); }, 'btn line sm'));
+    else status.append(el('span', { className: 'botAuthOff', textContent: '○ Chưa đăng nhập Canva' }), mkBtn('Đăng nhập Canva', async () => {
+      const sid = await loginHere(); renderAuth();
+      res.replaceChildren(sid ? botSay('wink', 'Đã đăng nhập. Giờ dán link thiết kế của bạn rồi nhờ tôi điền.') : botError(botErr('login', '')));
+    }, 'btn sm'), helpButton('canva-login'));
+  };
+  let pending = null;   // một lượt đăng nhập tại một thời điểm (bấm hai nút liên tiếp dùng chung lượt)
+  const loginHere = () => {
+    if (pending) return pending;
+    const L = botLogin();
+    res.replaceChildren(L.blocked ? el('div', {}, botError(botErr('popup_blocked', '')), el('p', {}, el('a', { className: 'btn line', href: L.url, target: '_blank', rel: 'noopener', textContent: 'Mở trang đăng nhập Canva ↗' })))
+      : botSay('think', 'Đăng nhập trong cửa sổ vừa mở; xong tôi tự biết, không cần bấm gì thêm.'));
+    pending = L.done.finally(() => { pending = null; });
+    return pending;
+  };
+  document.addEventListener('lotus-bot-login', renderAuth);
+  renderAuth();
   const go = mkBtn('🪷 Nhờ Lotus Bot điền vào Canva', async () => {
     PREF.canvaLink = inp.value.trim(); savePref();
     if (!parseDesignId(inp.value)) { res.replaceChildren(botError(botErr('bad_link', ''))); return; }
-    go.disabled = true; const work = typeof botWorking === 'function' ? botWorking('Đang đóng gói mẫu, rồi cả đội sang Canva tìm trang trống…') : botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'); res.replaceChildren(work);
+    go.disabled = true;
+    if (!botSid()) { if (!(await loginHere())) { renderAuth(); res.replaceChildren(botError(botErr('login', ''))); go.disabled = false; return; } renderAuth(); }
+    const work = typeof botWorking === 'function' ? botWorking('Đang đóng gói mẫu, rồi cả đội sang Canva tìm trang trống…') : botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'); res.replaceChildren(work);
     try {
       const title = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '');
       const blob = await pptxForSpec(s); if (work.say) { work.say('Đã đóng gói, đang gõ cửa Canva…'); work.set(0.5); }
       const r = await fillViaBot(blob, title, inp.value); if (work.done) work.done();
       if (typeof memLog === 'function') memLog('fill', { page: r.page_number, appended: !!r.appended });
       res.replaceChildren(botResult(r));
-    } catch (e) { res.replaceChildren(botError(e)); document.dispatchEvent(new CustomEvent('lotus-bot-error')); }
+    } catch (e) { renderAuth(); res.replaceChildren(botError(e)); document.dispatchEvent(new CustomEvent('lotus-bot-error')); }
     finally { go.disabled = false; }
   }, 'btn');
-  box.append(el('div', { className: 'bar' }, go), res);
+  box.append(status, el('div', { className: 'bar' }, go), res);
   return box;
 }

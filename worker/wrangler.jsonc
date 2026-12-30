@@ -3,7 +3,7 @@
   "name": "lotus-bot",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "vars": { "ALLOWED_ORIGIN": "https://nguyenthinhang.github.io", "TEMP_FOLDER_ID": "" },
+  "vars": { "ALLOWED_ORIGIN": "https://nguyenthinhang.github.io" },
   "kv_namespaces": [ { "binding": "SESSIONS", "id": "<dán id KV namespace vào đây>" } ]
-  // Secrets (không ghi vào file): npx wrangler secret put CANVA_CLIENT_ID ; npx wrangler secret put CANVA_CLIENT_SECRET ; npx wrangler secret put ADMIN_KEY
+  // Secrets (không ghi vào file): npx wrangler secret put CANVA_CLIENT_ID ; npx wrangler secret put CANVA_CLIENT_SECRET
 }

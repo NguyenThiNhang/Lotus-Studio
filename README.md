@@ -52,8 +52,8 @@ Chữ có giá trong mẫu gốc bị bỏ trống; số WhatsApp của page ch�
 
 Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới và cạnh chữ *Studio* trên đầu trang) và làm hai việc, không dùng AI:
 
-- **Hướng dẫn tại chỗ**: nút **?** cạnh mỗi mục (chọn ảnh, WhatsApp, nhóm mẫu, ô ảnh, chữ, logo, che mặt, tải, PPTX, Canva, bật
-  chia sẻ link, video) mở hộp hướng dẫn từng bước cho đúng mục đó; nút nổi **Hỏi Lotus Bot** mở hộp chung có ô tìm. Lời của bot vui,
+- **Hướng dẫn tại chỗ**: nút **?** cạnh mỗi mục (chọn ảnh, WhatsApp, nhóm mẫu, ô ảnh, chữ, logo, che mặt, tải, PPTX, Canva, đăng
+  nhập Canva, video) mở hộp hướng dẫn từng bước cho đúng mục đó; nút nổi **Hỏi Lotus Bot** mở hộp chung có ô tìm. Lời của bot vui,
   trêu nhẹ tình huống, không bao giờ chê người dùng hay sản phẩm, không nhắc giá. Toàn bộ lời nằm trong `src/bot.js` (`BOT_HELP`).
 - **Linh vật sống**: chuột lại gần thì thân trên nghiêng né, mắt luân phiên liếc con trỏ rồi nhìn thẳng ra màn hình; thỉnh thoảng
   buông một câu trêu thâm (`BOT_HOVER`). Gõ đầu (bấm) thì rụt lại và cà khịa, gõ nhiều càng đậm (`BOT_TAPS`). Bấm giữ rồi ném thì bay
@@ -61,11 +61,12 @@ Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới v
   xin thay vì trêu (`BOT_SCARED`). Rê qua lại trên đầu (xoa) thì lim dim, má hồng, toả hạt hương và nói một câu dịu dàng động viên
   sale (`BOT_CALM`), xoa cũng làm bot bớt sợ. Khi đang đọc ảnh, tạo ảnh, đóng gói PPTX, nạp kho mẫu hay gọi Lotus Bot, nó sinh ra
   3–5 bot con kéo thanh tải và xây gạch (`botWorking`). Tôn trọng `prefers-reduced-motion`.
-- **Điền mẫu vào Canva của sale**: trong trình sửa mẫu Canva, sale dán link thiết kế Canva của mình (đã bật *Chia sẻ → Bất kỳ ai có
-  liên kết → Có thể chỉnh sửa*) rồi bấm **🪷 Nhờ Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot
-  (`worker/`); Worker dùng một tài khoản Canva cố định của Lotus, tìm **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo
-  số trang. Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè hay xoá trang nào**: trang trống cũ nằm ngay sau
-  trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Sale không phải đăng nhập gì. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
+- **Điền mẫu vào Canva của sale**: trong trình sửa mẫu Canva, sale bấm **Đăng nhập Canva** một lần (cửa sổ nhỏ của Canva, tài khoản
+  của chính sale; Worker giữ phiên 30 ngày, app chỉ nhớ một mã phiên trên máy đó), dán link thiết kế Canva của mình rồi bấm **🪷 Nhờ
+  Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot (`worker/`); Worker làm việc nhân danh sale, tìm
+  **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo số trang. (Một tài khoản bot cố định không ghi được vào thiết kế
+  của người khác kể cả khi đã bật chia sẻ link, đã thử thật 30/12/2026.) Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè hay xoá trang nào**: trang trống cũ nằm ngay sau
+  trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Có nút **Đăng xuất** cho máy dùng chung. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
   `worker/README.md`.
 
 - **Hỏi và giao việc (không AI)**: hộp Lotus Bot có 3 thẻ **Hỏi · Hướng dẫn · Trí nhớ** (nút nổi, phím `/`). Thẻ *Hỏi* là ô chat:
@@ -175,7 +176,7 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 | `src/lotus_bot.js` | Ô dán link Canva, gọi Worker `/fill`, lời báo kết quả / lỗi của Lotus Bot |
 | `tpl/` | Dữ liệu mẫu Canva (`uk.json`, `us.json`, `catalog.json`, `catalog.overrides.json`) |
 | `tools/` | `build_tpl.py` (sinh `tpl/`), `pptx_assets.py` (lấy hoạ tiết từ PPTX), test Python |
-| `worker/` | Worker Lotus Bot (Cloudflare): phiên Canva cố định, `/fill` điền vào trang trống (`src/fill.js`, `src/blank.js`) + README cài đặt |
+| `worker/` | Worker Lotus Bot (Cloudflare): phiên Canva riêng từng sale (OAuth PKCE), `/fill` điền vào trang trống (`src/fill.js`, `src/blank.js`) + README cài đặt |
 | `assets/canva/` | Bitmap hoạ tiết + ảnh nền lấy từ PPTX xuất của Canva, `manifest.json` (tạo bằng `tools/pptx_assets.py`) |
 | `src/series.js` | Mẫu cố định theo series page, gắn thị trường |
 | `src/gen.js` | Bộ sinh mẫu: bố cục, hình cắt ảnh, kiểu chữ, hoạ tiết, hình nhỏ. Cùng một số `seed` luôn ra cùng một mẫu |

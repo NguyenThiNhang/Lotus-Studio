@@ -1,5 +1,5 @@
 {
-"version": "529c7f13",
+"version": "5c262f18",
 "count": 170,
 "docs": [
 {
@@ -17,7 +17,7 @@
 ],
 "action": "tour:first",
 "topic": "app",
-"body": "Lotus Studio là trang web làm ảnh và video ngắn để các bạn Sale của Lotus Smock Factory đăng lên nick cá nhân (US và UK/EU).\nMở link là dùng được: không cài, không đăng nhập. Ảnh xử lý ngay trên máy bạn, chỉ rời máy khi bạn nhờ Lotus Bot điền vào Canva.\nBa bước: chọn ảnh sản phẩm → chọn mẫu → chỉnh chữ, logo, WhatsApp rồi tải về."
+"body": "Lotus Studio là trang web làm ảnh và video ngắn để các bạn Sale của Lotus Smock Factory đăng lên nick cá nhân (US và UK/EU).\nMở link là dùng được: không cài, không đăng nhập (chỉ khi nhờ Lotus Bot điền vào Canva mới đăng nhập Canva một lần). Ảnh xử lý ngay trên máy bạn, chỉ rời máy khi bạn nhờ Lotus Bot điền vào Canva.\nBa bước: chọn ảnh sản phẩm → chọn mẫu → chỉnh chữ, logo, WhatsApp rồi tải về."
 },
 {
 "id": "photos-chon",
@@ -419,7 +419,7 @@
 ],
 "action": null,
 "topic": "app",
-"body": "Không có tài khoản hay mật khẩu. Ai có link là dùng được, mỗi người tự nhập số WhatsApp và tên của mình trên máy mình. Lotus Bot điền vào Canva dùng tài khoản Canva riêng của Lotus, bạn không phải đăng nhập Canva trong app."
+"body": "Không có tài khoản hay mật khẩu. Ai có link là dùng được, mỗi người tự nhập số WhatsApp và tên của mình trên máy mình. Riêng việc nhờ Lotus Bot điền vào Canva thì bạn đăng nhập Canva một lần (tài khoản Canva của chính bạn, trên trang của Canva)."
 },
 {
 "id": "privacy-du-lieu",
@@ -1414,7 +1414,7 @@
 ],
 "action": "help:canva-fill",
 "topic": "canva",
-"body": "1) Mở thiết kế Canva của bạn, bật chia sẻ \"Bất kỳ ai có liên kết → Có thể chỉnh sửa\". 2) Copy link trên thanh địa chỉ (có chữ /design/). 3) Dán vào ô \"Link thiết kế Canva\" trong trình sửa, bấm \"🪷 Nhờ Lotus Bot điền vào Canva\". Tôi tìm trang trống đầu tiên, chèn mẫu vào ngay trước nó và báo số trang."
+"body": "1) Bấm \"Đăng nhập Canva\" một lần (đúng tài khoản có thiết kế của bạn). 2) Mở thiết kế Canva, copy link trên thanh địa chỉ (có chữ /design/). 3) Dán vào ô \"Link thiết kế Canva\" trong trình sửa, bấm \"🪷 Nhờ Lotus Bot điền vào Canva\". Tôi tìm trang trống đầu tiên, chèn mẫu vào ngay trước nó và báo số trang."
 },
 {
 "id": "fill-trang-nao",
@@ -1452,22 +1452,24 @@
 "body": "Tôi chỉ chèn thêm trang, không xoá và không sửa trang có sẵn, kể cả trang trông có vẻ trống (một logo nhỏ cũng là nội dung). Sau khi chèn tôi đếm lại số trang: khác dự tính là tôi dừng và báo bạn kiểm tra."
 },
 {
-"id": "canva-share-link",
-"title": "Bật chia sẻ link sửa được trong Canva",
+"id": "canva-login",
+"title": "Đăng nhập Canva một lần trong app",
 "tags": [
 "canva",
-"chia sẻ"
+"đăng nhập"
 ],
 "aliases": [
+"dang nhap canva",
+"login canva",
 "bat chia se",
 "share link",
 "link ai cung sua duoc",
 "co the chinh sua",
-"lien ket cong tac"
+"dang xuat canva"
 ],
-"action": "help:share-link",
+"action": "help:canva-login",
 "topic": "canva",
-"body": "Trong Canva mở thiết kế → nút \"Chia sẻ\" góc trên phải → phần \"Liên kết cộng tác\" chọn \"Bất kỳ ai có liên kết\" và quyền \"Có thể chỉnh sửa\" → \"Sao chép liên kết\". Chỉ \"Có thể xem\" thì tôi không chèn được. Xong việc bạn có thể đổi lại \"Chỉ bạn\"."
+"body": "Trong mục \"Lotus Bot điền mẫu này vào Canva\" bấm \"Đăng nhập Canva\": cửa sổ nhỏ của Canva hiện ra, đăng nhập đúng tài khoản có thiết kế bạn muốn điền và bấm \"Cho phép\". Tôi nhớ phiên 30 ngày trên máy đó, chỉ chèn trang vào thiết kế của tài khoản ấy. Không cần bật chia sẻ link: Canva không cho ghi vào thiết kế của người khác qua link chia sẻ. Máy dùng chung thì \"Đăng xuất\" khi xong."
 },
 {
 "id": "canva-link-hop-le",
@@ -1500,7 +1502,7 @@
 ],
 "action": null,
 "topic": "canva",
-"body": "Ba thiết kế gốc của Lotus được chặn để không ai vô tình chèn trang vào kho mẫu chung. Dán link thiết kế riêng của bạn (tạo thiết kế mới trong Canva rồi chia sẻ)."
+"body": "Ba thiết kế gốc của Lotus được chặn để không ai vô tình chèn trang vào kho mẫu chung. Dán link thiết kế riêng của bạn (tạo thiết kế mới trong tài khoản Canva bạn đã đăng nhập)."
 },
 {
 "id": "err-not-configured",
@@ -1536,20 +1538,20 @@
 },
 {
 "id": "err-share-required",
-"title": "Lỗi \"cần bật chia sẻ\"",
+"title": "Lỗi \"không có quyền với thiết kế\"",
 "tags": [
 "lỗi",
 "canva"
 ],
 "aliases": [
 "share required",
-"chua bat chia se",
+"khong co quyen",
 "403",
-"khong co quyen"
+"khong phai thiet ke cua ban"
 ],
 "action": null,
 "topic": "canva",
-"body": "Thiết kế chưa cho \"Bất kỳ ai có liên kết → Có thể chỉnh sửa\". Bật theo mục \"Bật chia sẻ link\", sao chép liên kết mới rồi thử lại."
+"body": "Thiết kế này không thuộc (hay chưa được chia sẻ cho) tài khoản Canva bạn vừa đăng nhập. Dán link thiết kế của chính bạn, hoặc \"Đăng xuất\" rồi \"Đăng nhập Canva\" bằng đúng tài khoản có thiết kế đó."
 },
 {
 "id": "err-design-not-found",
@@ -1598,7 +1600,7 @@
 ],
 "action": null,
 "topic": "canva",
-"body": "Mỗi địa chỉ mạng được nhờ tối đa 30 lần một giờ để tài khoản Canva của Lotus không bị khoá. Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva."
+"body": "Mỗi địa chỉ mạng được nhờ tối đa 30 lần một giờ để Worker không bị lạm dụng và Canva không khoá lượt gọi. Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva."
 },
 {
 "id": "err-unsupported-design",
@@ -1617,20 +1619,21 @@
 "body": "Tôi chỉ chèn được vào thiết kế có trang cố định (Bài đăng Instagram, Áp phích, Bản trình bày). Tài liệu Canva Docs hay bảng trắng không có trang nên không điền được."
 },
 {
-"id": "err-bot-not-ready",
-"title": "Lỗi \"bot chưa đăng nhập Canva\"",
+"id": "err-login",
+"title": "Lỗi \"cần đăng nhập Canva\"",
 "tags": [
 "lỗi",
-"bot"
+"đăng nhập"
 ],
 "aliases": [
-"bot not ready",
+"login",
 "chua dang nhap canva",
-"503"
+"het phien",
+"401"
 ],
 "action": null,
 "topic": "canva",
-"body": "Quản trị cần mở link đăng nhập của Lotus Bot một lần bằng tài khoản Canva của Lotus (worker/README.md, mục Đăng nhập). Sau đó tôi tự gia hạn, không cần đăng nhập lại."
+"body": "Bạn chưa đăng nhập Canva trong app, hoặc phiên đã quá 30 ngày / đã đăng xuất. Bấm \"Đăng nhập Canva\" trong mục điền vào Canva rồi nhờ tôi điền lại. Cửa sổ không hiện ra thì trình duyệt đang chặn popup cho trang này."
 },
 {
 "id": "err-canva-busy",
@@ -1695,7 +1698,7 @@
 ],
 "action": null,
 "topic": "canva",
-"body": "Tôi dùng một tài khoản Canva riêng của Lotus do quản trị đăng nhập một lần. Bạn không cần đăng nhập Canva trong app; chỉ cần thiết kế của bạn mở quyền chỉnh sửa qua link."
+"body": "Tôi dùng chính tài khoản Canva bạn đăng nhập trong app (một lần, nhớ 30 ngày trên máy đó) và chỉ làm việc nhân danh bạn trên thiết kế của bạn. Lotus không giữ mật khẩu Canva của bạn: đăng nhập diễn ra trên trang của Canva, app chỉ nhận một mã phiên."
 },
 {
 "id": "worker-la-gi",
@@ -1712,7 +1715,7 @@
 ],
 "action": null,
 "topic": "canva",
-"body": "Phần \"tay chân\" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ phiên đăng nhập Canva của Lotus và bộ đếm lượt."
+"body": "Phần \"tay chân\" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ mã phiên Canva của từng người (30 ngày) và bộ đếm lượt."
 },
 {
 "id": "fill-sau-do",

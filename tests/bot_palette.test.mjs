@@ -15,7 +15,7 @@ test('paletteItems gồm hành động, chủ đề hướng dẫn, tour; filter
   const g = boot(); const items = [...g.paletteItems()];
   assert.ok(items.length >= 40, 'items ' + items.length);
   assert.ok(items.some(i => i.kind === 'action' && i.id === 'fill-canva'));
-  assert.ok(items.some(i => i.kind === 'help' && i.id === 'share-link'));
+  assert.ok(items.some(i => i.kind === 'help' && i.id === 'canva-login'));
   assert.ok(items.some(i => i.kind === 'tour'));
   const r = [...g.filterItems(items, 'dien canva')];
   assert.equal(r[0].id, 'fill-canva');

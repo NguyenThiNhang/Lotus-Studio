@@ -4,7 +4,7 @@ tags: app, bắt đầu
 aliases: lotus studio la gi; app nay lam gi; gioi thieu app; bat dau
 action: tour:first
 Lotus Studio là trang web làm ảnh và video ngắn để các bạn Sale của Lotus Smock Factory đăng lên nick cá nhân (US và UK/EU).
-Mở link là dùng được: không cài, không đăng nhập. Ảnh xử lý ngay trên máy bạn, chỉ rời máy khi bạn nhờ Lotus Bot điền vào Canva.
+Mở link là dùng được: không cài, không đăng nhập (chỉ khi nhờ Lotus Bot điền vào Canva mới đăng nhập Canva một lần). Ảnh xử lý ngay trên máy bạn, chỉ rời máy khi bạn nhờ Lotus Bot điền vào Canva.
 Ba bước: chọn ảnh sản phẩm → chọn mẫu → chỉnh chữ, logo, WhatsApp rồi tải về.
 ---
 ### Bước 1: chọn ảnh sản phẩm
@@ -152,7 +152,7 @@ Mở link trên Safari hoặc Chrome, bấm Chia sẻ → Thêm vào màn hình 
 id: no-login
 tags: bắt đầu, riêng tư
 aliases: dang nhap; tai khoan; cai dat; mat khau
-Không có tài khoản hay mật khẩu. Ai có link là dùng được, mỗi người tự nhập số WhatsApp và tên của mình trên máy mình. Lotus Bot điền vào Canva dùng tài khoản Canva riêng của Lotus, bạn không phải đăng nhập Canva trong app.
+Không có tài khoản hay mật khẩu. Ai có link là dùng được, mỗi người tự nhập số WhatsApp và tên của mình trên máy mình. Riêng việc nhờ Lotus Bot điền vào Canva thì bạn đăng nhập Canva một lần (tài khoản Canva của chính bạn, trên trang của Canva).
 ---
 ### Dữ liệu có rời máy không
 id: privacy-du-lieu

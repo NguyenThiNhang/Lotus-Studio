@@ -1,4 +1,4 @@
-/* Lotus Bot — dien mau vao trang trong cua thiet ke Canva (Connect API, tai khoan co dinh).
+/* Lotus Bot — tim trang trong, nhap PPTX, chen trang (Canva Connect API) bang token cua chinh sale. Khong bao gio xoa hay ghi de trang.
    fillDesign(deps, token, {designId, file, title, tempFolderId}):
      1. liet ke trang (Get design pages, phan trang 200) → 2. tai thumbnail tung trang, isBlank → trang trong dau tien p
      3. nhap PPTX thanh thiet ke tam T (Import API) → 4. Merge modify_existing_design: insert_pages tu T sau p-1 (khong co p: chen cuoi)

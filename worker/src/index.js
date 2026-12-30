@@ -1,51 +1,83 @@
 /* Lotus Bot — Worker Cloudflare cho Lotus Studio: dien mau vao trang trong cua thiet ke Canva ma sale dan link.
-   Chay bang MOT phien Canva co dinh (quan tri dang nhap mot lan): /auth/start?key=<ADMIN_KEY> → Canva OAuth (PKCE) →
-   /auth/callback luu KV bot:session. App goi GET /status va POST /fill (multipart file, title, design_url).
-   Secrets: CANVA_CLIENT_ID, CANVA_CLIENT_SECRET, ADMIN_KEY. Vars: ALLOWED_ORIGIN (phan cach dau phay), TEMP_FOLDER_ID, BLOCKED_DESIGNS (id mau goc, khong dien), RATE_LIMIT (/IP/gio, mac dinh 30), MAX_SCAN (trang quet toi da, 40). KV: SESSIONS. */
+   Moi sale tu dang nhap Canva MOT LAN (quyet dinh 30/12/2026: tai khoan bot co dinh khong ghi duoc vao thiet ke cua nguoi khac,
+   ke ca khi da bat chia se link). Luong: app mo popup /auth/start?origin=<app>&nonce=<N> → trang thai PKCE nam trong cookie ky HMAC
+   (khong ghi KV, nen ai goi bua cung khong ton quota) → Canva → /auth/callback doi code lay token, luu KV sess:<sid> (30 ngay,
+   refresh xoay), tra sid cho app bang postMessage toi dung origin VA ghi claim:<sha256(N)> (5 phut, mot lan) de app lay qua
+   POST /auth/claim khi popup mat opener hay bi chan (mo tab moi van duoc). App goi /status, /fill, /logout voi
+   Authorization: Bearer <sid>. Secrets: CANVA_CLIENT_ID, CANVA_CLIENT_SECRET. Vars: ALLOWED_ORIGIN (phan cach dau phay),
+   BLOCKED_DESIGNS (id mau goc, khong dien), RATE_LIMIT (/IP/gio, mac dinh 30), MAX_SCAN (trang quet toi da, 40). KV: SESSIONS. */
 import { CANVA_API, CanvaError, fillDesign } from './fill.js';
 import { parseDesignId } from './blank.js';
 
 const CANVA_AUTH = 'https://www.canva.com/api/oauth/authorize';
-const SCOPES = 'design:content:read design:content:write design:meta:read folder:write';
-const SESSION_KEY = 'bot:session', STATE_COOKIE = 'oauth_state';
+const SCOPES = 'design:content:read design:content:write design:meta:read';
+const STATE_COOKIE = 'oauth_state', SESSION_TTL = 60 * 60 * 24 * 30, CLAIM_TTL = 300, STATE_TTL = 600;
+const ID_RE = /^[A-Za-z0-9_-]{20,}$/;
 
 export const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const rand = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const enc = s => new TextEncoder().encode(s);
+export const sha256 = async s => b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', enc(s))));
 export async function pkce() {
   const verifier = rand(64);   // 86 ky tu trong [A-Za-z0-9-_]
-  const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  return { verifier, challenge };
+  return { verifier, challenge: await sha256(verifier) };
 }
 export function parseCookies(h) {
   const out = {}; for (const part of String(h || '').split(';')) { const i = part.indexOf('='); if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim(); } return out;
 }
+async function hmac(env, data) {
+  const k = await crypto.subtle.importKey('raw', enc('lotus-bot-state:' + env.CANVA_CLIENT_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, enc(data))));
+}
+const timingSafeEqual = (a, b) => { a = String(a || ''); b = String(b || ''); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+/** Trang thai dang nhap nam trong cookie HttpOnly, ky HMAC bang client secret: state.verifier.origin.nonceHash.exp.sig (khong ghi KV). */
+export async function sealState(env, s) {
+  const body = [s.state, s.verifier, b64url(enc(s.appOrigin || '')), s.nonceHash || '', String(s.exp)].join('.');
+  return body + '.' + await hmac(env, body);
+}
+export async function openState(env, cookie) {
+  const parts = String(cookie || '').split('.'); if (parts.length !== 6) return null;
+  const body = parts.slice(0, 5).join('.'); if (!timingSafeEqual(parts[5], await hmac(env, body))) return null;
+  const [state, verifier, origin, nonceHash, exp] = parts; if (Number(exp) < Date.now()) return null;
+  let appOrigin = ''; try { appOrigin = new TextDecoder().decode(Uint8Array.from(atob(origin.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch (e) { return null; }
+  return { state, verifier, appOrigin, nonceHash };
+}
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
-const text = (s, status = 200) => new Response(s, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+const page = (html, status = 200, extra = {}) => new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'set-cookie': `${STATE_COOKIE}=; Path=/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax`, ...extra } });
 const allowedList = env => String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
 const allowed = (env, origin) => !!origin && allowedList(env).includes(origin.replace(/\/+$/, ''));
-const cors = origin => ({ 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-headers': 'content-type', 'vary': 'Origin' });
-const timingSafeEqual = (a, b) => { a = String(a || ''); b = String(b || ''); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const cors = origin => ({ 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', 'vary': 'Origin' });
+const shell = (title, body) => `<!doctype html><meta charset="utf-8"><title>Lotus Bot</title><body style="font:16px system-ui;padding:32px;text-align:center;background:#FDFAF0;color:#011E46"><h2>${title}</h2><p>${body}</p>`;
 
 async function tokenRequest(env, deps, form) {
-  const r = await deps.fetch(CANVA_API + '/oauth/token', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.CANVA_CLIENT_ID + ':' + env.CANVA_CLIENT_SECRET), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString() });
+  let r; try { r = await deps.fetch(CANVA_API + '/oauth/token', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.CANVA_CLIENT_ID + ':' + env.CANVA_CLIENT_SECRET), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString() }); }
+  catch (e) { throw Object.assign(new Error('Canva token: ' + e.message), { status: 0 }); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) throw new Error('Canva token: ' + (j.code || r.status) + ' ' + (j.message || ''));
+  if (!r.ok || !j.access_token) throw Object.assign(new Error('Canva token: ' + (j.code || r.status) + ' ' + (j.message || '')), { status: r.status, code: j.code || '' });
   return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000 - 60000 };
 }
-/** Phien Canva co dinh cua Lotus Bot: tu refresh khi het han hoac con duoi minTtl ms (refresh token xoay, luu lai).
-    Refresh loi → doc lai KV: worker khac co the vua refresh xong (tranh dua); van khong co → null. */
-export async function botSession(env, deps, { minTtl = 0 } = {}) {
-  const read = async () => { const raw = await env.SESSIONS.get(SESSION_KEY); if (!raw) return null; try { return JSON.parse(raw); } catch (e) { return null; } };
+/** Phien Canva cua MOT sale (sess:<sid>): tu refresh khi het han hoac con duoi minTtl ms (refresh token xoay, luu lai, gia han 30 ngay).
+    Refresh loi → doc lai KV sau mot nhip: worker khac co the vua refresh xong (tranh dua). Van loi: Canva tu choi refresh token
+    (400/401, invalid_grant) → phien chet, tra null; con lai (mang, 5xx, 429) → nem loi code canva_busy, KHONG dang xuat sale. */
+export async function userSession(env, deps, sid, { minTtl = 0 } = {}) {
+  if (!sid || !ID_RE.test(sid)) return null;
+  const key = 'sess:' + sid;
+  const read = async () => { const raw = await env.SESSIONS.get(key); if (!raw) return null; try { return JSON.parse(raw); } catch (e) { return null; } };
   let s = await read(); if (!s) return null;
   if (s.expires_at <= Date.now() + minTtl) {
     try { s = { ...s, ...(await tokenRequest(env, deps, { grant_type: 'refresh_token', refresh_token: s.refresh_token })) }; }
-    catch (e) { const again = await read(); return again && again.access_token !== s.access_token && again.expires_at > Date.now() ? again : null; }
-    await env.SESSIONS.put(SESSION_KEY, JSON.stringify(s));
+    catch (e) {
+      if (deps.sleep) await deps.sleep(300);
+      const again = await read(); if (again && again.access_token !== s.access_token && again.expires_at > Date.now()) return again;
+      if (e.status === 400 || e.status === 401) { await env.SESSIONS.delete(key); return null; }
+      throw Object.assign(new Error(e.message), { code: 'canva_busy' });
+    }
+    await env.SESSIONS.put(key, JSON.stringify(s), { expirationTtl: SESSION_TTL });
   }
   return s;
 }
 const listVar = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
-/** Gioi han so lan /fill moi IP moi gio (KV, dem mem): chong lam dung URL Worker (khong co dang nhap phia sale). */
+/** Gioi han so lan /fill moi IP moi gio (KV, dem mem): chong lam dung. */
 async function rateLimited(env, request) {
   const limit = Number(env.RATE_LIMIT || 30); if (!(limit > 0)) return false;
   const ip = request.headers.get('cf-connecting-ip') || 'unknown', key = 'rl:' + ip + ':' + Math.floor(Date.now() / 3600e3);
@@ -58,43 +90,71 @@ export default {
   async fetch(request, env, ctx) {
     const deps = ctx && typeof ctx.fetch === 'function' ? ctx : { fetch: (...a) => globalThis.fetch(...a), sleep: ms => new Promise(r => setTimeout(r, ms)) };
     const url = new URL(request.url), origin = request.headers.get('origin'), self = url.origin;
-    if (!env.SESSIONS || !env.CANVA_CLIENT_ID || !env.CANVA_CLIENT_SECRET || !env.ADMIN_KEY) return json({ error: 'worker_not_configured', detail: 'Thieu KV SESSIONS hoac secret CANVA_CLIENT_ID / CANVA_CLIENT_SECRET / ADMIN_KEY (xem worker/README.md)' }, 500);
+    if (!env.SESSIONS || !env.CANVA_CLIENT_ID || !env.CANVA_CLIENT_SECRET) return json({ error: 'worker_not_configured', detail: 'Thieu KV SESSIONS hoac secret CANVA_CLIENT_ID / CANVA_CLIENT_SECRET (xem worker/README.md)' }, 500);
 
     if (url.pathname === '/auth/start') {
-      if (!timingSafeEqual(url.searchParams.get('key'), env.ADMIN_KEY)) return text('Chi quan tri Lotus Bot moi dang nhap duoc (thieu hoac sai key).', 403);
+      // origin cua app de postMessage sid ve dung noi: phai nam trong ALLOWED_ORIGIN (la → 400, khong bao gio gui sid toi origin la)
+      const want = (url.searchParams.get('origin') || '').replace(/\/+$/, ''), list = allowedList(env);
+      if (want && !list.includes(want)) return page(shell('Không mở được từ địa chỉ này', 'Mở Lotus Studio ở đúng địa chỉ đã đăng ký (' + list.join(', ') + ') rồi bấm "Đăng nhập Canva" lại.'), 400);
+      const nonce = url.searchParams.get('nonce') || '';
       const { verifier, challenge } = await pkce(), state = rand(24);
-      await env.SESSIONS.put('pkce:' + state, JSON.stringify({ verifier, t: Date.now() }), { expirationTtl: 600 });
+      const cookie = await sealState(env, { state, verifier, appOrigin: want || list[0] || '', nonceHash: ID_RE.test(nonce) ? await sha256(nonce) : '', exp: Date.now() + STATE_TTL * 1000 });
       const q = new URLSearchParams({ code_challenge: challenge, code_challenge_method: 'S256', scope: SCOPES, response_type: 'code', client_id: env.CANVA_CLIENT_ID, state, redirect_uri: self + '/auth/callback' });
-      return new Response(null, { status: 302, headers: { location: CANVA_AUTH + '?' + q, 'set-cookie': `${STATE_COOKIE}=${state}; Path=/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax` } });
+      return new Response(null, { status: 302, headers: { location: CANVA_AUTH + '?' + q, 'cache-control': 'no-store', 'set-cookie': `${STATE_COOKIE}=${cookie}; Path=/auth; Max-Age=${STATE_TTL}; HttpOnly; Secure; SameSite=Lax` } });
     }
     if (url.pathname === '/auth/callback') {
+      if (url.searchParams.get('error')) return page(shell('Chưa đăng nhập', 'Bạn đã huỷ ở Canva. Đóng cửa sổ này, muốn thử lại thì bấm "Đăng nhập Canva" trong app.') + '<script>setTimeout(function(){window.close()},1500);</script>');
       const code = url.searchParams.get('code'), state = url.searchParams.get('state');
-      const raw = state && await env.SESSIONS.get('pkce:' + state);
-      const bound = parseCookies(request.headers.get('cookie'))[STATE_COOKIE] === state;
-      if (!code || !raw || !bound) return text('Phien dang nhap khong hop le hoac da het han. Mo lai /auth/start?key=... de dang nhap.', 400);
-      await env.SESSIONS.delete('pkce:' + state);
-      let tok; try { tok = await tokenRequest(env, deps, { grant_type: 'authorization_code', code, code_verifier: JSON.parse(raw).verifier, redirect_uri: self + '/auth/callback' }); }
-      catch (e) { return text('Khong lay duoc token Canva: ' + e.message, 502); }
-      await env.SESSIONS.put(SESSION_KEY, JSON.stringify(tok));
-      const html = `<!doctype html><meta charset="utf-8"><title>Lotus Bot</title><body style="font:16px system-ui;padding:32px;text-align:center;background:#FDFAF0;color:#011E46"><h2>🪷 Lotus Bot đã đăng nhập Canva</h2><p>Từ giờ sale chỉ cần dán link thiết kế đã bật chia sẻ "có thể chỉnh sửa". Đóng cửa sổ này được rồi.</p>`;
-      return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'set-cookie': `${STATE_COOKIE}=; Path=/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+      const st = await openState(env, parseCookies(request.headers.get('cookie'))[STATE_COOKIE]);
+      if (!code || !state || !st || !timingSafeEqual(st.state, state)) return page(shell('Phiên đăng nhập không hợp lệ hoặc đã hết hạn', 'Đóng cửa sổ này, quay lại app và bấm "Đăng nhập Canva" lại.'), 400);
+      let tok; try { tok = await tokenRequest(env, deps, { grant_type: 'authorization_code', code, code_verifier: st.verifier, redirect_uri: self + '/auth/callback' }); }
+      catch (e) { return page(shell('Không lấy được token Canva', e.message + '. Đóng cửa sổ này và thử lại sau.'), 502); }
+      const sid = rand(32);
+      await env.SESSIONS.put('sess:' + sid, JSON.stringify(tok), { expirationTtl: SESSION_TTL });
+      if (st.nonceHash) await env.SESSIONS.put('claim:' + st.nonceHash, sid, { expirationTtl: CLAIM_TTL });   // app lay bang POST /auth/claim (khi popup mat opener)
+      // sid ve app qua postMessage toi DUNG origin da khai; cua so tu dong. Khong in sid ra man hinh.
+      const html = shell('🪷 Đã đăng nhập Canva', 'Cửa sổ này tự đóng; Lotus Bot điền tiếp ngay. Nếu không tự đóng, đóng tay rồi quay lại app.') +
+        `<script>try{if(window.opener)window.opener.postMessage(${JSON.stringify({ lotusBotSid: sid })},${JSON.stringify(st.appOrigin)});}catch(e){}setTimeout(function(){window.close()},800);</script>`;
+      return page(html);
     }
 
-    // cac route goi tu app (cross-origin): chi cho origin da khai
+    // cac route goi tu app (cross-origin): chi cho origin da khai, kiem tra TRUOC khi dong den phien
     if (!allowed(env, origin)) return json({ error: 'forbidden_origin' }, 403);
     const h = cors(origin);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    if (url.pathname === '/status') return json({ ready: !!(await botSession(env, deps)) }, 200, h);
+    if (url.pathname === '/auth/claim' && request.method === 'POST') {
+      let nonce = ''; try { nonce = String((await request.json()).nonce || ''); } catch (e) {}
+      if (!ID_RE.test(nonce)) return json({ error: 'bad_nonce' }, 400, h);
+      const key = 'claim:' + await sha256(nonce), sid = await env.SESSIONS.get(key);
+      if (!sid) return json({ ready: false }, 200, h);
+      await env.SESSIONS.delete(key);
+      return json({ ready: true, sid }, 200, { ...h, 'cache-control': 'no-store' });
+    }
+    const bm = /^Bearer\s+([A-Za-z0-9_-]{20,})$/.exec(request.headers.get('authorization') || ''), sid = bm ? bm[1] : '', authUrl = self + '/auth/start';
+    if (url.pathname === '/logout' && request.method === 'POST') {
+      if (sid) {
+        const raw = await env.SESSIONS.get('sess:' + sid); await env.SESSIONS.delete('sess:' + sid);
+        let tok = null; try { tok = raw && JSON.parse(raw).refresh_token; } catch (e) {}
+        if (tok) await deps.fetch(CANVA_API + '/oauth/revoke', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.CANVA_CLIENT_ID + ':' + env.CANVA_CLIENT_SECRET), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: tok }).toString() }).catch(() => {});
+      }
+      return json({ ok: true }, 200, h);
+    }
+    if (url.pathname === '/status') {
+      let s = null, busy = false; try { s = await userSession(env, deps, sid); } catch (e) { busy = true; }
+      return json(s || busy ? { ready: true } : { ready: false, auth_url: authUrl }, 200, h);
+    }
     if (url.pathname === '/fill' && request.method === 'POST') {
       if (await rateLimited(env, request)) return json({ error: 'too_many', detail: 'Nhieu yeu cau qua trong mot gio, thu lai sau' }, 429, h);
-      const s = await botSession(env, deps, { minTtl: 10 * 60e3 });   // mot lan dien co the mat vai phut: lam moi truoc neu sap het han
-      if (!s) return json({ error: 'bot_not_ready', detail: 'Lotus Bot chua duoc quan tri dang nhap Canva' }, 503, h);
+      let s = null;
+      try { s = await userSession(env, deps, sid, { minTtl: 10 * 60e3 }); }   // mot lan dien co the mat vai phut: lam moi truoc neu sap het han
+      catch (e) { return json({ error: 'canva_busy', detail: 'Canva chua lam moi duoc phien, thu lai sau: ' + e.message }, 503, h); }
+      if (!s) return json({ error: 'login', detail: 'Ban chua dang nhap Canva trong app (hoac phien da het han)', auth_url: authUrl }, 401, h);
       let fd; try { fd = await request.formData(); } catch (e) { return json({ error: 'bad_form', detail: 'Form khong hop le' }, 400, h); }
       const file = fd.get('file'), title = String(fd.get('title') || 'Lotus Studio'), designId = parseDesignId(String(fd.get('design_url') || ''));
       if (!file || typeof file.arrayBuffer !== 'function') return json({ error: 'no_file', detail: 'Thieu file PPTX' }, 400, h);
       if (!designId) return json({ error: 'bad_link', detail: 'Link khong phai link thiet ke Canva' }, 400, h);
       if (listVar(env.BLOCKED_DESIGNS).includes(designId)) return json({ error: 'design_blocked', detail: 'Thiet ke nay la mau goc cua Lotus, Lotus Bot khong dien vao' }, 403, h);
-      try { return json(await fillDesign(deps, s.access_token, { designId, file: await file.arrayBuffer(), title, tempFolderId: env.TEMP_FOLDER_ID || '', maxScan: Number(env.MAX_SCAN) || undefined }), 200, h); }
+      try { return json(await fillDesign(deps, s.access_token, { designId, file: await file.arrayBuffer(), title, tempFolderId: '', maxScan: Number(env.MAX_SCAN) || undefined }), 200, h); }
       catch (e) {
         if (e instanceof CanvaError) return json({ error: e.code, detail: e.detail }, e.status, h);
         return json({ error: 'canva_failed', detail: e.message }, 502, h);

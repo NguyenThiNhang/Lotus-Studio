@@ -4,7 +4,7 @@ import { loadSrc } from './load.mjs';
 
 const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'bot.js', 'canva_ui.js', 'pptx.js'];
 const boot = () => loadSrc(FILES, ['BOT_HELP', 'botSvg', 'botSay', 'helpButton', 'botPanel', 'botFab', 'BOT_MOODS', 'GROUP_HELP', 'groupBox', 'BOT_TAPS', 'tapQuip', 'pupilOffset', 'botTap', 'botFollow', 'el', 'BOT_HOVER', 'hoverQuip', 'botBubble', 'stepThrow', 'throwVelocity', 'BOT_SCARED', 'setThrows', 'isScared', 'BOT_DIZZY', 'petDetector', 'BOT_CALM', 'botPet', 'botWorking', 'BOT_WORK', 'document'], { 'lotus-studio:pref': '{"market":"uk"}' });
-const TOPICS = ['photos', 'market', 'whatsapp', 'templates', 'canva-gallery', 'editor-photo', 'editor-text', 'logo', 'cover', 'export', 'pptx', 'canva-fill', 'share-link', 'video'];
+const TOPICS = ['photos', 'market', 'whatsapp', 'templates', 'canva-gallery', 'editor-photo', 'editor-text', 'logo', 'cover', 'export', 'pptx', 'canva-fill', 'canva-login', 'video'];
 const textOf = n => (typeof n === 'string' ? n : (n.textContent || '') + (n.children || []).map(textOf).join(' '));
 const flat = n => [n, ...(n.children || []).flatMap(flat)].filter(x => typeof x !== 'string');
 
@@ -37,11 +37,11 @@ test('botSay: khung thoai co linh vat (mood) va loi; helpButton: nut tron ? co a
 });
 test('botPanel: hop co linh vat, o tim, danh sach chu de, noi dung buoc cua chu de dang chon; botFab tra nut noi', () => {
   const g = boot();
-  const p = g.botPanel('share-link');
+  const p = g.botPanel('canva-login');
   assert.equal(p.className, 'botPanel');
   const txt = textOf(p);
-  for (const s of g.BOT_HELP['share-link'].steps) assert.ok(txt.includes(s), s);
-  assert.ok(txt.includes(g.BOT_HELP['share-link'].quip));
+  for (const s of g.BOT_HELP['canva-login'].steps) assert.ok(txt.includes(s), s);
+  assert.ok(txt.includes(g.BOT_HELP['canva-login'].quip));
   for (const t of TOPICS) assert.ok(txt.includes(g.BOT_HELP[t].title), 'danh sach thieu ' + t);
   const fab = g.botFab(); assert.equal(fab.className, 'botFab'); assert.ok(fab.ariaLabel.includes('Lotus Bot'));
 });

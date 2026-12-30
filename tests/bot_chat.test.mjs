@@ -77,10 +77,10 @@ test('BotChat: chạy lệnh, hỏi slot thiếu với chip, xác nhận việc 
 test('BotChat: câu hỏi đi vào kho kiến thức, nhiều ứng viên thì hỏi lại, không biết thì ghi lại', async () => {
   const g = boot(); const ctx = fakeCtx(); const logged = [];
   const chat = new g.BotChat({ ctx, log: (t, m) => logged.push([t, m]) });
-  let r = await chat.handle('bat chia se link canva');
-  assert.equal(r.doc.id, 'canva-share-link'); assert.ok(r.chips.some(c => /hữu ích/i.test(c.label)));
+  let r = await chat.handle('bat chia se link canva');   // thoi quen cu → gio dan sang dang nhap
+  assert.equal(r.doc.id, 'canva-login'); assert.ok(r.chips.some(c => /hữu ích/i.test(c.label)));
   r = await chat.handle(r.chips.find(c => /hữu ích/i.test(c.label)).send);
-  assert.equal(JSON.stringify(logged.at(-1)), JSON.stringify(['feedback', { id: 'canva-share-link', ok: true }]));
+  assert.equal(JSON.stringify(logged.at(-1)), JSON.stringify(['feedback', { id: 'canva-login', ok: true }]));
   r = await chat.handle('xyzxyzxyz');
   assert.match(r.text, /chưa biết|ghi lại/i); assert.equal(logged.at(-1)[0], 'unmatched');
   r = await chat.handle('lệnh');

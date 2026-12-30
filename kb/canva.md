@@ -35,7 +35,7 @@ id: fill-cach-dung
 tags: canva, bot, điền
 aliases: dien vao canva; nho bot dien; dan link canva; fill canva
 action: help:canva-fill
-1) Mở thiết kế Canva của bạn, bật chia sẻ "Bất kỳ ai có liên kết → Có thể chỉnh sửa". 2) Copy link trên thanh địa chỉ (có chữ /design/). 3) Dán vào ô "Link thiết kế Canva" trong trình sửa, bấm "🪷 Nhờ Lotus Bot điền vào Canva". Tôi tìm trang trống đầu tiên, chèn mẫu vào ngay trước nó và báo số trang.
+1) Bấm "Đăng nhập Canva" một lần (đúng tài khoản có thiết kế của bạn). 2) Mở thiết kế Canva, copy link trên thanh địa chỉ (có chữ /design/). 3) Dán vào ô "Link thiết kế Canva" trong trình sửa, bấm "🪷 Nhờ Lotus Bot điền vào Canva". Tôi tìm trang trống đầu tiên, chèn mẫu vào ngay trước nó và báo số trang.
 ---
 ### Lotus Bot điền vào trang nào
 id: fill-trang-nao
@@ -49,12 +49,12 @@ tags: canva, điền, an toàn
 aliases: khong xoa trang; khong ghi de; mat trang; an toan canva
 Tôi chỉ chèn thêm trang, không xoá và không sửa trang có sẵn, kể cả trang trông có vẻ trống (một logo nhỏ cũng là nội dung). Sau khi chèn tôi đếm lại số trang: khác dự tính là tôi dừng và báo bạn kiểm tra.
 ---
-### Bật chia sẻ link sửa được trong Canva
-id: canva-share-link
-tags: canva, chia sẻ
-aliases: bat chia se; share link; link ai cung sua duoc; co the chinh sua; lien ket cong tac
-action: help:share-link
-Trong Canva mở thiết kế → nút "Chia sẻ" góc trên phải → phần "Liên kết cộng tác" chọn "Bất kỳ ai có liên kết" và quyền "Có thể chỉnh sửa" → "Sao chép liên kết". Chỉ "Có thể xem" thì tôi không chèn được. Xong việc bạn có thể đổi lại "Chỉ bạn".
+### Đăng nhập Canva một lần trong app
+id: canva-login
+tags: canva, đăng nhập
+aliases: dang nhap canva; login canva; bat chia se; share link; link ai cung sua duoc; co the chinh sua; dang xuat canva
+action: help:canva-login
+Trong mục "Lotus Bot điền mẫu này vào Canva" bấm "Đăng nhập Canva": cửa sổ nhỏ của Canva hiện ra, đăng nhập đúng tài khoản có thiết kế bạn muốn điền và bấm "Cho phép". Tôi nhớ phiên 30 ngày trên máy đó, chỉ chèn trang vào thiết kế của tài khoản ấy. Không cần bật chia sẻ link: Canva không cho ghi vào thiết kế của người khác qua link chia sẻ. Máy dùng chung thì "Đăng xuất" khi xong.
 ---
 ### Link Canva hợp lệ trông thế nào
 id: canva-link-hop-le
@@ -66,7 +66,7 @@ Link hợp lệ có dạng canva.com/design/DAxxxxxxxxx/.../edit. Link rút gọ
 id: fill-mau-goc
 tags: canva, điền
 aliases: mau goc bi chan; design blocked; khong dien vao mau goc
-Ba thiết kế gốc của Lotus được chặn để không ai vô tình chèn trang vào kho mẫu chung. Dán link thiết kế riêng của bạn (tạo thiết kế mới trong Canva rồi chia sẻ).
+Ba thiết kế gốc của Lotus được chặn để không ai vô tình chèn trang vào kho mẫu chung. Dán link thiết kế riêng của bạn (tạo thiết kế mới trong tài khoản Canva bạn đã đăng nhập).
 ---
 ### Lotus Bot báo "chưa bật"
 id: err-not-configured
@@ -80,11 +80,11 @@ tags: lỗi, canva
 aliases: bad link; link sai; khong nhan link
 Ô link cần link thiết kế Canva có /design/. Mở thiết kế trong Canva, copy link trên thanh địa chỉ rồi dán lại.
 ---
-### Lỗi "cần bật chia sẻ"
+### Lỗi "không có quyền với thiết kế"
 id: err-share-required
 tags: lỗi, canva
-aliases: share required; chua bat chia se; 403; khong co quyen
-Thiết kế chưa cho "Bất kỳ ai có liên kết → Có thể chỉnh sửa". Bật theo mục "Bật chia sẻ link", sao chép liên kết mới rồi thử lại.
+aliases: share required; khong co quyen; 403; khong phai thiet ke cua ban
+Thiết kế này không thuộc (hay chưa được chia sẻ cho) tài khoản Canva bạn vừa đăng nhập. Dán link thiết kế của chính bạn, hoặc "Đăng xuất" rồi "Đăng nhập Canva" bằng đúng tài khoản có thiết kế đó.
 ---
 ### Lỗi "không tìm thấy thiết kế"
 id: err-design-not-found
@@ -102,7 +102,7 @@ Canva báo xong nhưng số trang đếm lại không khớp dự tính nên tô
 id: err-too-many
 tags: lỗi, canva
 aliases: too many; het luot; 429; gioi han luot
-Mỗi địa chỉ mạng được nhờ tối đa 30 lần một giờ để tài khoản Canva của Lotus không bị khoá. Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva.
+Mỗi địa chỉ mạng được nhờ tối đa 30 lần một giờ để Worker không bị lạm dụng và Canva không khoá lượt gọi. Đợi một lúc rồi thử lại; gấp thì tải PPTX kéo vào Canva.
 ---
 ### Lỗi "thiết kế không phải loại trang cố định"
 id: err-unsupported-design
@@ -110,11 +110,11 @@ tags: lỗi, canva
 aliases: unsupported design; khong phai loai trang; tai lieu canva
 Tôi chỉ chèn được vào thiết kế có trang cố định (Bài đăng Instagram, Áp phích, Bản trình bày). Tài liệu Canva Docs hay bảng trắng không có trang nên không điền được.
 ---
-### Lỗi "bot chưa đăng nhập Canva"
-id: err-bot-not-ready
-tags: lỗi, bot
-aliases: bot not ready; chua dang nhap canva; 503
-Quản trị cần mở link đăng nhập của Lotus Bot một lần bằng tài khoản Canva của Lotus (worker/README.md, mục Đăng nhập). Sau đó tôi tự gia hạn, không cần đăng nhập lại.
+### Lỗi "cần đăng nhập Canva"
+id: err-login
+tags: lỗi, đăng nhập
+aliases: login; chua dang nhap canva; het phien; 401
+Bạn chưa đăng nhập Canva trong app, hoặc phiên đã quá 30 ngày / đã đăng xuất. Bấm "Đăng nhập Canva" trong mục điền vào Canva rồi nhờ tôi điền lại. Cửa sổ không hiện ra thì trình duyệt đang chặn popup cho trang này.
 ---
 ### Lỗi "Canva đang bận"
 id: err-canva-busy
@@ -138,13 +138,13 @@ Canva trả về lỗi không nằm trong danh sách tôi biết. Thử lại m�
 id: fill-tai-khoan
 tags: canva, bot
 aliases: tai khoan canva cua bot; ai dang nhap; dung canva cua ai
-Tôi dùng một tài khoản Canva riêng của Lotus do quản trị đăng nhập một lần. Bạn không cần đăng nhập Canva trong app; chỉ cần thiết kế của bạn mở quyền chỉnh sửa qua link.
+Tôi dùng chính tài khoản Canva bạn đăng nhập trong app (một lần, nhớ 30 ngày trên máy đó) và chỉ làm việc nhân danh bạn trên thiết kế của bạn. Lotus không giữ mật khẩu Canva của bạn: đăng nhập diễn ra trên trang của Canva, app chỉ nhận một mã phiên.
 ---
 ### Worker của Lotus Bot là gì
 id: worker-la-gi
 tags: bot, kỹ thuật
 aliases: worker; cloudflare; may chu bot; backend
-Phần "tay chân" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ phiên đăng nhập Canva của Lotus và bộ đếm lượt.
+Phần "tay chân" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ mã phiên Canva của từng người (30 ngày) và bộ đếm lượt.
 ---
 ### Sau khi điền xong thì làm gì
 id: fill-sau-do

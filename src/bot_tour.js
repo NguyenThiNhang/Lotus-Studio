@@ -13,7 +13,7 @@ const TOURS = {
     { sel: 'label.drop', text: 'Điền vào Canva: trước hết vẫn cần ảnh. Thả ảnh vào đây.' },
     { sel: '.tpl', text: 'Chọn mẫu Canva của Lotus (thẻ "Mẫu Canva"). Mẫu nào cũng giữ đúng lớp như file gốc.' },
     { sel: '.previewBox', text: 'Xem trước ở đây. Ưng rồi thì kéo xuống phần Canva.' },
-    { sel: '#canvaLink', text: 'Dán link thiết kế Canva đã bật "Bất kỳ ai có link đều sửa được". Tôi tìm trang trống đầu tiên và điền, không đè trang nào.' },
+    { sel: '#canvaLink', text: 'Đăng nhập Canva một lần (nút ngay dưới), rồi dán link thiết kế của bạn. Tôi tìm trang trống đầu tiên và điền, không đè trang nào.' },
     { sel: '.botFab', text: 'Lỗi gì cứ hỏi tôi: dán mã lỗi vào ô chat, tôi giải thích từng dòng.' },
   ],
 };
@@ -65,7 +65,7 @@ const HINTS = [
   { sel: 'label.drop', text: 'Kéo ảnh vào đây hoặc bấm để chọn. Nhiều ảnh một lúc cũng được.' },
   { sel: '.tpl', text: 'Mẫu ở đây. Cuộn xuống còn nhiều, bấm 🎲 để trộn kiểu khác.' },
   { sel: '.botFab', text: 'Tôi đây. Bấm để hỏi hoặc giao việc; phím / cũng được, Ctrl+K mở bảng lệnh.' },
-  { sel: '#canvaLink', text: 'Dán link Canva "ai có link đều sửa được" vào đây, tôi điền vào trang trống.' },
+  { sel: '#canvaLink', text: 'Đăng nhập Canva một lần rồi dán link thiết kế của bạn vào đây, tôi điền vào trang trống.' },
 ];
 function hintTargets() { const h = typeof memLoad === 'function' ? memLoad().hints || {} : {}; return HINTS.filter(x => !h[x.sel]); }
 function dismissHint(sel) { if (typeof memLoad !== 'function') return; memLoad().hints[sel] = memClock.now(); memSave(); }
