@@ -950,7 +950,7 @@ const notes = (big) => g => { const px = g.W * .56, pw = g.W * .44 - 50; g.band(
   g.ctx.save(); g.ctx.strokeStyle = hexA(g.t.ink, .14); g.ctx.lineWidth = 2; for (let yy = SAFE + 60; yy < g.B - 20; yy += 44) { g.ctx.beginPath(); g.ctx.moveTo(40, yy); g.ctx.lineTo(g.W - 40, yy); g.ctx.stroke(); } g.ctx.restore();
   g.pic(px, SAFE + 30, pw, (g.B - SAFE) * .5, big ? 'circle' : 16);
   g.text(g.c, 50, SAFE + 60, { kind: 'sub', size: 30, maxW: px - 90, lines: 1, align: 'left' }); g.text(g.a, 50, SAFE + 170, { size: big ? 110 : 64, maxW: px - 90, lines: 2, align: 'left' });
-  g.text(g.b, 50, (SAFE + 260 + g.B) / 2, { kind: 'sub', size: 36, maxW: g.W - 100, lines: 4, align: 'left' }); };
+  g.text(g.b, 50, (SAFE + 260 + g.B) / 2, { kind: 'sub', size: 36, maxW: g.W - 100, lines: 4, align: 'left', color: g.t.dark ? g.t.paper : g.t.ink }); };   // chữ dài: màu mực cho dễ đọc trên giấy kẻ
 
 // ---------- US – 12 mẫu ----------
 add('us-sketch-reality', SERIES, sketchReal('us'), { market: 'us', a: 'FROM SKETCH TO REALITY', b2: 'From sketch to reality in 45–60 days' });

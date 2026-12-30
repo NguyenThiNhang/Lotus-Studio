@@ -69,7 +69,7 @@ Gốc từ video studio Vietlink (repo `viethoang223/Vietlink-Hair-App-Studio`, 
   - Khóa lưu riêng (`lotus_*`, `lotus-studio-video`).
   - Dự án CapCut có tiền tố riêng `Lotus Studio `: nút 🔧 Tự sửa chỉ đụng tới dự án có tiền tố này.
 
-Sửa: `video/src/*` (engine.js chứa nội dung brand), font và logo trắng ở `assets/video/`, rồi chạy `py build.py`. Lệnh này ghép thành `video/index.html`.
+Sửa: `video/src/*` (engine.js chứa nội dung brand), logo trắng ở `assets/video/`, font lấy từ `assets/fonts/` (Alice, Jost), rồi chạy `py build.py`. Lệnh này ghép thành `video/index.html`.
 
 ## Quy tắc
 
