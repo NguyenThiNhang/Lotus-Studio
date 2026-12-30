@@ -103,6 +103,9 @@ function genSpec(seed, season = 'all', format = '1:1', keep = {}) {
 function drawGen(g, x, spec) {
   const { W, H, t } = g, r = rngOf(spec.seed * 7 + 3), F = FONTS[spec.font] || FONTS[t.font];
   const L = SKELETONS[spec.sk](W, H, spec.shape || 'rect', rngOf(spec.seed));
+  // chừa dải đáy R_BOT cho chữ chân + WhatsApp: vùng chữ và ảnh (trừ ảnh phủ kín) không chạm xuống đó
+  const BOT = H - R_BOT; if (!L.full) { for (const p of L.photos) if (p.y + p.h > BOT && !p.rot) p.h = Math.max(60, BOT - p.y); }
+  if (L.text.y + L.text.h > BOT) L.text = { ...L.text, h: Math.max(80, BOT - L.text.y), y: Math.min(L.text.y, BOT - 80) };
   const dark = t.dark, soft = dark ? 'rgba(255,255,255,.22)' : hexA(t.ink, .14), accentSoft = hexA(t.accent, .35);
   // 1) nền giấy + hoạ tiết nền (ảnh sẽ phủ lên)
   g.fill(t.paper, 0, 0, W, H);

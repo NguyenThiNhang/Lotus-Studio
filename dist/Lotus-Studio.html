@@ -154,6 +154,13 @@ const UK = {
   },
 };
 
+/** Dòng WhatsApp in lên ảnh: US "Ms. Tên +84…" (không tên thì chỉ số), UK "whatsapp: +84…". Số rỗng → ''. */
+function waText(market, name, number) {
+  number = (number || '').trim(); if (!number) return '';
+  if (market.waStyle === 'line') return 'whatsapp: ' + number;
+  name = (name || '').trim(); return (name ? 'Ms. ' + name + ' ' : '') + number;
+}
+
 const MARKETS = { us: US, uk: UK };
 const MARKET_IDS = ['us', 'uk'];
 let MARKET, THEMES, FONTS, FONT_IDS, LINES, SUBS, TOPS, SEASONS;
@@ -170,7 +177,7 @@ setMarket('us');
    chỉnh rồi tự tải về. Mọi xử lý chạy trên máy người dùng: không AI, không gửi ảnh đi đâu. Logo KE luôn có trên ảnh. */
 
 const FORMATS = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
-const EXPORT_W = 1920;   // kho content KE dùng ảnh 1920 px
+const EXPORT_W = 2160;   // 2× trang Canva 1080×1350 → 2160×2700
 
 // Màu, font, câu chữ: THEMES/FONTS/LINES/SUBS/TOPS đến từ src/brand.js theo thị trường đang chọn (setMarket).
 const FILTERS = {
@@ -179,6 +186,7 @@ const FILTERS = {
   'Nắng': { gain: 1.1, warm: .05, sat: 1.08 }, 'Cổ điển': { warm: .05, sat: .78, con: .95 }, 'Nét vải': { con: 1.1, sat: 1.03, sharpen: .6 }, 'Đen trắng': { sat: 0, con: 1.08 },
 };
 const SAFE = 150;   // vùng logo phía trên (mẫu có dải trắng đầu ảnh)
+const R_BOT = 64;   // dải đáy: chữ chân LOTUS SMOCK FACTORY + WhatsApp; bố cục không đặt chữ/ảnh (trừ ảnh phủ kín) vào đây
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -248,12 +256,13 @@ function tools(x, spec, W, H, photos, hi) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0], F = FONTS[spec.font] || FONTS[t.font], showText = spec.showText !== false;
   let slot = 0;
   const up = s => F.upper ? String(s).toUpperCase() : s;
-  const g = { W, H, t, a: spec.a, b: spec.b2, c: spec.top, showText, head: false,
+  const g = { W, H, t, a: spec.a, b: spec.b2, c: spec.top, showText, head: false, full: false,
     fill(c, a, b, w, h) { x.fillStyle = c; x.fillRect(a, b, w, h); },
     grad(a, b, w, h, c1, c2) { const v = x.createLinearGradient(0, b, 0, b + h); v.addColorStop(0, c1); v.addColorStop(1, c2); x.fillStyle = v; x.fillRect(a, b, w, h); },
     band() { g.fill(t.dark ? t.paper : '#FFFFFF', 0, 0, W, SAFE); g.head = true; },   // dải đầu ảnh chứa logo
     /* Ảnh kế tiếp vào một hình. Ít ảnh hơn số ô thì lặp lại, mỗi lần cắt khác đi. */
     pic(a, b, w, h, shape) {
+      if (a === 0 && b === 0 && w === W && h === H) g.full = true;   // ảnh phủ kín khung → chữ chân vẽ trắng có bóng
       const n = slot++, i = (spec.main + n) % photos.length, p = photos[i], tr = spec.trans[i] || { zoom: 1, px: 0, py: 0, rot: 0, flip: false };
       const c = p.edited(spec, tr, hi), z = tr.zoom * (1 + (n >= photos.length ? .22 * ((n % 3) + 1) : 0));
       const k = Math.max(w / c.width, h / c.height) * z, sw = w / k, sh = h / k;
@@ -361,7 +370,7 @@ add('spec-site', SPEC, g => { const h = 200; g.pic(0, 0, g.W, g.H - h); g.fill(g
 const CATS = [KE, FULL, BAND, FRAME, SPLIT, SHAPE, GRID, SPEC];
 
 /* Logo (luôn có, 4 bản nhúng sẵn: hồng, navy, vàng, trắng) + WhatsApp (tuỳ chọn) + che mặt bé (tuỳ chọn). Vẽ sau cùng, không tắt được logo. */
-function drawMarks(x, spec, assets, W, H, hadBand) {
+function drawMarks(x, spec, assets, W, H, hadBand, full) {
   const t = THEMES.find(v => v.id === spec.theme) || THEMES[0];
   let variant = assets.logos[spec.logo] ? spec.logo : MARKET.logo;
   if (hadBand && t.dark && (variant === 'pink' || variant === 'navy')) variant = MARKET.logoOnDark;   // dải đầu ảnh tối → bản sáng
@@ -371,12 +380,26 @@ function drawMarks(x, spec, assets, W, H, hadBand) {
   if (pos === 'tl') { lx = 34 + pad; } else if (pos === 'br') { lx = W - lw - 34 - pad; ly = H - lh - 30 - pad; }
   if (!hadBand && variant !== 'white' && spec.logoBg !== false) { x.save(); x.fillStyle = 'rgba(255,255,255,.88)'; x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = 14; x.beginPath(); x.roundRect(lx - pad, ly - pad, lw + pad * 2, lh + pad * 2, (lh + pad * 2) / 2.2); x.fill(); x.restore(); }
   x.drawImage(img, lx, ly, lw, lh);
-  if (spec.wa && spec.waNumber) {
-    const size = 30, text = 'WhatsApp ' + spec.waNumber; x.font = `700 ${size}px "UTM Avo", Jost, Arial, sans-serif`;
-    const w = x.measureText(text).width + size * 2.4, h = size * 1.9, a = pos === 'br' ? 34 : W - w - 34, b = H - h - 30;
-    x.save(); x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill();
-    x.fillStyle = '#25D366'; x.beginPath(); x.arc(a + size * .95, b + h / 2, size * .42, 0, 7); x.fill();
-    x.fillStyle = '#243F93'; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText(text, a + size * 1.7, b + h / 2); x.restore();
+  // dải đáy R_BOT px: chữ chân "LOTUS SMOCK FACTORY" + WhatsApp trên cùng một dòng (US ô xanh bên trái, UK dòng nhỏ bên phải); bố cục chừa sẵn dải này
+  const onDark = t.dark || full, fy = H - R_BOT / 2, shadow = () => { if (full) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 10; } };
+  const text = spec.wa ? waText(MARKET, spec.waName, spec.waNumber) : '';
+  let left = 34, right = W - 34;
+  if (text && MARKET.waStyle === 'pill') {
+    const size = 24; x.font = `700 ${size}px "UTM Avo", Jost, Arial, sans-serif`;
+    const w = x.measureText(text).width + size * 2.6, h = size * 1.85, a = 34, b = fy - h / 2;
+    x.save(); x.fillStyle = '#25D366'; x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 8; x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill(); x.restore();
+    x.save(); x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(a + size * .95, b + h / 2, size * .42, 0, 7); x.fill();
+    x.fillStyle = '#25D366'; x.font = `700 ${size * .8}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('✆', a + size * .95, b + h / 2 + 1);
+    x.font = `700 ${size}px "UTM Avo", Jost, Arial, sans-serif`; x.fillStyle = '#FFFFFF'; x.textAlign = 'left'; x.fillText(text, a + size * 1.7, b + h / 2); x.restore();
+    left = a + w + 24;
+  } else if (text) {
+    const size = 24; x.save(); x.font = `400 ${size}px "UTM Avo", Jost, Arial, sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; shadow();
+    x.fillStyle = onDark ? '#FFFFFF' : MARKET.themes[0].ink; x.fillText(text, W - 34, fy); right = W - 34 - x.measureText(text).width - 24; x.restore();
+  }
+  if (spec.footer !== false) {
+    x.save(); x.font = '400 24px Alice, Georgia, serif'; x.letterSpacing = '0.3em'; x.textAlign = 'center'; x.textBaseline = 'middle'; shadow();
+    let fw = x.measureText(MARKET.footer).width, fs = 24; while (fw > right - left && fs > 14) { fs -= 2; x.font = `400 ${fs}px Alice, Georgia, serif`; fw = x.measureText(MARKET.footer).width; }
+    x.fillStyle = onDark ? '#FFFFFF' : t.ink; x.fillText(MARKET.footer, (left + right) / 2 + fs * .15, fy); x.restore();
   }
 }
 // Che mặt bé: hình tròn đỏ có trái tim trắng (cách kho content KE che mặt trẻ em)
@@ -394,35 +417,47 @@ function renderSpec(spec, photos, assets, scale, hi) {
   const g = tools(x, spec, W, H, photos, hi);
   if (spec.gen) drawGen(g, x, spec); else T.find(v => v.id === spec.layout).draw(g);
   (spec.covers || []).forEach(cv => drawCover(x, cv, W, H));
-  drawMarks(x, spec, assets, W, H, g.head);
+  drawMarks(x, spec, assets, W, H, g.head, g.full);
   return c;
 }
 
 /* ---------------- giao diện ---------------- */
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } e.append(...kids.filter(k => k !== '' && k != null)); return e; };
-const store = { get(k, d) { try { const v = localStorage.getItem('ke-studio:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ke-studio:' + k, JSON.stringify(v)); } catch (e) {} } };
-const PREF = { format: '1:1', theme: 'ke', logoPos: 'top', logoSize: 30, logo: null, wa: true, waNumber: '', ...store.get('pref', {}) };
-const savePref = () => store.set('pref', { format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, wa: PREF.wa, waNumber: PREF.waNumber });
+const store = { get(k, d) { try { const v = localStorage.getItem('lotus-studio:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lotus-studio:' + k, JSON.stringify(v)); } catch (e) {} } };
+const PREF = { market: 'us', format: '4:5', theme: null, logoPos: 'top', logoSize: 30, logo: null, footer: true, wa: true, waNumber: '', waName: '', ...store.get('pref', {}) };
+setMarket(PREF.market);
+const savePref = () => store.set('pref', { market: PS.market, format: PS.format, theme: PS.theme, season: PS.season, logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo, footer: PREF.footer, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName });
 const EXPLORE = '✨ Khám phá';
-const PS = { photos: [], assets: null, spec: null, cat: EXPLORE, format: PREF.format, theme: PREF.theme, season: PREF.season || 'all' };
+// theme lưu từ lần trước có thể thuộc thị trường kia (hoặc app cũ): không có thì lấy theme đầu của thị trường
+const PS = { photos: [], assets: null, spec: null, cat: EXPLORE, market: MARKET.id, format: FORMATS[PREF.format] ? PREF.format : '4:5', theme: THEMES.some(t => t.id === PREF.theme) ? PREF.theme : THEMES[0].id, season: PREF.season || 'all' };
+if (!SEASONS[PS.season]) PS.season = 'all';
 const newSpec = id => ({ layout: id, format: PS.format, theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0,
   a: id === 'ke-banner' ? 'SWISS DOT FABRIC' : LINES[T.findIndex(v => v.id === id) % LINES.length], b2: SUBS[0], top: TOPS[0], ts: 100, showText: true, main: 0,
-  logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo || MARKET.logo, wa: PREF.wa, waNumber: PREF.waNumber, covers: [],
+  logoPos: PREF.logoPos, logoSize: PREF.logoSize, logo: PREF.logo || MARKET.logo, footer: PREF.footer !== false, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, covers: [],
   trans: PS.photos.map(() => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false })) });
 let view;
 // ô nhập số WhatsApp dùng chung cho thư viện mẫu và trình chỉnh: gõ một lần, mọi mẫu (kể cả khi bấm 🎲) đều in số này
 function waField(onChange) {
   const num = el('input', { type: 'tel', className: 'txt', value: PREF.waNumber, maxLength: 24, placeholder: 'vd +84 912 345 678', ariaLabel: 'Số WhatsApp của bạn' });
+  const name = el('input', { type: 'text', className: 'txt', value: PREF.waName, maxLength: 24, placeholder: 'vd Ariana', ariaLabel: 'Tên sale' });
   const on = el('input', { type: 'checkbox', checked: PREF.wa });
-  let tmr; const apply = () => { PREF.waNumber = num.value.trim(); PREF.wa = on.checked; savePref(); if (PS.spec) { PS.spec.waNumber = PREF.waNumber; PS.spec.wa = PREF.wa; } clearTimeout(tmr); tmr = setTimeout(onChange, 350); };
-  num.oninput = apply; on.onchange = apply;
+  let tmr; const apply = () => { PREF.waNumber = num.value.trim(); PREF.waName = name.value.trim(); PREF.wa = on.checked; savePref(); if (PS.spec) { PS.spec.waNumber = PREF.waNumber; PS.spec.waName = PREF.waName; PS.spec.wa = PREF.wa; } clearTimeout(tmr); tmr = setTimeout(onChange, 350); };
+  num.oninput = name.oninput = apply; on.onchange = apply;
   return el('div', { className: 'field waBox' }, el('label', { textContent: 'Số WhatsApp của bạn (in lên ảnh)' }), num,
+    el('label', { textContent: 'Tên sale (US in "Ms. Tên", UK chỉ in số)' }), name,
     el('div', { className: 'ticks' }, el('label', {}, on, ' In số này lên ảnh')),
-    el('p', { className: 'sub', textContent: 'Mỗi người tự nhập số của mình. App nhớ số trên máy này và giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống thì ảnh không có số.' }));
+    el('p', { className: 'sub', textContent: 'Mỗi người tự nhập số và tên của mình. App nhớ trên máy này và giữ nguyên khi đổi mẫu hay bấm 🎲. Để trống số thì ảnh không có WhatsApp.' }));
+}
+// nút chọn thị trường: đổi cả bảng màu, font, logo, câu chữ, mùa và kho mẫu; đang chỉnh thì về thư viện (spec cũ thuộc thị trường kia)
+function marketChips() {
+  return chips(MARKET_IDS.map(id => [id, MARKETS[id].flag + ' ' + MARKETS[id].name]), PS.market, v => {
+    if (v === PS.market) return;
+    PREF.market = PS.market = v; setMarket(v); PS.theme = THEMES[0].id; PS.season = 'all'; PREF.logo = null; PS.spec = null; randomBag = []; savePref(); photos();
+  }, 'Thị trường');
 }
 const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
 // mẫu sinh: giữ phần người dùng đã chỉnh (ảnh, màu ảnh, logo, che mặt), đổi phần thiết kế
-const newGen = (seed, keep = {}, base = null) => { const g = genSpec(seed, PS.season, PS.format, keep); const b = base || newSpec(T[0].id); return { ...b, ...g, layout: 'gen', format: PS.format, wa: PREF.wa, waNumber: PREF.waNumber }; };
+const newGen = (seed, keep = {}, base = null) => { const g = genSpec(seed, PS.season, PS.format, keep); const b = base || newSpec(T[0].id); return { ...b, ...g, layout: 'gen', format: PS.format, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName }; };
 const userText = (sp, k) => { const all = Object.values(SEASONS).flatMap(S => [...S.heads, ...S.subs, ...S.tops]); return sp && sp[k] && !all.includes(sp[k]) && sp[k] !== 'SWISS DOT FABRIC'; };
 
 async function loadAssets() {
@@ -495,7 +530,7 @@ function randomize() {
     PS.spec = g; photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); }); return;
   }
   const old = PS.spec, [layout, theme] = nextRandom(old), fresh = newSpec(layout);
-  PS.spec = old ? { ...old, wa: PREF.wa, waNumber: PREF.waNumber, layout, theme, a: LINES.includes(old.a) || old.a === 'SWISS DOT FABRIC' ? fresh.a : old.a } : { ...fresh, theme };   // giữ chữ người dùng tự gõ
+  PS.spec = old ? { ...old, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, layout, theme, a: LINES.includes(old.a) || old.a === 'SWISS DOT FABRIC' ? fresh.a : old.a } : { ...fresh, theme };   // giữ chữ người dùng tự gõ
   photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); });
 }
 const randomButton = label => { const b = el('button', { type: 'button', className: 'btn', textContent: label }); b.onclick = randomize; return b; };
@@ -505,7 +540,7 @@ const catChips = () => chips([[EXPLORE, `${EXPLORE} (vô tận)`], ...CATS.map(c
 function explore() {
   const run = ++thumbRun, grid = el('div', { className: 'tpl' }), more = el('button', { type: 'button', className: 'btn line', style: 'width:100%;margin:14px 0', textContent: 'Xem thêm mẫu' });
   view.append(el('div', {},
-    waField(() => photos()),
+    marketChips(), waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
     el('h3', { textContent: `Bước 2: chọn mẫu — hơn ${fmtN(genCount())} kiểu kết hợp, cuộn mãi không hết` }),
     el('p', { className: 'sub', textContent: `${SK_IDS.length} bố cục × ${SHAPES_BOX.length + 2} hình cắt ảnh × ${TEXT_STYLES.length} kiểu chữ × ${DECORS.length} hoạ tiết × ${THEMES.length} bảng màu × 4 font, theo mùa lễ. Bấm vào mẫu để chỉnh; trong lúc chỉnh có nút đổi riêng từng phần.` }),
@@ -524,7 +559,7 @@ function gallery() {
   if (PS.cat === EXPLORE) return explore();
   const run = ++thumbRun, grid = el('div', { className: 'tpl' }), ids = T.filter(t => t.cat === PS.cat);
   view.append(el('div', {},
-    waField(() => photos()),
+    marketChips(), waField(() => photos()),
     el('div', { className: 'bar' }, randomButton('🎲 Ngẫu nhiên')),
     el('h3', { textContent: `Bước 2: chọn mẫu (${T.length} bố cục × ${THEMES.length} tông màu = ${T.length * THEMES.length} mẫu)` }),
     formatChips(PS.format, v => { PS.format = v; savePref(); photos(); }),
@@ -563,11 +598,13 @@ function editor() {
   const textBox = groupBox('Chữ', true, el('div', { className: 'ticks' }, el('label', {}, show, ' Hiện chữ')),
     field('lineA', 'Tiêu đề (IN HOA)', 'a', s.gen ? [...new Set([...SEASONS[s.season].heads, ...LINES])] : LINES, 60), field('lineB', 'Dòng nghiêng', 'b2', s.gen ? [...new Set([...SEASONS[s.season].subs, ...SUBS])] : SUBS, 70), s.layout === 'ke-banner' || s.gen ? field('lineC', 'Dòng nhỏ phía trên (một số mẫu)', 'top', s.gen ? SEASONS[s.season].tops : TOPS, 40) : '',
     slider('Cỡ chữ', 60, 140, s.ts, v => { s.ts = v; redraw(); }), el('p', { className: 'sub', textContent: 'Chỉ ghi điều có thật. MOQ là 15 chiếc/mẫu. Không tự thêm giá hay cam kết.' }));
-  const look = groupBox('Khổ và tông màu', false, formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
+  const look = groupBox('Thị trường, khổ và tông màu', false, marketChips(), formatChips(s.format, v => { s.format = v; PS.format = v; savePref(); photos(); }), themeChips(s.theme, v => { s.theme = v; PS.theme = v; savePref(); photos(); }));
+  const ft = el('input', { type: 'checkbox', checked: s.footer !== false }); ft.onchange = () => { s.footer = PREF.footer = ft.checked; savePref(); redraw(); };
   const logoBox = groupBox('Logo và WhatsApp', false,
     chips([['pink', 'Hồng', '#D3215C'], ['navy', 'Navy', '#011E46'], ['gold', 'Vàng', '#F0C485'], ['white', 'Trắng', '#FFFFFF']], s.logo, v => { s.logo = PREF.logo = v; savePref(); redraw(); }, 'Bản logo'),
     chips([['top', 'Giữa trên (chuẩn Lotus)'], ['tl', 'Góc trái trên'], ['br', 'Góc phải dưới']], s.logoPos, v => { s.logoPos = PREF.logoPos = v; savePref(); photos(); }, 'Vị trí logo'),
     slider('Cỡ logo (% bề ngang)', 18, 44, s.logoSize, v => { s.logoSize = PREF.logoSize = v; savePref(); redraw(); }),
+    el('div', { className: 'ticks' }, el('label', {}, ft, ' Chữ chân "LOTUS SMOCK FACTORY" ở đáy ảnh')),
     waField(() => redraw()),
     el('p', { className: 'sub', textContent: 'Logo luôn có trên ảnh, không tắt được; chọn bản hợp nền (trắng/vàng cho nền tối).' }));
   let coverMode = s.covers.length > 0;
@@ -605,7 +642,7 @@ async function exportMany(specs, out) {
     for (const s of specs) {
       const c = renderSpec(s, PS.photos, PS.assets, EXPORT_W / FORMATS[s.format][0], true);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93)); c.width = c.height = 0;
-      const src = PS.photos[s.main].name, name = `KE_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg`, url = URL.createObjectURL(blob);
+      const src = PS.photos[s.main].name, name = `Lotus_${MARKET.id.toUpperCase()}_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg`, url = URL.createObjectURL(blob);
       items.push(el('div', {}, el('img', { src: url, alt: 'Ảnh đã tạo theo mẫu ' + s.layout }), el('a', { className: 'btn line', style: 'margin-top:6px', href: url, download: name, textContent: 'Tải về' })));
       await new Promise(r => setTimeout(r));
     }
@@ -720,6 +757,9 @@ function genSpec(seed, season = 'all', format = '1:1', keep = {}) {
 function drawGen(g, x, spec) {
   const { W, H, t } = g, r = rngOf(spec.seed * 7 + 3), F = FONTS[spec.font] || FONTS[t.font];
   const L = SKELETONS[spec.sk](W, H, spec.shape || 'rect', rngOf(spec.seed));
+  // chừa dải đáy R_BOT cho chữ chân + WhatsApp: vùng chữ và ảnh (trừ ảnh phủ kín) không chạm xuống đó
+  const BOT = H - R_BOT; if (!L.full) { for (const p of L.photos) if (p.y + p.h > BOT && !p.rot) p.h = Math.max(60, BOT - p.y); }
+  if (L.text.y + L.text.h > BOT) L.text = { ...L.text, h: Math.max(80, BOT - L.text.y), y: Math.min(L.text.y, BOT - 80) };
   const dark = t.dark, soft = dark ? 'rgba(255,255,255,.22)' : hexA(t.ink, .14), accentSoft = hexA(t.accent, .35);
   // 1) nền giấy + hoạ tiết nền (ảnh sẽ phủ lên)
   g.fill(t.paper, 0, 0, W, H);
@@ -1016,7 +1056,7 @@ async function saveNow() {
   if (!inEditor()) { toast('Mở một mẫu rồi mới lưu được ảnh'); return; }
   toast('Đang tạo ảnh...');
   const s = PS.spec, c = finalCanvas(), blob = await toBlob(c, 'image/jpeg', .93); c.width = c.height = 0;
-  const src = PS.photos[s.main].name, a = el('a', { href: URL.createObjectURL(blob), download: `KE_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg` });
+  const src = PS.photos[s.main].name, a = el('a', { href: URL.createObjectURL(blob), download: `Lotus_${MARKET.id.toUpperCase()}_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('💾 Đã tải ảnh (' + EXPORT_W + ' px)');
 }

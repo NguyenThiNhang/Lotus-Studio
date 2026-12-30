@@ -39,7 +39,7 @@ async function saveNow() {
   if (!inEditor()) { toast('Mở một mẫu rồi mới lưu được ảnh'); return; }
   toast('Đang tạo ảnh...');
   const s = PS.spec, c = finalCanvas(), blob = await toBlob(c, 'image/jpeg', .93); c.width = c.height = 0;
-  const src = PS.photos[s.main].name, a = el('a', { href: URL.createObjectURL(blob), download: `KE_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg` });
+  const src = PS.photos[s.main].name, a = el('a', { href: URL.createObjectURL(blob), download: `Lotus_${MARKET.id.toUpperCase()}_${src.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}_${s.layout}_${s.theme}.jpg` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('💾 Đã tải ảnh (' + EXPORT_W + ' px)');
 }

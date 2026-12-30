@@ -71,6 +71,13 @@ const UK = {
   },
 };
 
+/** Dòng WhatsApp in lên ảnh: US "Ms. Tên +84…" (không tên thì chỉ số), UK "whatsapp: +84…". Số rỗng → ''. */
+function waText(market, name, number) {
+  number = (number || '').trim(); if (!number) return '';
+  if (market.waStyle === 'line') return 'whatsapp: ' + number;
+  name = (name || '').trim(); return (name ? 'Ms. ' + name + ' ' : '') + number;
+}
+
 const MARKETS = { us: US, uk: UK };
 const MARKET_IDS = ['us', 'uk'];
 let MARKET, THEMES, FONTS, FONT_IDS, LINES, SUBS, TOPS, SEASONS;
