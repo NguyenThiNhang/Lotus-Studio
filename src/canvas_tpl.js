@@ -14,6 +14,10 @@ const FONT_REFS = {
   'YAFcfknkruY': { family: F_SCRIPT }, 'YAEnTI0o408': { family: F_SCRIPT }, 'YAGLy38gVoc': { family: F_SCRIPT }, 'YAFdJporQ7M': { family: F_AVO },
   'YAFyL0Ap4GM': { family: F_SANS }, 'YAEnS5PguRQ': { family: F_ALICE }, 'YAFcf7zkXN0': { family: F_SANS }, 'YAHNdWPxd6Q': { family: F_SCRIPT },
   'YACkoGNq-XY': { family: F_ALICE }, 'YAHWvLYGepE': { family: F_AVO }, 'YADrnbQE49o': { family: F_SANS },
+  'YACgEcnJpjs': { family: F_AVO },      // League Spartan (chữ không chân đậm)
+  'YAGXhLyeE6I': { family: F_SCRIPT },   // Birthstone (script)
+  'YAFdJpCEKCQ': { family: F_ALICE }, 'YAFcfxXiw7c': { family: F_SCRIPT }, 'YAFdJnEgsb0': { family: F_ALICE }, 'YAEl5FtA9yE': { family: F_SANS }, 'YAFdtZAC0Mk': { family: F_SANS },
+  'YACkoC_IHiw': { family: F_AVO }, 'YALBs0T_l10': { family: F_ALICE }, 'YADcrjlWrN0': { family: F_SCRIPT }, 'YAEtfq3j4CA': { family: F_SCRIPT }, 'YADipL2pHdc': { family: F_SCRIPT },
 };
 const fontFamily = ref => (FONT_REFS[String(ref || '').split(',')[0]] || { family: F_ALICE }).family;
 function fontFor(run) {
