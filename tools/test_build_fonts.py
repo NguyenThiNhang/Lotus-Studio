@@ -30,6 +30,15 @@ class FontsCss(unittest.TestCase):
         self.assertIn("@font-face{font-family:Alice;", css)
         self.assertIn("@font-face{font-family:Jost;", css)
 
+    def test_utm_avo_nhung_san_woff_2_do_dam_amoresa_van_cho_nguoi_dung_chep(self):
+        css = build.fonts_css()
+        faces = self.faces('"UTM Avo"')
+        self.assertEqual(len(faces), 2)
+        for w in ("400", "700"):
+            self.assertTrue(any(f"font-weight:{w};" in f and "data:font/woff;base64," in f and "format('woff')" in f for f in faces), w)
+        self.assertNotIn("assets/fonts/UTMAvo", css)
+        self.assertIn('@font-face{font-family:"Amoresa Aged";src:url(assets/fonts/AmoresaAged.woff2)', css)
+
     def test_giao_dien_dung_bien_ui_khong_goi_thang_jost_alice(self):
         html = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
         style = html[html.index("<style>"):html.index("</style>")]

@@ -44,7 +44,7 @@ test('buildPptx: slide 1080x1350, chu la text box giu font/co/mau/can, rect mau 
   const s = txt('ppt/slides/slide1.xml');
   assert.match(s, /<a:srgbClr val="011E46"\/>/, 'nen');
   assert.match(s, /<a:t>Why choose us<\/a:t>/); assert.match(s, /<a:t>Second<\/a:t>/); assert.match(s, /<a:t> tail<\/a:t>/);
-  assert.match(s, /sz="3000" b="1"/); assert.match(s, /sz="1500"[^>]*i="1"[^>]*spc="75"/); assert.match(s, /<a:latin typeface="Alice"\/>/); assert.match(s, /<a:latin typeface="UTM Avo"\/>/);
+  assert.match(s, /sz="3000" b="1"/); assert.match(s, /sz="1500"[^>]*i="1"[^>]*spc="75"/); assert.match(s, /<a:latin typeface="Alice"\/>/); assert.match(s, /<a:latin typeface="ITC Avant Garde Gothic"\/>/); assert.doesNotMatch(s, /typeface="UTM Avo"/);   // Canva không có UTM Avo (font Việt hoá của ITC Avant Garde Gothic, Canva có sẵn cả Regular/Bold)
   assert.match(s, /<a:pPr[^>]*algn="ctr"/); assert.match(s, /<a:spcPct val="128000"\/>/); assert.match(s, /<a:buChar char="•"\/>/);
   assert.match(s, /<a:off x="476250" y="571500"\/><a:ext cx="7620000" cy="952500"\/>/, 'text box 50,60 800x100');
   assert.match(s, /<a:xfrm rot="900000"><a:off x="952500" y="1905000"\/><a:ext cx="2857500" cy="3810000"\/>/, 'rect xoay 15°');

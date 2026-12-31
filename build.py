@@ -12,13 +12,13 @@ LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,
 VIET = "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"
 
 
-def face(family, weight, path, unicode_range=None):
+def face(family, weight, path, unicode_range=None, fmt="woff2"):
     rng = f"unicode-range:{unicode_range};" if unicode_range else ""
-    return f"@font-face{{font-family:{family};font-style:normal;font-weight:{weight};font-display:swap;{rng}src:url({uri(path, 'font/woff2')}) format('woff2');}}"
+    return f"@font-face{{font-family:{family};font-style:normal;font-weight:{weight};font-display:swap;{rng}src:url({uri(path, 'font/' + fmt)}) format('{fmt}');}}"
 
 
 def fonts_css():
-    """Font nhúng (Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt) + font thương mại người dùng tự chép vào assets/fonts/ (Amoresa Aged, UTM Avo), có fallback."""
+    """Font nhúng (Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt) + UTM Avo nhúng sẵn; Amoresa Aged (thương mại) người dùng tự chép vào assets/fonts/, có fallback."""
     css = face("Alice", 400, F / "alice-latin.woff2") + face("Jost", 400, F / "jost-latin.woff2")
     # giao diện tiếng Việt: Jost/Alice trên Google Fonts không có bộ tiếng Việt (chữ có dấu rơi sang font hệ thống) → Be Vietnam Pro (thân) + Lora (tiêu đề)
     for w in (400, 600):
@@ -26,8 +26,8 @@ def fonts_css():
     css += face("Lora", "400 700", F / "lora-vietnamese.woff2", VIET) + face("Lora", "400 700", F / "lora-latin.woff2", LATIN)
     css += face('"Great Vibes"', 400, F / "greatvibes-vietnamese.woff2", VIET) + face('"Great Vibes"', 400, F / "greatvibes-latin.woff2", LATIN)
     css += '@font-face{font-family:"Amoresa Aged";src:url(assets/fonts/AmoresaAged.woff2) format("woff2"),url(assets/fonts/AmoresaAged.otf) format("opentype");font-display:swap}'
-    css += '@font-face{font-family:"UTM Avo";font-weight:400;src:url(assets/fonts/UTMAvo.ttf) format("truetype");font-display:swap}'
-    css += '@font-face{font-family:"UTM Avo";font-weight:700;src:url(assets/fonts/UTMAvoBold.ttf) format("truetype");font-display:swap}'
+    # UTM Avo (Thiên Minh, ghi "Free for everyone" trong font, đủ dấu tiếng Việt): bản Việt hoá của ITC Avant Garde Gothic; nhúng woff (fonts.cdnfonts.com/s/13304)
+    css += face('"UTM Avo"', 400, F / "UTMAvo.woff", fmt="woff") + face('"UTM Avo"', 700, F / "UTMAvoBold.woff", fmt="woff")
     return css
 
 

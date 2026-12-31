@@ -24,7 +24,10 @@ test('build.py tao Lotus-Studio.html voi logo 4 ban va font nhung', () => {
   assert.match(html, /--ui-sans:"Be Vietnam Pro", Jost, "Segoe UI", sans-serif; --ui-serif:Lora, Alice, Georgia, serif;/);
   assert.match(html, /body \{[^}]*font:15px\/1\.5 var\(--ui-sans\)/);
   assert.match(html, /font-family:"Amoresa Aged";src:url\(assets\/fonts\//);
-  assert.match(html, /font-family:"UTM Avo";[^}]*assets\/fonts\/UTMAvo\.ttf/);
+  // UTM Avo (Thiên Minh, "free for everyone") nhúng sẵn 2 độ đậm dạng woff; không còn trỏ file ngoài
+  assert.match(html, /font-family:"UTM Avo";font-style:normal;font-weight:400;[^}]*data:font\/woff;base64,/);
+  assert.match(html, /font-family:"UTM Avo";font-style:normal;font-weight:700;[^}]*data:font\/woff;base64,/);
+  assert.doesNotMatch(html, /assets\/fonts\/UTMAvo/);
   assert.match(html, /<title>Lotus Studio<\/title>/);
   assert.doesNotMatch(html, /KE_LOGO|fonts\.googleapis\.com|K-Embroidery|Montserrat|Cormorant/);
   assert.ok(!fs.existsSync(path.join(ROOT, 'assets', 'logo-k-embroidery.png')));

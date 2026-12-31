@@ -287,7 +287,7 @@ const userText = (sp, k) => { const all = Object.values(SEASONS).flatMap(S => [.
 
 async function loadAssets() {
   if (PS.assets) return PS.assets;
-  // font thương mại (Amoresa Aged, UTM Avo) có thể chưa được chép vào assets/fonts/: lỗi nạp không chặn vẽ, chữ dùng font dự phòng
+  // Amoresa Aged (thương mại) có thể chưa được chép vào assets/fonts/: lỗi nạp không chặn vẽ, chữ dùng font dự phòng (UTM Avo nhúng sẵn)
   await Promise.all(['400 40px Alice', '400 40px Jost', '400 40px "Great Vibes"', '400 40px "Amoresa Aged"', '400 40px "UTM Avo"', '700 40px "UTM Avo"'].map(f => document.fonts.load(f).catch(() => null)));
   const logos = {};
   await Promise.all(Object.entries(LOTUS_LOGOS).map(async ([k, src]) => { logos[k] = await loadImage(src); }));

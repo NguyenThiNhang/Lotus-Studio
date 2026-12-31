@@ -6,7 +6,7 @@ Gốc là KE Studio (lõi ảnh từ tab Ảnh của Vietlink-App). Phần nhậ
 
 ## Dùng
 
-Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, Edge hoặc Safari. Không cần cài, không cần đăng nhập. Font Alice, Jost, Great Vibes (mẫu ảnh) và Be Vietnam Pro, Lora (giao diện tiếng Việt, có dấu đầy đủ) nhúng sẵn; font thương mại Amoresa Aged và UTM Avo chép vào `assets/fonts/` (xem BRAND.md mục 4), thiếu thì dùng font dự phòng.
+Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, Edge hoặc Safari. Không cần cài, không cần đăng nhập. Font Alice, Jost, Great Vibes (mẫu ảnh) và Be Vietnam Pro, Lora (giao diện tiếng Việt, có dấu đầy đủ) nhúng sẵn; UTM Avo cũng nhúng sẵn; chỉ Amoresa Aged (thương mại) là chép vào `assets/fonts/` nếu có (xem BRAND.md mục 4), thiếu thì xem trước bằng Great Vibes. Trong Canva không cần Pro: Amoresa Aged có sẵn, UTM Avo được ghi thành ITC Avant Garde Gothic (Canva có sẵn).
 
 1. **Chọn ảnh**: JPG, PNG hoặc HEIC (ảnh iPhone), tối đa 12 ảnh.
 2. **Chọn thị trường** 🇺🇸 US hoặc 🇬🇧 UK: đổi cả bảng màu, font, logo, câu chữ, mùa lễ và kho mẫu. App nhớ lựa chọn trên máy.
@@ -43,7 +43,7 @@ Chữ có giá trong mẫu gốc bị bỏ trống; số WhatsApp của page ch�
   rồi `py tools/pptx_assets.py <file.pptx> tpl/uk.json uk` (US: `tpl/us.json us2` / `us1`; đợt 61–120 thêm tham số `60`…). Cần
   Pillow (`py -m pip install pillow`). Khớp theo vị trí/kích thước ±4 px; hình đổ ảnh được dựng lại đủ khung `img.box` từ phần
   Canva đã cắt. Lưu ý: phần tử thư viện Canva có giấy phép nội dung của Canva, chỉ dùng để dựng mẫu của Lotus.
-- Font: Alice nhúng sẵn; UTM Avo, Amoresa Aged là font thương mại, chép vào `assets/fonts/` (BRAND.md mục 4). Vài font Canva ít dùng
+- Font: Alice, UTM Avo nhúng sẵn; Amoresa Aged là font thương mại, chép vào `assets/fonts/` nếu có (BRAND.md mục 4); vào Canva, UTM Avo ghi thành ITC Avant Garde Gothic. Vài font Canva ít dùng
   được thay bằng font cùng nhóm (bảng `FONT_REFS` trong `src/canvas_tpl.js`; tên thật đọc được từ PPTX xuất ra, ghi trong manifest).
 - Kho này chỉ chạy trên bản web (GitHub Pages) vì nạp `tpl/*.json` bằng `fetch`; bản một file `dist/Lotus-Studio.html` báo rõ và vẫn
   có các nhóm mẫu cũ.
@@ -165,7 +165,7 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 |---|---|
 | `BRAND.md` | Logo, mã màu, font, câu chữ, series, số liệu của Lotus và nguồn gốc từng thứ |
 | `assets/logo-lotus-*.png` | Logo 4 bản (hồng, navy, vàng, trắng), 1600×730 nền trong |
-| `assets/fonts/` | Font nhúng: Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt (Jost/Alice không có bộ tiếng Việt); chỗ đặt Amoresa Aged, UTM Avo |
+| `assets/fonts/` | Font nhúng: Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt (Jost/Alice không có bộ tiếng Việt); UTM Avo (woff, 2 độ đậm); chỗ đặt Amoresa Aged |
 | `assets/icon.png` | Biểu tượng app (hoa sen) |
 | `src/brand.js` | Dữ liệu hai thị trường US/UK và `setMarket` |
 | `src/studio.js` | Xử lý ảnh, mẫu cố định chung, giao diện chỉnh |

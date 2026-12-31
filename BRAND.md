@@ -66,12 +66,12 @@ Navy `#011E46`, hồng `#D3215C`, hồng nhạt `#FD87BE`, vàng `#F0C485`, kem 
 
 | Thị trường | Tiêu đề | Chữ phụ | Fallback |
 |---|---|---|---|
-| US | **Alice** (serif, Google Fonts, nhúng sẵn) | **UTM Avo** | Jost (nhúng sẵn) |
+| US | **Alice** (serif, Google Fonts, nhúng sẵn) | **UTM Avo** (nhúng sẵn) | Jost (nhúng sẵn) |
 
 Giao diện app (chữ hướng dẫn tiếng Việt, nút, bot) dùng **Be Vietnam Pro** (thân) và **Lora** (tiêu đề) nhúng sẵn: Alice và Jost trên Google Fonts không có bộ tiếng Việt nên chữ có dấu sẽ rơi sang font hệ thống. Hai font đó chỉ dùng cho mẫu ảnh tiếng Anh.
-| UK | **Amoresa Aged** (script) | **UTM Avo** | Great Vibes (nhúng sẵn) thay Amoresa, Jost thay UTM Avo |
+| UK | **Amoresa Aged** (script) | **UTM Avo** (nhúng sẵn) | Great Vibes (nhúng sẵn) thay Amoresa |
 
-Amoresa Aged và UTM Avo là font thương mại người dùng có file. App khai `@font-face` trỏ tới `assets/fonts/AmoresaAged.woff2` (hoặc `.otf`), `assets/fonts/UTMAvo.ttf`, `assets/fonts/UTMAvoBold.ttf`; chép file vào đó là chữ đổi ngay, thiếu file thì dùng fallback.
+UTM Avo (Thiên Minh, trong font ghi "Free for everyone", đủ dấu tiếng Việt) nhúng sẵn 2 độ đậm từ `assets/fonts/UTMAvo.woff`, `UTMAvoBold.woff`. Amoresa Aged là font thương mại (MyFonts, Andrey Sharonov); app khai `@font-face` trỏ tới `assets/fonts/AmoresaAged.woff2` (hoặc `.otf`), chép file vào đó là chữ xem trước đổi ngay, thiếu file thì dùng Great Vibes. **Trong Canva không cần Pro**: Amoresa Aged, Alice, Great Vibes có sẵn trong thư viện Canva cho tài khoản thường; UTM Avo không có nhưng là bản Việt hoá của **ITC Avant Garde Gothic** (Canva có Regular + Bold), nên PPTX và Lotus Bot ghi tên đó (`CANVA_TYPEFACE` trong `src/pptx.js`) để Canva nhận đúng mặt chữ.
 
 - US: tiêu đề IN HOA Alice, dòng phụ nghiêng UTM Avo; mẫu "sans" đảo lại (tiêu đề UTM Avo đậm, phụ Alice nghiêng).
 - UK: tiêu đề script Amoresa Aged **không IN HOA**, dòng phụ UTM Avo; mẫu "editorial" tiêu đề Alice không in hoa.
