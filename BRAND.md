@@ -67,6 +67,8 @@ Navy `#011E46`, hồng `#D3215C`, hồng nhạt `#FD87BE`, vàng `#F0C485`, kem 
 | Thị trường | Tiêu đề | Chữ phụ | Fallback |
 |---|---|---|---|
 | US | **Alice** (serif, Google Fonts, nhúng sẵn) | **UTM Avo** | Jost (nhúng sẵn) |
+
+Giao diện app (chữ hướng dẫn tiếng Việt, nút, bot) dùng **Be Vietnam Pro** (thân) và **Lora** (tiêu đề) nhúng sẵn: Alice và Jost trên Google Fonts không có bộ tiếng Việt nên chữ có dấu sẽ rơi sang font hệ thống. Hai font đó chỉ dùng cho mẫu ảnh tiếng Anh.
 | UK | **Amoresa Aged** (script) | **UTM Avo** | Great Vibes (nhúng sẵn) thay Amoresa, Jost thay UTM Avo |
 
 Amoresa Aged và UTM Avo là font thương mại người dùng có file. App khai `@font-face` trỏ tới `assets/fonts/AmoresaAged.woff2` (hoặc `.otf`), `assets/fonts/UTMAvo.ttf`, `assets/fonts/UTMAvoBold.ttf`; chép file vào đó là chữ đổi ngay, thiếu file thì dùng fallback.

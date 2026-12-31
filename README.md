@@ -6,7 +6,7 @@ Gốc là KE Studio (lõi ảnh từ tab Ảnh của Vietlink-App). Phần nhậ
 
 ## Dùng
 
-Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, Edge hoặc Safari. Không cần cài, không cần đăng nhập. Font Alice, Jost, Great Vibes nhúng sẵn; font thương mại Amoresa Aged và UTM Avo chép vào `assets/fonts/` (xem BRAND.md mục 4), thiếu thì dùng font dự phòng.
+Mở link GitHub Pages hoặc file **`dist/Lotus-Studio.html`** bằng Chrome, Edge hoặc Safari. Không cần cài, không cần đăng nhập. Font Alice, Jost, Great Vibes (mẫu ảnh) và Be Vietnam Pro, Lora (giao diện tiếng Việt, có dấu đầy đủ) nhúng sẵn; font thương mại Amoresa Aged và UTM Avo chép vào `assets/fonts/` (xem BRAND.md mục 4), thiếu thì dùng font dự phòng.
 
 1. **Chọn ảnh**: JPG, PNG hoặc HEIC (ảnh iPhone), tối đa 12 ảnh.
 2. **Chọn thị trường** 🇺🇸 US hoặc 🇬🇧 UK: đổi cả bảng màu, font, logo, câu chữ, mùa lễ và kho mẫu. App nhớ lựa chọn trên máy.
@@ -165,7 +165,7 @@ Lệnh này ghép logo, font, biểu tượng và mã thành một file `dist/Lo
 |---|---|
 | `BRAND.md` | Logo, mã màu, font, câu chữ, series, số liệu của Lotus và nguồn gốc từng thứ |
 | `assets/logo-lotus-*.png` | Logo 4 bản (hồng, navy, vàng, trắng), 1600×730 nền trong |
-| `assets/fonts/` | Font nhúng (Alice, Jost, Great Vibes) và chỗ đặt Amoresa Aged, UTM Avo |
+| `assets/fonts/` | Font nhúng: Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt (Jost/Alice không có bộ tiếng Việt); chỗ đặt Amoresa Aged, UTM Avo |
 | `assets/icon.png` | Biểu tượng app (hoa sen) |
 | `src/brand.js` | Dữ liệu hai thị trường US/UK và `setMarket` |
 | `src/studio.js` | Xử lý ảnh, mẫu cố định chung, giao diện chỉnh |

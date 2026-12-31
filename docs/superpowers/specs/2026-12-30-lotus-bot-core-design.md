@@ -162,7 +162,7 @@ Telegram Bot API https://core.telegram.org/bots/api#sendmessage · ninja-keys (�
    chạy trong trang. Phản hồi "hữu ích/chưa đúng" và câu hỏi không khớp ghi vào trí nhớ máy, kèm trong file xuất để quản trị đọc khi cần.
 4. **Làm trọn cả năm pha liền mạch**, không chờ duyệt giữa các pha.
 5. **Giao diện**: mượt, dễ nhìn, giữ bản sắc Lotus: nền kem `#FDFAF0`/`#F7F1E6`, chữ navy `#011E46`, nhấn hồng `#D3215C`/`#FD87BE`, vàng
-   `#F0C485` cho UK, viền `#E8DFD0`, tiêu đề Alice, thân Jost; bo góc lớn, bóng mềm, chuyển động 150–220 ms ease-out, tôn trọng
+   `#F0C485` cho UK, viền `#E8DFD0`, tiêu đề Lora, thân Be Vietnam Pro (Alice/Jost không có bộ tiếng Việt nên chỉ dùng cho mẫu ảnh tiếng Anh; quyết định 31/12); bo góc lớn, bóng mềm, chuyển động 150–220 ms ease-out, tôn trọng
    `prefers-reduced-motion`; không thêm màu lạ, không gradient sặc sỡ; hộp bot trên điện thoại chiếm đáy màn hình, trên máy tính là thẻ góc phải.
 6. Thay đổi kỹ thuật kéo theo: tìm kiếm dùng **chỉ mục BM25 tự viết (~100 dòng)** thay vì nhúng MiniSearch, để bundle một file không thêm phụ thuộc
    và giấy phép; tour spotlight **tự viết** (~80 dòng) thay vì driver.js, cùng lý do. Kho kiến thức = `kb/*.md` biên dịch sang `kb/kb.json`

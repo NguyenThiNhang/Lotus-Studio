@@ -18,6 +18,11 @@ test('build.py tao Lotus-Studio.html voi logo 4 ban va font nhung', () => {
   assert.match(html, /font-family:Alice;[^}]*data:font\/woff2;base64,/);
   assert.match(html, /font-family:"Great Vibes";[^}]*data:font\/woff2;base64,/);
   assert.match(html, /font-family:Jost;[^}]*data:font\/woff2;base64,/);
+  // giao diện tiếng Việt: Be Vietnam Pro + Lora có bộ tiếng Việt (unicode-range), Jost/Alice chỉ còn cho mẫu ảnh
+  assert.match(html, /font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;[^}]*unicode-range:U\+0102-0103,[^}]*data:font\/woff2;base64,/);
+  assert.match(html, /font-family:Lora;font-style:normal;font-weight:400 700;[^}]*unicode-range:U\+0102-0103,[^}]*data:font\/woff2;base64,/);
+  assert.match(html, /--ui-sans:"Be Vietnam Pro", Jost, "Segoe UI", sans-serif; --ui-serif:Lora, Alice, Georgia, serif;/);
+  assert.match(html, /body \{[^}]*font:15px\/1\.5 var\(--ui-sans\)/);
   assert.match(html, /font-family:"Amoresa Aged";src:url\(assets\/fonts\//);
   assert.match(html, /font-family:"UTM Avo";[^}]*assets\/fonts\/UTMAvo\.ttf/);
   assert.match(html, /<title>Lotus Studio<\/title>/);

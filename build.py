@@ -18,8 +18,12 @@ def face(family, weight, path, unicode_range=None):
 
 
 def fonts_css():
-    """Font nhúng (Alice, Jost, Great Vibes) + font thương mại người dùng tự chép vào assets/fonts/ (Amoresa Aged, UTM Avo), có fallback."""
+    """Font nhúng (Alice, Jost, Great Vibes cho mẫu ảnh; Be Vietnam Pro, Lora cho giao diện tiếng Việt) + font thương mại người dùng tự chép vào assets/fonts/ (Amoresa Aged, UTM Avo), có fallback."""
     css = face("Alice", 400, F / "alice-latin.woff2") + face("Jost", 400, F / "jost-latin.woff2")
+    # giao diện tiếng Việt: Jost/Alice trên Google Fonts không có bộ tiếng Việt (chữ có dấu rơi sang font hệ thống) → Be Vietnam Pro (thân) + Lora (tiêu đề)
+    for w in (400, 600):
+        css += face('"Be Vietnam Pro"', w, F / f"bevietnampro-{w}-vietnamese.woff2", VIET) + face('"Be Vietnam Pro"', w, F / f"bevietnampro-{w}-latin.woff2", LATIN)
+    css += face("Lora", "400 700", F / "lora-vietnamese.woff2", VIET) + face("Lora", "400 700", F / "lora-latin.woff2", LATIN)
     css += face('"Great Vibes"', 400, F / "greatvibes-vietnamese.woff2", VIET) + face('"Great Vibes"', 400, F / "greatvibes-latin.woff2", LATIN)
     css += '@font-face{font-family:"Amoresa Aged";src:url(assets/fonts/AmoresaAged.woff2) format("woff2"),url(assets/fonts/AmoresaAged.otf) format("opentype");font-display:swap}'
     css += '@font-face{font-family:"UTM Avo";font-weight:400;src:url(assets/fonts/UTMAvo.ttf) format("truetype");font-display:swap}'
