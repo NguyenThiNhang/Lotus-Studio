@@ -125,6 +125,10 @@ Sale **không cần đăng nhập Canva**. Chủ xưởng làm một lần: đ�
 
 Ứng dụng "Lotus Bot" trong Canva đang ở trạng thái nháp (chưa gửi Canva duyệt). Canva chỉ cho tài khoản **cùng nhóm Canva với tài khoản đã tạo ứng dụng** bấm "Cho phép"; tài khoản ngoài nhóm thấy "ID ứng dụng khách không hợp lệ" ngay khi bấm "Đăng nhập Canva". Người giữ tài khoản đó mở Canva → Settings → People → Invite, mời email Canva của sale; sale nhận lời mời rồi đăng nhập lại trong app. Muốn bỏ bước mời thì phải gửi ứng dụng cho Canva duyệt công khai (cần trang chính sách riêng tư, chờ vài ngày).
 
+### Biến thể mẫu và kiểm chồng lấn (31/12/2026)
+
+Mỗi trang mẫu Canva sinh thêm tối đa 8 biến thể lúc chạy (`tplVariants` trong `src/canvas_tpl.js`): tông kem / navy / hồng nhạt, lật gương (ảnh không lật điểm ảnh), đổi cặp font, và tổ hợp; biến thể chữ mờ dưới 4,5:1 hay có chữ đè logo/chữ bị loại. Chữ sale gõ dài hơn ô tự co (`fitText`, tối thiểu 55%) rồi cắt "…". Chữ tên xưởng nằm cạnh logo trong mẫu gốc có role `logotext` và bị ẩn khi logo đã thay. Kiểm cả kho: `py -X utf8 tools/check_overlap.py` (0 trang chữ đè logo; 3 trang gốc cố ý được liệt kê trong `KNOWN`). Tính lại roles sau khi sửa quy tắc: `py tools/build_tpl.py --refine tpl`.
+
 ## Tạo video (`/video/`)
 
 Link: `<link GitHub Pages>/video/` (nút **🎬 Tạo video** trên trang ảnh). Mở bằng Chrome hoặc Edge bản mới, cần link https (mở file trực tiếp sẽ không chạy).

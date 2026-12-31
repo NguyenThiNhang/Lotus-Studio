@@ -32,7 +32,7 @@ const BOT_EVENTS = [
   { id: 'idle', on: 'idle', prio: 1, cooldown: 3 * 60_000, say: ['Rảnh tay à? Thử bấm 🎲 xem ra mẫu gì.', 'Nghĩ gì mà lâu thế, hay để tôi gợi ý: hỏi tôi "hôm nay làm gì rồi".', 'Chuột đứng yên 20 giây rồi. Tôi đếm đấy.', 'Lúc rảnh thế này xoa đầu tôi một cái cũng được.', 'Bạn ngồi im, tôi cũng ngồi im, khách thì không ngồi im đâu.'] },
   { id: 'return', on: 'return', prio: 5, cooldown: 10 * 60_000, say: ['Ơ, quay lại rồi à. Tôi vẫn đứng đây, chưa héo.', 'Đi đâu về đấy? Ảnh vẫn nguyên, không ai động vào.', 'Chào mừng trở lại. Tab này nhớ bạn lắm.'] },
   { id: 'copy', on: 'copy', prio: 2, cooldown: 5 * 60_000, say: ['Chép rồi đấy, dán vào Zalo gửi khách luôn đi.', 'Ctrl+C ngọt. Giờ Ctrl+V ở đâu đó nhé.'] },
-  { id: 'sec-text', on: 'section', prio: 2, cooldown: 30 * 60_000, when: c => c.section === 'text', say: ['Sửa chữ nhớ giữ số liệu đã chốt: MOQ 20, 45–60 ngày.', 'Chữ dài thì rút gọn, đừng bóp nhỏ font nhé.'] },
+  { id: 'sec-text', on: 'section', prio: 2, cooldown: 30 * 60_000, when: c => c.section === 'text', say: ['Sửa chữ nhớ giữ số liệu đã chốt: MOQ 20, 45–60 ngày.', 'Chữ dài quá ô thì tôi tự co cỡ chữ (tối đa còn 55%), dài nữa thì cắt đuôi "…"; gọn vẫn đẹp hơn.'] },
   { id: 'sec-cover', on: 'section', prio: 2, cooldown: 30 * 60_000, when: c => c.section === 'cover', say: ['Che mặt là phép lịch sự với phụ huynh, kéo miếng che tới đúng mặt bé nhé.'] },
 ];
 const lifePick = a => a[Math.floor(Math.random() * a.length)];

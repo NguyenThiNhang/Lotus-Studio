@@ -75,6 +75,8 @@ test('kbRuntimeDocs sinh ≥100 mục từ dữ liệu app; cộng kb.json ≥30
   assert.equal(g2.kbSearch(idx, 'may khac khong vao duoc')[0].doc.id, 'canva-id-ung-dung');
   assert.equal(g2.kbSearch(idx, 'phien chung cua xuong')[0].doc.id, 'canva-phien-chung');
   assert.equal(g2.kbSearch(idx, 'file xuong chia se')[0].doc.id, 'canva-phien-chung');
+  assert.equal(g2.kbSearch(idx, 'bien the mau')[0].doc.id, 'canva-bien-the');
+  assert.equal(g2.kbSearch(idx, 'logo bi chen chu')[0].doc.id, 'canva-chu-dai-logo-sach');
   // kết quả chạy thử thật 31/12/2026: đăng nhập + điền vào file trắng đã kiểm, hỏi "đã test chưa" ra đúng mục
   assert.equal(g2.kbSearch(idx, 'da test chua')[0].doc.id, 'canva-da-thu-that');
   assert.equal(g2.kbSearch(idx, 'popup bi chan')[0].doc.id, 'canva-da-thu-that');

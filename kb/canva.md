@@ -5,6 +5,20 @@ aliases: kho mau canva; mau canva la gi; lay tu canva
 action: help:canva-gallery
 Ba thiết kế Canva của Lotus ("[UK] IG Post" 63 trang, "[US] IG Post 2" 361 trang, "IG Post" US 490 trang) được đọc từng lớp: toạ độ, cỡ, xoay, độ mờ, font, cỡ chữ, màu, căn lề, hình cắt, ảnh nền. App vẽ lại y nguyên và cho bạn thay ảnh, sửa chữ, chọn logo.
 ---
+### Biến thể mẫu: cùng bố cục, đổi áo
+id: canva-bien-the
+tags: canva, mẫu
+aliases: bien the; bien the mau; doi tong mau; nen kem; nen navy; nen hong; lat guong; doi font; anh em sinh doi; chip duoi the mau; nhieu mau hon
+action: help:canva-gallery
+Mỗi mẫu Canva giờ có thêm "anh em sinh đôi": cùng bố cục, cùng ảnh, chỉ đổi áo: Nền kem, Nền navy, Nền hồng nhạt, Lật gương (bố cục đổi bên, ảnh vẫn đọc xuôi), Đổi cặp font (Alice ↔ Amoresa Aged cho tiêu đề, Jost ↔ UTM Avo cho thân) và vài tổ hợp. Chọn chip nhỏ dưới thẻ mẫu trước khi bấm, hoặc đổi trong hộp "Biến thể của mẫu" khi đang sửa; bấm 🎲 Mẫu bất kỳ là tôi bốc cả mẫu lẫn áo. Biến thể nào chữ mờ (dưới 4,5:1) hay chữ đè logo là tôi lọc bỏ trước, nên cứ yên tâm chọn. Kho sau khi lọc: UK 61 mẫu + 213 biến thể, US 845 mẫu + 1922 biến thể (dòng "N mẫu · M biến thể").
+---
+### Chữ dài không tràn ô, logo không bị chữ đè
+id: canva-chu-dai-logo-sach
+tags: canva, mẫu, chữ
+aliases: chu dai; chu tran o; chu de logo; logo bi chen chu; chu de chu; ten xuong in hai lan; co chu; tu co chu
+action: help:editor-text
+Gõ chữ dài hơn ô thì tôi tự co cỡ chữ (tối đa còn 55%), dài nữa thì cắt đuôi bằng "…", không bao giờ tràn đè chữ khác. Logo luôn chừa khoảng thở trong ô. Dòng "lotus smock factory" in cạnh logo trong vài mẫu gốc được ẩn đi vì file logo đã có tên xưởng, hết cảnh tên in hai lần. Bộ kiểm chồng lấn chạy trên cả kho (31/12/2026): 0 trang chữ đè logo; 3 trang bản gốc cố ý đặt chữ trang trí khổng lồ lên logo thì giữ nguyên ý đồ gốc và không sinh biến thể.
+---
 ### Mẫu UK và mẫu US trong kho Canva
 id: canva-uk-us
 tags: canva, thị trường
