@@ -56,6 +56,13 @@ aliases: dang nhap canva; login canva; bat chia se; share link; link ai cung sua
 action: help:canva-login
 Trong mục "Lotus Bot điền mẫu này vào Canva" bấm "Đăng nhập Canva": cửa sổ nhỏ của Canva hiện ra, đăng nhập đúng tài khoản có thiết kế bạn muốn điền và bấm "Cho phép". Tôi nhớ phiên 30 ngày trên máy đó, chỉ chèn trang vào thiết kế của tài khoản ấy. Không cần bật chia sẻ link: Canva không cho ghi vào thiết kế của người khác qua link chia sẻ. Máy dùng chung thì "Đăng xuất" khi xong.
 ---
+### Quy tắc tài khoản: thiết kế của ai thì người đó đăng nhập
+id: canva-quy-tac-tai-khoan
+tags: canva, đăng nhập
+aliases: tao file moi roi dan link; file moi; thiet ke moi; link edit cua nguoi khac; link chinh sua; quyen truy cap file; het 30 ngay; doi may; tai khoan nao dang nhap
+action: help:canva-login
+Quyền của tôi đi theo tài khoản Canva bạn đã đăng nhập trong app, không đi theo link. Bạn tạo file mới trong tài khoản đó rồi dán link: tôi điền ngay, không cần đăng nhập lại. Link "ai có link cũng sửa được" của người khác không đủ: Canva chỉ nhận mã thiết kế, bỏ qua mã bí mật trong link, nên thiết kế của ai thì người đó đăng nhập rồi dán link. File được mời bằng email hay cùng team Canva thì tôi vào được. Hết 30 ngày hoặc đổi máy, bấm "Đăng nhập Canva" lại.
+---
 ### Link Canva hợp lệ trông thế nào
 id: canva-link-hop-le
 tags: canva, điền

@@ -41,6 +41,8 @@ test('botPanel: hop co linh vat, o tim, danh sach chu de, noi dung buoc cua chu 
   assert.equal(p.className, 'botPanel');
   const txt = textOf(p);
   for (const s of g.BOT_HELP['canva-login'].steps) assert.ok(txt.includes(s), s);
+  assert.ok(g.BOT_HELP['canva-login'].steps.some(s => /thiết kế của ai thì người đó đăng nhập/i.test(s)), 'quy tắc tài khoản');
+  assert.ok(g.BOT_HELP['canva-login'].steps.some(s => /file mới/i.test(s) && /không cần/i.test(s)), 'file mới không cần đăng nhập lại');
   assert.ok(txt.includes(g.BOT_HELP['canva-login'].quip));
   for (const t of TOPICS) assert.ok(txt.includes(g.BOT_HELP[t].title), 'danh sach thieu ' + t);
   const fab = g.botFab(); assert.equal(fab.className, 'botFab'); assert.ok(fab.ariaLabel.includes('Lotus Bot'));

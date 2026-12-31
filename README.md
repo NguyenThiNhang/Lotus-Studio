@@ -66,7 +66,7 @@ Lotus Bot là linh vật của app (hoa sen có mặt, ở góc phải dưới v
   Lotus Bot điền vào Canva**. App đóng gói PPTX nhiều lớp, gửi tới Worker Lotus Bot (`worker/`); Worker làm việc nhân danh sale, tìm
   **trang trống đầu tiên** trong thiết kế đó, điền mẫu vào rồi báo số trang. (Một tài khoản bot cố định không ghi được vào thiết kế
   của người khác kể cả khi đã bật chia sẻ link, đã thử thật 30/12/2026.) Không có trang trống thì thêm trang mới ở cuối. **Không bao giờ ghi đè hay xoá trang nào**: trang trống cũ nằm ngay sau
-  trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Có nút **Đăng xuất** cho máy dùng chung. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
+  trang vừa điền, sale xoá tay nếu muốn (ảnh thu nhỏ không đủ chắc để bot tự xoá). Có nút **Đăng xuất** cho máy dùng chung. Quy tắc: thiết kế của ai thì người đó đăng nhập rồi dán link; quyền đi theo tài khoản, không đi theo link chia sẻ, nên file mới của chính mình điền ngay, còn link "ai cũng sửa được" của người khác không đủ. Địa chỉ Worker ghi cứng ở `LOTUS_BOT_URL` trong `src/brand.js` (rỗng → ẩn nút, vẫn còn hướng dẫn); cài đặt Worker xem
   `worker/README.md`.
 
 - **Hỏi và giao việc (không AI)**: hộp Lotus Bot có 3 thẻ **Hỏi · Hướng dẫn · Trí nhớ** (nút nổi, phím `/`). Thẻ *Hỏi* là ô chat:
