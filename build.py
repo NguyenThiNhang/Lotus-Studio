@@ -64,10 +64,11 @@ def build_video():
     AV = ROOT / "assets" / "video"
     # vị trí logo / WhatsApp trên khung 1080x1920 (người dùng đổi được trong app); số WhatsApp không cố định: mỗi người tự nhập
     brand = {"dark": "#011E46", "accent": "#D3215C", "whatsappIcon": "#25D366", "number": "",
-             "logo": {"left": 80, "top": 110, "width": 380, "opacity": 0.85},
+             "logo": {"left": 80, "top": 70, "width": 430, "opacity": 0.95},
              "whatsapp": {"right": 80, "top": 110, "size": 32, "opacity": 0.8}}
+    # Lotus: logo hồng (như 34 video thành phẩm) giữa đầu khung trên cảnh sáng; bản trắng chỉ còn cho tiêu đề trang
     logo_white = uri(AV / "logo-white.png", "image/png")
-    assets = {"logo": logo_white, "icon": uri(AV / "whatsapp.svg", "image/svg+xml")}
+    assets = {"logo": uri(ROOT / "assets" / "logo-lotus-pink.png", "image/png"), "icon": uri(AV / "whatsapp.svg", "image/svg+xml")}
     fonts = "".join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({uri(F / fn, 'font/woff2')}) format('woff2');}}"
                     for fam, w, fn in (("BrandHeavy", 800, "alice-latin.woff2"), ("BrandBold", 700, "jost-latin.woff2")))
     V = ROOT / "video" / "src"

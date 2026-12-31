@@ -1,5 +1,5 @@
 /* Lotus video studio, interface: 1. clips and options, 2. pick one of the generated versions, 3. edit and export. */
-const VS = {clips: [], opts: {count: 4, intensity: 20, intro: true, outro: true, audio: false}, variants: [], edl: null, step: 'setup', player: null, busy: false};
+const VS = {clips: [], opts: {count: 4, pace: 'mid', intro: false, outro: true, audio: false, hook: true, dayNo: ''}, variants: [], edl: null, step: 'setup', player: null, busy: false};
 const view = document.getElementById('view');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined && k !== false)); return e; };
 const fmt = s => (Math.max(0, s)).toFixed(1).replace('.', ',') + ' giây';
@@ -13,7 +13,13 @@ function range(label, min, max, step, value, onInput, show = v => v) {
 }
 function toggle(label, on, onChange) { const c = el('input', {type: 'checkbox', checked: on}); c.onchange = () => onChange(c.checked); return el('label', {className: 'tog'}, c, label); }
 const card = (title, ...kids) => el('section', {className: 'card'}, title ? el('h3', {textContent: title}) : null, ...kids);
-const intensityName = v => v < 12 ? 'Mộc mạc' : v < 35 ? 'Nhẹ nhàng' : v < 60 ? 'Vừa' : v < 85 ? 'Sôi động' : 'Dày đặc';
+/* Nhịp dựng (PACES trong engine.js) thay cho thanh cường độ của bản gốc: ba nhịp đo từ video thật của Lotus. */
+const paceChips = (cur, onPick) => chips(Object.entries(PACES).map(([k, p]) => [k, p.name]), cur, onPick, 'Nhịp dựng');
+function dayField(o) {
+  const inp = el('input', {type: 'text', inputMode: 'numeric', className: 'txt', value: o.dayNo || '', maxLength: 3, placeholder: 'vd 27', style: 'max-width:120px'});
+  inp.oninput = () => { o.dayNo = inp.value.replace(/\D/g, '').slice(0, 3); inp.value = o.dayNo; keep('lotus_dayno', o.dayNo); };
+  return el('div', {className: 'field'}, el('label', {textContent: 'Loạt "N / 365": số thứ tự video (để trống nếu không làm loạt)'}), inp, el('p', {className: 'sub', textContent: 'Có số thì video in dòng "THANK YOU FOR YOUR TRUST…" và "N / 365" như loạt 365 ngày của xưởng.'}));
+}
 
 function waField() {
   const input = el('input', {type: 'tel', className: 'txt', value: BRAND.number, maxLength: 24, placeholder: 'vd +84 912 345 678'});
@@ -31,7 +37,7 @@ function waField() {
 /* ---------- product line, account line, watermark (remembered in this browser) ---------- */
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const kept = (k, d = '') => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
-Object.assign(VS.opts, {hair: kept('lotus_hair'), inches: kept('lotus_inches'), account: kept('lotus_account'), watermark: kept('lotus_wm', '1') !== '0'});
+Object.assign(VS.opts, {hair: kept('lotus_hair'), inches: kept('lotus_inches'), account: kept('lotus_account'), watermark: kept('lotus_wm', '1') !== '0', dayNo: kept('lotus_dayno')});
 const HAIR_OPTS = {'': 'Không ghi dòng sản phẩm', ...Object.fromEntries(Object.entries(HAIR).map(([k, h]) => [k, h.name]))};
 /** Fields for hair style, length, account name and watermark. onChange(o) runs after each change. */
 function hairFields(o, onChange) {
@@ -148,9 +154,9 @@ function setup() {
     card('1. Clip / ảnh của bạn (tối đa 12)', el('div', {className: 'field'}, input), aiBox(msg), msg, ...list),
     card('2. Tùy chọn',
       el('div', {className: 'field'}, el('label', {textContent: 'Số bản muốn tạo'}), chips([1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), o.count, v => { o.count = v; setup(); }, 'Số bản')),
-      range('Cường độ', 0, 100, 1, o.intensity, v => { o.intensity = v; }, v => v + ' · ' + intensityName(v)),
-      el('p', {className: 'sub', textContent: 'Kéo trái: cảnh dài, cắt thẳng, gần như không hiệu ứng. Kéo phải: nhiều nhát cắt, chuyển cảnh, chữ động, hiệu ứng.'}),
-      el('div', {className: 'bar'}, toggle('Có intro (logo mở đầu)', o.intro, v => { o.intro = v; }), toggle('Có outro (WhatsApp cuối video)', o.outro, v => { o.outro = v; }), toggle('Giữ tiếng gốc', o.audio, v => { o.audio = v; }))),
+      el('div', {className: 'field'}, el('label', {textContent: 'Nhịp dựng (đo từ video thật của Lotus)'}), paceChips(o.pace, v => { o.pace = v; setup(); }), el('p', {className: 'sub', textContent: PACES[o.pace].hint})),
+      el('div', {className: 'bar'}, toggle('Ô hồng câu hỏi mở đầu', o.hook, v => { o.hook = v; }), toggle('Có intro (logo trên cảnh đầu)', o.intro, v => { o.intro = v; }), toggle('Có outro (thẻ kem + WhatsApp)', o.outro, v => { o.outro = v; }), toggle('Giữ tiếng gốc', o.audio, v => { o.audio = v; })),
+      dayField(o)),
     card('3. Dòng sản phẩm & tài khoản', hairFields(o, () => {})),
     el('div', {className: 'bar'}, go));
 }
@@ -423,7 +429,7 @@ function edit() {
         el('div', {className: 'grid2'},
           el('div', {className: 'field'}, el('label', {textContent: 'Chuyển động khung'}), select(MOVES, seg.move, v => { seg.move = v; if (v !== 'still' && !seg.amt) seg.amt = .1; update(false); }, 'Chuyển động')),
           el('div', {className: 'field'}, el('label', {textContent: 'Hiệu ứng đoạn'}), select(SEG_FX, seg.fx || 'none', v => { seg.fx = v; update(false); }, 'Hiệu ứng đoạn')),
-          el('div', {className: 'field'}, el('label', {textContent: 'Chuyển cảnh vào đoạn này'}), i ? select(TRANS, seg.trans, v => { seg.trans = v; seg.tDur = v === 'cut' ? 0 : ['flash', 'whip', 'glitch'].includes(v) ? .25 : .5; update(false); }, 'Chuyển cảnh') : el('span', {className: 'sub', textContent: 'Đoạn đầu, không có'})),
+          el('div', {className: 'field'}, el('label', {textContent: 'Chuyển cảnh vào đoạn này'}), i ? select(TRANS, seg.trans, v => { seg.trans = v; seg.tDur = v === 'cut' ? 0 : .5; update(false); }, 'Chuyển cảnh') : el('span', {className: 'sub', textContent: 'Đoạn đầu, không có'})),
           el('div', {className: 'field'}, el('label', {textContent: 'Tốc độ'}), select({'1': 'Bình thường', '0.5': 'Chậm 0,5x' + (clip.fps < 50 ? ' (clip 30 hình/giây, hơi giật)' : '')}, String(seg.speed), v => { seg.speed = +v; seg.len = Math.min(seg.len, (clip.duration - seg.start) / seg.speed); update(); }, 'Tốc độ'))),
         el('div', {className: 'field'}, el('label', {textContent: 'Khung hình'}), chips([['contain', 'Vừa khung (thấy trọn)'], ['cover', 'Lấp đầy (cắt mép)']], seg.fit || 'cover', v => { seg.fit = v; update(); }, 'Khung hình')),
         seg.move !== 'still' ? range('Mức chuyển động', 2, 25, 1, Math.round((seg.amt || .1) * 100), v => { seg.amt = v / 100; update(false); }, v => v + '%') : null,
@@ -438,7 +444,7 @@ function edit() {
           el('div', {className: 'field'}, el('label', {textContent: 'Kiểu chữ'}), select(TEXT_STYLES, tx.style, v => { tx.style = v; update(false); }, 'Kiểu chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Hiệu ứng chữ'}), select(TEXT_ANIMS, tx.anim, v => { tx.anim = v; update(false); P.seek(L.bodyStart + tx.start); P.play(); }, 'Hiệu ứng chữ')),
           el('div', {className: 'field'}, el('label', {textContent: 'Vị trí'}), select(TEXT_POS, tx.pos, v => { tx.pos = v; delete tx.y; update(false); }, 'Vị trí')),
-          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Hồng Lotus', orange: 'Vàng kem', red: 'Hồng đậm', dark: 'Navy'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
+          el('div', {className: 'field'}, el('label', {textContent: 'Màu nhấn'}), select({brand: 'Hồng Lotus', white: 'Trắng', orange: 'Vàng kem', red: 'Hồng đậm', dark: 'Navy'}, tx.color, v => { tx.color = v; update(false); }, 'Màu nhấn'))),
         range('Hiện từ', 0, Math.max(.1, body).toFixed(1), .1, Math.min(tx.start, body).toFixed(1), v => { tx.start = Math.min(v, tx.end - .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Đến', .5, Math.max(.6, body).toFixed(1), .1, Math.min(tx.end, body).toFixed(1), v => { tx.end = Math.max(v, tx.start + .5); update(false); }, v => v.toFixed(1) + ' s'),
         range('Cỡ chữ', 60, 140, 1, Math.round((tx.size || 1) * 100), v => { tx.size = v / 100; update(false); }, v => v + '%'),
@@ -449,16 +455,15 @@ function edit() {
   };
 
   const overall = () => card('Tổng thể',
-    range('Cường độ', 0, 100, 1, e.intensity, v => { e.intensity = v; }, v => v + ' · ' + intensityName(v)),
-    el('div', {className: 'bar'}, el('button', {type: 'button', className: 'btn line', textContent: '🎲 Dựng lại theo cường độ này (giữ chữ)', onclick: () => {
-      const fresh = generate(newSeed(), VS.clips, {...VS.opts, intensity: e.intensity, intro: !!e.intro, outro: !!e.outro, audio: e.audio});
+    el('div', {className: 'field'}, el('label', {textContent: 'Nhịp dựng'}), paceChips(e.pace, v => { e.pace = v; paint(); }), el('p', {className: 'sub', textContent: (PACES[e.pace] || PACES.mid).hint})),
+    el('div', {className: 'bar'}, el('button', {type: 'button', className: 'btn line', textContent: '🎲 Dựng lại theo nhịp này (giữ chữ)', onclick: () => {
+      const fresh = generate(newSeed(), VS.clips, {...VS.opts, pace: e.pace, dayNo: e.dayNo, intro: !!e.intro, outro: !!e.outro, audio: e.audio});
       Object.assign(e, {...fresh, texts: e.texts, intro: e.intro && fresh.intro ? {...fresh.intro, style: e.intro.style} : fresh.intro, outro: e.outro && fresh.outro ? {...fresh.outro, style: e.outro.style} : fresh.outro}); VS.sel = null; update();
     }})),
-    el('div', {className: 'bar'}, toggle('Intro', !!e.intro, v => { e.intro = v ? {style: 'dark', dur: 1.4} : null; VS.sel = null; update(); }), toggle('Outro', !!e.outro, v => { e.outro = v ? {style: 'cta', dur: 2.6} : null; VS.sel = null; update(); }), toggle('Giữ tiếng gốc', e.audio, v => { e.audio = v; update(false); })),
+    el('div', {className: 'bar'}, toggle('Intro', !!e.intro, v => { e.intro = v ? {style: 'logo', dur: 1.8} : null; VS.sel = null; update(); }), toggle('Outro', !!e.outro, v => { e.outro = v ? {style: 'card', dur: 2.8} : null; VS.sel = null; update(); }), toggle('Giữ tiếng gốc', e.audio, v => { e.audio = v; update(false); })),
     el('div', {className: 'grid2'},
       el('div', {className: 'field'}, el('label', {textContent: 'Tông màu'}), select(LOOKS, e.look, v => { e.look = v; if (v !== 'none' && !e.lookAmt) e.lookAmt = .5; update(); }, 'Tông màu')),
-      e.look !== 'none' ? range('Độ đậm màu', 0, 100, 1, Math.round(e.lookAmt * 100), v => { e.lookAmt = v / 100; update(false); }) : el('div')),
-    el('div', {className: 'bar'}, ...Object.entries(FX_NAMES).map(([k, t]) => toggle(t, !!e.fx[k], v => { e.fx[k] = v; update(false); }))));
+      e.look !== 'none' ? range('Độ đậm màu', 0, 100, 1, Math.round(e.lookAmt * 100), v => { e.lookAmt = v / 100; update(false); }) : el('div')));
 
   const exporter = () => {
     const out = el('div'), go = el('button', {type: 'button', className: 'btn', textContent: '⬇ Xuất MP4'}), stop = el('button', {type: 'button', className: 'btn line', textContent: 'Hủy', hidden: true});

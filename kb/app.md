@@ -177,7 +177,21 @@ id: video-trang
 tags: video
 aliases: video; tao video; reels; tiktok; mp4
 action: help:video
-Bấm "🎬 Tạo video" ở góc trên bên phải. Chọn ảnh, chọn kiểu (kéo thanh: ít hay nhiều hiệu ứng), chỉnh từng cảnh, chữ, intro, outro trên thanh thời gian. Xuất MP4 1080×1920, 30 hình/giây, đúng chuẩn Reels và TikTok; giữ trang mở trong lúc xuất. Có thể lưu thẳng thành dự án CapCut (Chrome hoặc Edge).
+Bấm "🎬 Tạo video" ở góc trên bên phải. Đưa clip hoặc ảnh lên, chọn nhịp dựng (Thong thả / Nhịp vừa / Nhanh), app dựng sẵn nhiều bản đúng kiểu video Lotus: logo hồng giữa đầu khung, cắt thẳng là chính, chữ serif hồng hoặc ô hồng chữ trắng, outro thẻ kem có WhatsApp. Chỉnh từng cảnh, chữ, intro, outro trên thanh thời gian. Xuất MP4 1080×1920, 30 hình/giây, đúng chuẩn Reels và TikTok; giữ trang mở trong lúc xuất. Có thể lưu thẳng thành dự án CapCut (Chrome hoặc Edge).
+---
+### Ba nhịp dựng video, đo từ video thật của Lotus
+id: video-nhip
+tags: video
+aliases: nhip dung; thong tha; nhip vua; nhip nhanh; video kieu lotus; dung giong video xuong; cuong do; het cuong do; video khong giong ke
+action: help:video
+Tôi học 34 video thành phẩm của xưởng (31/12/2026) rồi rút ra ba nhịp: Thong thả = 1–4 cảnh dài 6–20 s (kiểu "một ngày ở xưởng"); Nhịp vừa = 6–12 cảnh khoảng 2 s, cắt thẳng là chính, thỉnh thoảng mờ chồng (nhịp hay gặp nhất, là mặc định); Nhanh = cảnh mở 3–5 s rồi cắt dồn 0,4–0,9 s. Không còn thanh "cường độ" và không còn hiệu ứng kiểu cũ (glitch, lia nhanh, chớp sáng, sọc, vệt sáng, hạt phim): video Lotus chỉ cắt thẳng, mờ chồng, sáng kem rồi hiện, màu giữ gốc hoặc nâng nhẹ. Bộ đoán loại clip cũng học lại trên cảnh của xưởng (đứng yên / cận tay nghề / máy chuyển động), vẫn là gợi ý, bạn kiểm tra lại.
+---
+### Chữ và outro trong video Lotus
+id: video-chu-outro
+tags: video, chữ
+aliases: chu trong video; caption video; o hong; cau hoi dau video; hook; loat 365; n / 365; thank you for your trust; outro video; the kem
+action: help:video
+Chữ theo đúng video xưởng: caption serif hồng viền trắng ("hand-smocking therapy" + dòng nhỏ tên tài khoản hoặc "by Lotus Smock Factory"), ô hồng chữ trắng in hoa cho câu hỏi mở đầu (bật/tắt "Ô hồng câu hỏi mở đầu"), tiêu đề dòng sản phẩm, chữ trắng bóng navy. Làm loạt 365 ngày thì gõ số thứ tự vào ô "N / 365": video in "THANK YOU FOR YOUR TRUST AND PARTNERSHIP THROUGHOUT (năm)!" và "N / 365". Outro là thẻ kem 2,8 s: logo, "Wholesale Smocked Clothing Factory, High Quality Hand Smocked Dresses", "DM NOW FOR YOUR FIRST ORDER", WhatsApp của bạn và tên tài khoản; ba kiểu: thẻ kem, cảnh cuối + thẻ, thẻ mờ trên cảnh cuối. Không in khuyến mãi hay phần trăm nào. Intro (tắt mặc định) là logo trên cảnh đầu phủ kem mờ, không còn nền tối.
 ---
 ### Hai nick: US và UK/EU
 id: workflow-hai-nick

@@ -14,22 +14,16 @@
    downloads any that are not on the machine yet. */
 
 /* Our names → CapCut library items seen in real drafts. Where CapCut has no close match, the item is left out. */
-const CC_TRANS = {
-  fade: ['Mix', '6724845717472416269'], dip: ['Black Fade', '6724239388189921806'], wipe: ['Glitter Swipe', '7612026416875441415'],
-  push: ['Pull Out', '6724226338418332167'], slide: ['Wash Right', '6858191483573375495'], iris: ['Spread Morph', '7548325465702845749'],
-  zoom: ['Pull in', '6724226861666144779'], blinds: ['Shutter', '6885172292339372546'], whip: ['Pull In II', '7291211157254181377'],
-  flash: ['Blanch', '6952697453275517442'], spin: ['Zoom Burn', '7497676149984628029'], glitch: ['Strobe', '7131930101599441410'],
-};
-const CC_FX = {punch: ['Throb', '7052996558211518977'], flashIn: ['White Flash', '6706773500792672781'], shake: ['Rebound Swing', '7174685191602967041']};
+/* Bản Lotus chỉ còn cắt thẳng, mờ chồng (Mix) và sáng kem rồi hiện (CapCut không có fade trắng tương đương → để cắt thẳng). */
+const CC_TRANS = {fade: ['Mix', '6724845717472416269']};
+const CC_FX = {};
 const CC_FILTER = {
-  warm: ['Golden Autumn', '7291939256451207681'], golden: ['Golden Autumn', '7291939256451207681'], clean: ['Crystal Clear', '7234420486745100801'],
-  bright: ['Crystal Clear', '7234420486745100801'], contrast: ['Oppenheimer', '7257829716885770754'], soft: ['Clear Transparency', '7146486658211254786'],
-  faded: ['Film', '6706773528319906308'], cinema: ['Sea Blue', '7389156616957858320'], teal: ['Sea Blue', '7389156616957858320'], mono: ['Oppenheimer', '7257829716885770754'],
+  clean: ['Crystal Clear', '7234420486745100801'], bright: ['Crystal Clear', '7234420486745100801'],
+  soft: ['Clear Transparency', '7146486658211254786'], lotus: ['Clear Transparency', '7146486658211254786'],
 };
 const CC_TEXT_IN = {
-  fade: ['Fade In', '6724916044072227332', 500000], rise: ['Showing Up', '7149113228788765186', 500000], slide: ['Bounce Left', '7314651687149376001', 500000],
-  pop: ['Pop Up', '7209405021744534018', 500000], bounce: ['Bounce In', '6887766069587481090', 500000], type: ['Typewriter', '7210980292243231233', 800000],
-  words: ['Type 1', '6724920249654710791', 900000], wipe: ['Trail', '7231492571321602562', 500000], spread: ['Squeeze', '6779879712261935619', 500000],
+  fade: ['Fade In', '6724916044072227332', 500000], rise: ['Showing Up', '7149113228788765186', 500000],
+  type: ['Typewriter', '7210980292243231233', 800000], words: ['Type 1', '6724920249654710791', 900000],
 };
 const CC_TEXT_OUT = ['Fade Out', '6724919382104871427', 300000];
 
@@ -210,15 +204,16 @@ function buildCapcutDraft(edl, media, opts) {
   };
   /* studio body time → CapCut body time (CapCut keeps scenes end to end, the studio overlaps them by the transition) */
   const studioBody = edl.body.reduce((p, s, i) => p + s.len - (i ? s.tDur : 0), 0), ccBody = (bodyEnd - bodyStart) / 1e6, scaleT = studioBody > 0 ? ccBody / studioBody : 1;
-  const ACC = {brand: '#D3215C', orange: '#F0C485', dark: '#011E46', red: '#A8123F'};   // phải trùng PALETTE trong engine.js (file này chạy cả ngoài trang, không đọc PALETTE)
+  const ACC = {brand: '#D3215C', orange: '#F0C485', dark: '#011E46', red: '#A8123F', white: '#FFFFFF'};   // phải trùng PALETTE trong engine.js (file này chạy cả ngoài trang, không đọc PALETTE)
   edl.texts.forEach(tx => {
     if (!tx.text) return;
     const st = bodyStart + US(tx.start * scaleT), en = Math.min(bodyEnd, bodyStart + US(tx.end * scaleT)); if (en - st < 200000) return;
-    const px = ({stack: 118, pill: 64, tag: 64, title: 96, account: 50, desc: 50, watermark: 46}[tx.style] || 84) * (tx.size || 1), acc = ACC[tx.color] || ACC.brand, plate = acc === ACC.dark ? ACC.brand : acc;
-    const look = {plain: {stroke: '#011E46', shadow: true}, outline: {stroke: '#011E46'}, stack: {stroke: '#011E46'}, box: {stroke: '#011E46'}, duo: {stroke: '#011E46'},
-      title: {stroke: '#011E46', shadow: true, color: '#F3DDA8'}, account: {stroke: '#011E46'}, desc: {shadow: true}, watermark: {alpha: .32},
-      bar: {bg: '#011E46', bgAlpha: .72}, band: {bg: plate}, pill: {bg: plate, round: .5}, marker: {bg: plate}, tag: {bg: '#011E46', bgAlpha: .78, left: true}}[tx.style] || {stroke: '#011E46'};
-    const id = textMaterial(tx.text, px, look.color || '#FFFFFF', look);
+    /* kiểu chữ Lotus (TEXT_PX / drawText trong engine.js): serif màu nhấn viền trắng, ô hồng chữ trắng in hoa, chữ trắng bóng navy */
+    const px = ({caption: 64, plate: 54, title: 92, account: 44, small: 34, plain: 58, desc: 46, watermark: 40}[tx.style] || 58) * (tx.size || 1), acc = ACC[tx.color] || ACC.brand, plate = acc === '#FFFFFF' ? ACC.brand : acc;
+    const look = {caption: {stroke: '#FFFFFF', color: acc}, title: {stroke: '#FFFFFF', shadow: true, color: acc}, account: {stroke: '#FFFFFF', color: acc}, watermark: {alpha: .32, color: acc},
+      plate: {bg: plate, color: '#FFFFFF'}, small: {stroke: '#011E46', shadow: true}, plain: {stroke: '#011E46', shadow: true}, desc: {shadow: true}}[tx.style] || {stroke: '#011E46', shadow: true};
+    const text = tx.style === 'plate' || tx.style === 'small' ? String(tx.text).toUpperCase() : tx.text;
+    const id = textMaterial(text, px, look.color || '#FFFFFF', look);
     const y = tx.y != null ? -(tx.y * H - H / 2) / (H / 2) : tx.pos === 'high' ? .52 : tx.pos === 'mid' ? 0 : -.44, x = look.left ? -.45 : 0;
     place(textSeg(id, st, en - st, x, y, textAnim(tx.anim, en - st)));
   });

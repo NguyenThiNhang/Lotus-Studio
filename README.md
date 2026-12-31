@@ -136,24 +136,25 @@ Link: `<link GitHub Pages>/video/` (nút **🎬 Tạo video** trên trang ảnh)
 Gốc từ video studio Vietlink (repo `viethoang223/Vietlink-Hair-App-Studio`, hướng dẫn `NHAN-BAN-VIDEO-CHO-BRAND-KHAC.md`), đã đổi sang Lotus Smock Factory:
 
 - **Ảnh cũng dùng được (09/12/2026):** JPG, PNG, WebP, GIF, BMP, AVIF và HEIC/HEIF của iPhone (HEIC trên Chrome/Edge PC được đổi sang JPG ngay trên máy bằng heic2any). Mỗi ảnh thành một cảnh 6 giây (`photoToClip` trong `media.js`), app tự zoom/lia và chuyển cảnh như clip; mặc định loại "Ma-nơ-canh, bày phẳng". Tối đa 12 clip/ảnh mỗi lần.
-- **Quy trình:** đưa 1–12 clip hoặc ảnh lên, app dựng 1–6 bản theo cường độ. Chọn một bản, chỉnh trên dòng thời gian (chữ, chuyển cảnh, hiệu ứng), rồi xuất MP4 1080×1920 hoặc 🎬 mở trong CapCut. Video xử lý ngay trên máy, không gửi đi đâu.
+- **Dựng theo video thật của Lotus (31/12/2026):** engine viết lại từ 34 video thành phẩm của xưởng (zip "[LS] Tổng hợp video final", 1080×1920, 11–86 s, trung vị 27 s; phân tích bằng ffmpeg: nhịp cắt, độ dài cảnh, chuyển động, màu). Không còn thanh cường độ và không còn hiệu ứng kiểu bản gốc (glitch, whip, flash, spin, sọc, vệt sáng, hạt phim, intro nền tối). Thay bằng ba **nhịp dựng** (`PACES` trong `engine.js`): Thong thả 1–4 cảnh dài 6–20 s · Nhịp vừa 6–12 cảnh ~2 s (mặc định) · Nhanh cảnh mở 3–5 s rồi cắt 0,4–0,9 s. Chuyển cảnh chỉ cắt thẳng / mờ chồng / sáng kem; màu giữ gốc hoặc nâng nhẹ (Mềm, Trong trẻo, Sáng sạch, Hồng kem Lotus). Chữ: caption serif hồng viền trắng, ô hồng chữ trắng in hoa (câu hỏi mở đầu, `HOOKS`), chữ nhỏ in hoa cho loạt "N / 365", tiêu đề dòng sản phẩm. Outro thẻ kem 2,8 s (logo, hai dòng giới thiệu, "DM NOW FOR YOUR FIRST ORDER", WhatsApp, tài khoản), ba kiểu. Bộ đoán loại clip (`CENTROIDS`) học lại bằng k-means trên 169 cảnh Lotus. Test: `tests/video_lotus.test.mjs`.
+- **Quy trình:** đưa 1–12 clip hoặc ảnh lên, chọn nhịp dựng, app dựng 1–6 bản. Chọn một bản, chỉnh trên dòng thời gian (chữ, chuyển cảnh), rồi xuất MP4 1080×1920 hoặc 🎬 mở trong CapCut. Video xử lý ngay trên máy, không gửi đi đâu.
 - **Xuất nhiều bản một lượt:** ở bước *Chọn bản ưng nhất*, tick **☐ Chọn xuất** dưới các bản muốn lấy rồi bấm **⬇ Xuất N bản đã chọn**. App xuất lần lượt (có % từng bản, bấm Hủy được) và tự tải từng file `Lotus_banN_….mp4`. Trình duyệt hỏi *tải nhiều tệp* thì bấm Cho phép, hoặc bấm từng nút ⬇ hiện bên dưới. Bản nào lỗi thì app báo, các bản khác vẫn xuất.
 - **Ảnh không bị cắt sát:** ảnh đưa lên mặc định **Vừa khung (thấy trọn)**: thấy đủ sản phẩm, chỗ trống trên/dưới là chính ảnh đó làm mờ. Chuyển động của ảnh chỉ nhẹ (zoom/lia ≤ 5%, không giật zoom, không rung). Muốn ảnh phủ kín màn hình thì chọn đoạn trên dòng thời gian → **Khung hình: Lấp đầy (cắt mép)**; clip quay dọc cũng đổi được qua lại. Mở trong CapCut cũng giữ đúng kiểu khung (CapCut hiện viền đen thay cho nền mờ; muốn nền mờ thì chọn Canvas → Blur trong CapCut).
-- **Loại clip:** Bé xoay váy, mặc thử · Cận đường smock, thêu · Ma-nơ-canh, bày phẳng · Xưởng may, QC. App chỉ đoán theo chuyển động: AI nhận loại của bản gốc học trên clip tóc nên đã tắt. Luôn kiểm tra lại loại clip.
+- **Loại clip:** Bày phẳng, ma-nơ-canh (gần như đứng yên) · Cận tay nghề: smock, thêu, may · Máy chuyển động: bé mặc thử, lia qua xưởng · Xưởng may, QC, đóng gói. App đoán theo chuyển động với tâm cụm đo trên cảnh Lotus; chỉ là gợi ý, luôn kiểm tra lại.
 - **Dòng sản phẩm:** Bishop, Đầm smock, Bubble/Skirted bubble, Sets/Sibling sets, Babygrow, Pyjamas, Thiết kế riêng.
   - Tiêu đề, mô tả và caption gợi ý đi theo dòng sản phẩm đã chọn.
   - Caption có MOQ 20/mẫu, mock-up 2D miễn phí, 45–60 ngày và hashtag Lotus.
   - Ô *ghi thêm* để điền mã mẫu hoặc size.
 - **Nhận diện:**
-  - Logo trắng ở giữa trên, màu navy `#011E46` / hồng `#D3215C` / vàng `#F0C485`, chữ Alice + Jost.
+  - Logo hồng ở giữa trên (như video thật), màu navy `#011E46` / hồng `#D3215C` / vàng `#F0C485` / kem `#F7F1E6`, chữ Alice (serif) + Jost.
   - Dòng chữ có sẵn lấy từ BRAND.md.
-  - Intro có câu "HAND SMOCKED · EST 2010 · VIETNAM" dưới logo, outro dẫn tới lotussmock.com và WhatsApp.
+  - Intro (tắt mặc định) là logo trên cảnh đầu phủ kem mờ với câu "HAND SMOCKED · EST 2010 · VIETNAM"; outro là thẻ kem với WhatsApp và tên tài khoản.
 - **Số WhatsApp:** mỗi người tự nhập, dùng chung với trang ảnh. Để trống thì video không in số.
 - **Tách khỏi app Vietlink:**
   - Khóa lưu riêng (`lotus_*`, `lotus-studio-video`).
   - Dự án CapCut có tiền tố riêng `Lotus Studio `: nút 🔧 Tự sửa chỉ đụng tới dự án có tiền tố này.
 
-Sửa: `video/src/*` (engine.js chứa nội dung brand), logo trắng ở `assets/video/`, font lấy từ `assets/fonts/` (Alice, Jost), rồi chạy `py build.py`. Lệnh này ghép thành `video/index.html`.
+Sửa: `video/src/*` (engine.js chứa nội dung brand), logo hồng `assets/logo-lotus-pink.png`, font lấy từ `assets/fonts/` (Alice, Jost), rồi chạy `py build.py`. Lệnh này ghép thành `video/index.html`.
 
 ## Quy tắc
 
