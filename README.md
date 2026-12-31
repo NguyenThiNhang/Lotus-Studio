@@ -117,6 +117,10 @@ Bấm **⌨ Phím tắt** trong trình chỉnh (hoặc F1, `?`) để xem bảng
 
 Đang gõ trong ô chữ thì Ctrl+Z/X/C/V là của ô chữ.
 
+### Sale mới dùng Lotus Bot với Canva: mời vào nhóm trước
+
+Ứng dụng "Lotus Bot" trong Canva đang ở trạng thái nháp (chưa gửi Canva duyệt). Canva chỉ cho tài khoản **cùng nhóm Canva với tài khoản đã tạo ứng dụng** bấm "Cho phép"; tài khoản ngoài nhóm thấy "ID ứng dụng khách không hợp lệ" ngay khi bấm "Đăng nhập Canva". Người giữ tài khoản đó mở Canva → Settings → People → Invite, mời email Canva của sale; sale nhận lời mời rồi đăng nhập lại trong app. Muốn bỏ bước mời thì phải gửi ứng dụng cho Canva duyệt công khai (cần trang chính sách riêng tư, chờ vài ngày).
+
 ## Tạo video (`/video/`)
 
 Link: `<link GitHub Pages>/video/` (nút **🎬 Tạo video** trên trang ảnh). Mở bằng Chrome hoặc Edge bản mới, cần link https (mở file trực tiếp sẽ không chạy).

@@ -71,6 +71,8 @@ test('kbRuntimeDocs sinh ≥100 mục từ dữ liệu app; cộng kb.json ≥30
   // quy tắc tài khoản: thiết kế của ai thì người đó đăng nhập; file mới của chính mình → dán link là xong, link edit của người khác không đủ
   assert.equal(g2.kbSearch(idx, 'tao file moi roi dan link')[0].doc.id, 'canva-quy-tac-tai-khoan');
   assert.equal(g2.kbSearch(idx, 'link edit cua nguoi khac')[0].doc.id, 'canva-quy-tac-tai-khoan');
+  assert.equal(g2.kbSearch(idx, 'id ung dung khach khong hop le')[0].doc.id, 'canva-id-ung-dung');
+  assert.equal(g2.kbSearch(idx, 'may khac khong vao duoc')[0].doc.id, 'canva-id-ung-dung');
   // kết quả chạy thử thật 31/12/2026: đăng nhập + điền vào file trắng đã kiểm, hỏi "đã test chưa" ra đúng mục
   assert.equal(g2.kbSearch(idx, 'da test chua')[0].doc.id, 'canva-da-thu-that');
   assert.equal(g2.kbSearch(idx, 'popup bi chan')[0].doc.id, 'canva-da-thu-that');

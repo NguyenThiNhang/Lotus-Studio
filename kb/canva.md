@@ -63,6 +63,13 @@ aliases: tao file moi roi dan link; file moi; thiet ke moi; link edit cua nguoi 
 action: help:canva-login
 Quyền của tôi đi theo tài khoản Canva bạn đã đăng nhập trong app, không đi theo link. Bạn tạo file mới trong tài khoản đó rồi dán link: tôi điền ngay, không cần đăng nhập lại. Link "ai có link cũng sửa được" của người khác không đủ: Canva chỉ nhận mã thiết kế, bỏ qua mã bí mật trong link, nên thiết kế của ai thì người đó đăng nhập rồi dán link. File được mời bằng email hay cùng team Canva thì tôi vào được. Hết 30 ngày hoặc đổi máy, bấm "Đăng nhập Canva" lại.
 ---
+### Lỗi "ID ứng dụng khách không hợp lệ" trên trang Canva
+id: canva-id-ung-dung
+tags: canva, đăng nhập, lỗi
+aliases: id ung dung khach khong hop le; invalid client id; may khac khong vao duoc; may khac bi chan; khong cung nhom; moi vao nhom canva; them vao team canva; chua duoc moi; nhom canva cua xuong
+action: help:canva-login
+Trang Canva hiện "ID ứng dụng khách không hợp lệ" (Invalid client ID) ngay khi bấm nút đăng nhập: không phải lỗi máy hay link. Ứng dụng Lotus Bot trong Canva còn ở trạng thái nháp, nên Canva chỉ cho tài khoản **cùng nhóm (team) Canva với tài khoản đã tạo ứng dụng** bấm "Cho phép"; tài khoản ngoài nhóm bị chặn bằng câu này. Cách sửa: người giữ tài khoản tạo ứng dụng mở Canva → Cài đặt (Settings) → Mọi người (People) → Mời thành viên, gửi lời mời tới email Canva của bạn; bạn nhận lời mời rồi quay lại app bấm nút đó lần nữa. Nhóm Canva miễn phí vẫn mời được. Vào nhóm không làm mất thiết kế riêng, và quy tắc cũ vẫn giữ: thiết kế của ai thì người đó mở cửa cho tôi.
+---
 ### Link Canva hợp lệ trông thế nào
 id: canva-link-hop-le
 tags: canva, điền
@@ -158,7 +165,7 @@ id: canva-da-thu-that
 tags: canva, điền, đăng nhập
 aliases: da test chua; da thu chua; co chay duoc khong; ket qua test; thu that; chay thu; popup bi chan; cua so dang nhap bi chan; hoat dong chua
 action: help:canva-fill
-Rồi, ngày 31/12/2026, trên bản đang chạy. Đã kiểm: đăng nhập Canva từ app (kể cả khi trình duyệt chặn cửa sổ bật lên, bấm link "Mở trang đăng nhập Canva" rồi quay lại là app tự nhận), điền mẫu vào một file trắng 2 trang: tôi điền vào trang trống đầu tiên, các trang trống còn lại giữ nguyên, trả link mở thẳng Canva. Cũng đã kiểm quy tắc tài khoản: tài khoản khác (dù có quyền xem) không mở được file của bạn, nên thiết kế của ai thì người đó đăng nhập. Hai điều chưa kiểm: trang nhập từ mẫu có đúng cỡ 1080×1350 không (Canva gắn nhãn "Multi-design", mở Canva xem trang 1 rồi chỉnh cỡ nếu lệch) và tài khoản sale lần đầu bấm Allow có được không.
+Rồi, ngày 31/12/2026, trên bản đang chạy. Đã kiểm: đăng nhập Canva từ app (kể cả khi trình duyệt chặn cửa sổ bật lên, bấm link "Mở trang đăng nhập Canva" rồi quay lại là app tự nhận), điền mẫu vào một file trắng 2 trang: tôi điền vào trang trống đầu tiên, các trang trống còn lại giữ nguyên, trả link mở thẳng Canva. Cũng đã kiểm quy tắc tài khoản: tài khoản khác (dù có quyền xem) không mở được file của bạn, nên thiết kế của ai thì người đó đăng nhập. Một điều chưa kiểm: trang nhập từ mẫu có đúng cỡ 1080×1350 không (Canva gắn nhãn "Multi-design", mở Canva xem trang 1 rồi chỉnh cỡ nếu lệch). Đã rõ thêm (31/12/2026, thử từ máy khác): tài khoản chưa được mời vào nhóm Canva của xưởng bị Canva báo "ID ứng dụng khách không hợp lệ"; mời vào nhóm là xong.
 ---
 ### Sau khi điền xong thì làm gì
 id: fill-sau-do
