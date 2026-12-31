@@ -2,6 +2,8 @@
 
 usage: py tools/build_tpl.py <canva_root> <out_dir>
   -> <out_dir>/uk.json, <out_dir>/us.json (mang trang), <out_dir>/catalog.json (meta theo src)
+       py tools/build_tpl.py --refine <out_dir>
+  -> tinh lai meta.roles (refine_roles: 'logotext', dai WhatsApp -> decor) tren uk.json/us.json/catalog.json da co, khong can Canva
 Doc them tpl/catalog.overrides.json (neu co): {"logos": {"uk": [...], "us": [...]}, "series": {"uk:17": "Q&A", "uk:17-21": "Q&A"},
 "skip": {"us2:344": "ghi-chu"}, "roles": {"uk:44": {"3": "wa"}}}.
 """
@@ -184,6 +186,78 @@ def roles_for(page, logos, usage):
     return out
 
 
+# Tên xưởng / tagline in kèm logo (bỏ dấu, chữ thường, bỏ ký tự lạ). Ô logo gốc nhiều khi chỉ là crop hoa sen, chữ tên xưởng để riêng bên cạnh;
+# app thay bằng file logo đầy đủ (đã có chữ) nên chữ riêng đó phải ẩn đi → role 'logotext'.
+LOGO_WORDS = ('lotus smock factory', 'lotussmockfactory', 'est 2010', 'est2010', 'vietnam', 'hand smocked', 'handsmocked', 'smock factory')
+LOGO_NEAR = 40
+
+
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize('NFD', s or '').lower()
+    s = ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn')
+    return ' '.join(re.sub(r'[^a-z0-9 ]+', ' ', s).split())
+
+
+def is_logo_words(text):
+    """Chữ chỉ gồm tên xưởng/tagline (không phải câu dài có nhắc tới Lotus/Vietnam)."""
+    t = _norm(text)
+    if not t or len(t) > 40 or not any(w in t for w in LOGO_WORDS):
+        return False
+    rest = t
+    for w in LOGO_WORDS:
+        rest = rest.replace(w, ' ')
+    rest = re.sub(r'\b(est|since|hand|smocked|vietnam|lotus|smock|factory|2010)\b', ' ', rest)
+    return not re.sub(r'[^a-z]', '', rest)
+
+
+def _abs_boxes(page):
+    """[(key, el, x, y, w, h)] cho mọi phần tử và con trong group (toạ độ con đã tuyệt đối trong dữ liệu Canva)."""
+    out = []
+    for i, el in enumerate(page['els']):
+        if el['t'] == 'group':
+            for j, k in enumerate(el.get('kids', []) or []):
+                out.append(('%d.%d' % (i, j), k, k['x'], k['y'], k['w'], k['h']))
+        else:
+            out.append((str(i), el, el['x'], el['y'], el['w'], el['h']))
+    return out
+
+
+def _gap(a, b):
+    """Khoảng cách giữa hai hộp (0 nếu giao nhau)."""
+    dx = max(0, max(a[0], b[0]) - min(a[0] + a[2], b[0] + b[2]))
+    dy = max(0, max(a[1], b[1]) - min(a[1] + a[3], b[1] + b[3]))
+    return max(dx, dy)
+
+
+def _inside(inner, outer):
+    cx, cy = inner[0] + inner[2] / 2, inner[1] + inner[3] / 2
+    return outer[0] <= cx <= outer[0] + outer[2] and outer[1] <= cy <= outer[1] + outer[3]
+
+
+def refine_roles(page, roles):
+    """Sửa roles sau roles_for (chỉ dùng dữ liệu đã rút gọn, không cần Canva):
+    - ảnh 'logo' mà bên trong có chữ role 'wa' → 'decor' (đó là dải nền WhatsApp, không phải logo; đừng thay bằng logo);
+    - chữ tên xưởng/tagline giao ô 'logo' hoặc cách ô logo < LOGO_NEAR px → 'logotext'. Trả về dict mới."""
+    roles = dict(roles)
+    boxes = {k: (x, y, w, h) for k, el, x, y, w, h in _abs_boxes(page)}
+    els = {k: el for k, el, *_ in _abs_boxes(page)}
+    for k, r in list(roles.items()):
+        if r == 'logo' and any(roles.get(t) == 'wa' and _inside(boxes[t], boxes[k]) for t in boxes if t != k):
+            roles[k] = 'decor'
+    logos = [boxes[k] for k, r in roles.items() if r == 'logo']
+    for k, el in els.items():
+        if roles.get(k) == 'logotext':
+            del roles[k]   # tính lại từ đầu (chạy lại nhiều lần cho cùng kết quả)
+        if roles.get(k) in ('wa', 'price', 'logo', 'photo', 'decor'):
+            continue
+        if not el.get('runs') or el['t'] not in ('text', 'shape'):
+            continue
+        if is_logo_words(_text(el)) and any(_gap(boxes[k], lb) < LOGO_NEAR for lb in logos):
+            roles[k] = 'logotext'
+    return roles
+
+
 def _all_text(page):
     for el in page['els']:
         yield _text(el)
@@ -293,7 +367,7 @@ def main(src_root, out_dir):
                 page = prune_page(json.load(f), src)
             reason = skip_ov[src] if src in skip_ov else skip_reason(page, prev)
             prev = page
-            roles = roles_for(page, logos.get(market, set()), usage)
+            roles = refine_roles(page, roles_for(page, logos.get(market, set()), usage))
             roles.update(roles_ov.get(src, {}))
             meta = {'market': market, 'family': family_sig(page), 'title': title_of(page, roles), 'series': series.get(src, ''), 'roles': roles,
                     'n': len(page['els'])}
@@ -323,5 +397,39 @@ def main(src_root, out_dir):
     print('roles', collections.Counter(r for m in catalog.values() for r in m['roles'].values()))
 
 
+def refine_files(out_dir):
+    """Áp refine_roles lên tpl đã dựng (chỉ đổi meta.roles, giữ nguyên mọi thứ khác, kể cả định dạng file)."""
+    ov = load_overrides(out_dir)
+    roles_ov = ov.get('roles') or {}
+    changed = collections.Counter()
+    cat_fp = os.path.join(out_dir, 'catalog.json')
+    catalog = json.load(open(cat_fp, encoding='utf-8')) if os.path.exists(cat_fp) else {}
+    for market in ('uk', 'us'):
+        fp = os.path.join(out_dir, market + '.json')
+        with open(fp, encoding='utf-8') as f:
+            pages = json.load(f)
+        for page in pages:
+            old = page['meta']['roles']
+            new = refine_roles(page, old)
+            new.update(roles_ov.get(page['src'], {}))
+            for k in set(old) | set(new):
+                if old.get(k) != new.get(k):
+                    changed['%s->%s' % (old.get(k), new.get(k))] += 1
+            page['meta']['roles'] = new
+            if page['src'] in catalog:
+                catalog[page['src']]['roles'] = new
+        with open(fp, 'w', encoding='utf-8') as f:
+            json.dump(pages, f, ensure_ascii=False, separators=(',', ':'))
+        print(market, 'pages', len(pages))
+    if catalog:
+        with open(cat_fp, 'w', encoding='utf-8') as f:
+            json.dump(catalog, f, ensure_ascii=False, indent=0)
+    print('roles changed', dict(changed))
+    return changed
+
+
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == '--refine':
+        refine_files(sys.argv[2])
+    else:
+        main(sys.argv[1], sys.argv[2])

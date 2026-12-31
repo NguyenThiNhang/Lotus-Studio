@@ -45,3 +45,24 @@ test('review: mo tu file:// thi nhom mac dinh la Kham pha (kho Canva can fetch)'
   const g2 = loadSrc(['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'canva_ui.js'], ['PS', 'CANVA', 'EXPLORE'], {}, { location: { href: 'file:///C:/x/Lotus-Studio.html', protocol: 'file:', search: '' } });
   assert.equal(g2.PS.cat, g2.EXPLORE);
 });
+test('bien the: newCanvaSpec nhan variant, pageFor ap bien the len trang goc, renderSpec ve duoc, textFields theo trang da ap', () => {
+  const g2 = loadSrc(FILES, ['PS', 'TPL', 'newCanvaSpec', 'renderSpec', 'pageFor', 'findPage', 'tplVariants', 'variantCount', 'canvaPages', 'randomVariantId'], { 'lotus-studio:pref': '{"market":"uk"}' });
+  const P = JSON.parse(JSON.stringify(PAGE)); P.els[3].x = 100; P.els[3].w = 600;
+  g2.TPL.uk = [P];
+  const vs = g2.tplVariants(P); assert.ok(vs.length >= 2, 'trang mau co bien the: ' + vs.map(v => v.id).join());
+  const s = g2.newCanvaSpec('uk:17', 'mirror'); assert.equal(s.variant, 'mirror');
+  const pg = g2.pageFor(s); assert.notEqual(pg, g2.findPage('uk:17')); assert.equal(pg.els[3].x, 1080 - 100 - 600); assert.equal(pg.els[3].runs[0].s, 'Why choose us');
+  assert.equal(g2.pageFor(g2.newCanvaSpec('uk:17')), g2.findPage('uk:17'), 'khong co bien the → trang goc');
+  const c = g2.renderSpec(s, g2.PS.photos, { logos: { navy: { width: 1600, height: 730 } } }, .5, false); assert.equal(c.width, 540);
+  assert.equal(g2.variantCount(g2.canvaPages('uk', '', '')), vs.length);
+  const ids = new Set(['', ...vs.map(v => v.id)]); for (let i = 0; i < 20; i++) assert.ok(ids.has(g2.randomVariantId(P)), 'id ngau nhien thuoc danh sach');
+});
+test('variantCountAsync: dem theo cum, goi done(tong) va huy duoc', async () => {
+  const g2 = loadSrc(FILES, ['TPL', 'variantCountAsync', 'tplVariants'], { 'lotus-studio:pref': '{"market":"uk"}' });
+  const pages = Array.from({ length: 5 }, (_, i) => { const P = JSON.parse(JSON.stringify(PAGE)); P.src = 'uk:' + (20 + i); P.els[3].x = 100; P.els[3].w = 600; return P; });
+  const expect = pages.reduce((a, p) => a + g2.tplVariants(p).length, 0);
+  const total = await new Promise(ok => g2.variantCountAsync(pages, ok, 2));
+  assert.equal(total, expect); assert.ok(total > 0);
+  let called = false; const stop = g2.variantCountAsync(pages, () => { called = true; }, 1); stop();
+  await new Promise(r => setTimeout(r, 20)); assert.equal(called, false, 'da huy thi khong goi done');
+});
