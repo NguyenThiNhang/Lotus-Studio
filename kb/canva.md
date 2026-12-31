@@ -28,7 +28,7 @@ Mở canva.com, kéo file PPTX vừa tải thả vào trang chủ (hoặc Tạo 
 id: pptx-font
 tags: canva, pptx, font
 aliases: font pptx; font sai trong canva; alice; amoresa; utm avo; avant garde; can canva pro khong; font thuong hieu
-Không cần Canva Pro. Alice, Great Vibes và Amoresa Aged có sẵn trong thư viện Canva cho tài khoản thường (đã kiểm 31/12/2026). UTM Avo thì Canva không có, nhưng UTM Avo chính là bản Việt hoá của ITC Avant Garde Gothic, font này Canva có sẵn cả Regular lẫn Bold, nên tôi ghi tên đó vào file để Canva nhận đúng mặt chữ. Trong app, chữ xem trước vẫn là UTM Avo nhúng sẵn. Nếu Canva vẫn thay font nào đó, bạn chọn lại font trong Canva.
+Không cần Canva Pro. Alice, Great Vibes và Amoresa Aged có sẵn trong thư viện Canva cho tài khoản thường (đã kiểm 31/12/2026). UTM Avo thì Canva không có, nhưng UTM Avo chính là bản Việt hoá của ITC Avant Garde Gothic, font này Canva có sẵn cả Regular lẫn Bold, nên tôi ghi tên đó vào file để Canva nhận đúng mặt chữ (đã kiểm 31/12/2026: chữ điền vào Canva hiện đúng "Amoresa Aged" và "ITC Avant Garde Gothic"). Trong app, chữ xem trước vẫn là UTM Avo nhúng sẵn. Nếu Canva vẫn thay font nào đó, bạn chọn lại font trong Canva.
 ---
 ### Nhờ Lotus Bot điền vào Canva
 id: fill-cach-dung
