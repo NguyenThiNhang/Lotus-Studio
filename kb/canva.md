@@ -153,6 +153,13 @@ tags: bot, kỹ thuật
 aliases: worker; cloudflare; may chu bot; backend
 Phần "tay chân" của tôi chạy trên Cloudflare Workers (gói miễn phí): nhận file PPTX và link từ app, gọi Canva để nhập và chèn trang, rồi báo kết quả. Không lưu ảnh của bạn; chỉ giữ mã phiên Canva của từng người (30 ngày) và bộ đếm lượt.
 ---
+### Lotus Bot đã được chạy thử thật chưa
+id: canva-da-thu-that
+tags: canva, điền, đăng nhập
+aliases: da test chua; da thu chua; co chay duoc khong; ket qua test; thu that; chay thu; popup bi chan; cua so dang nhap bi chan; hoat dong chua
+action: help:canva-fill
+Rồi, ngày 31/12/2026, trên bản đang chạy. Đã kiểm: đăng nhập Canva từ app (kể cả khi trình duyệt chặn cửa sổ bật lên, bấm link "Mở trang đăng nhập Canva" rồi quay lại là app tự nhận), điền mẫu vào một file trắng 2 trang: tôi điền vào trang trống đầu tiên, các trang trống còn lại giữ nguyên, trả link mở thẳng Canva. Cũng đã kiểm quy tắc tài khoản: tài khoản khác (dù có quyền xem) không mở được file của bạn, nên thiết kế của ai thì người đó đăng nhập. Hai điều chưa kiểm: trang nhập từ mẫu có đúng cỡ 1080×1350 không (Canva gắn nhãn "Multi-design", mở Canva xem trang 1 rồi chỉnh cỡ nếu lệch) và tài khoản sale lần đầu bấm Allow có được không.
+---
 ### Sau khi điền xong thì làm gì
 id: fill-sau-do
 tags: canva, điền
