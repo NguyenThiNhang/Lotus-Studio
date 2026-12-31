@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadSrc } from './load.mjs';
 
 const FILES = ['brand.js', 'canvas_tpl.js', 'studio.js', 'gen.js', 'series.js', 'bot.js', 'canva_ui.js', 'pptx.js', 'lotus_bot.js'];
-const boot = (extra = {}) => loadSrc(FILES, ['fillViaBot', 'parseDesignId', 'lotusBotFillBox', 'PREF', 'PS', 'savePref', 'LOTUS_BOT_URL', 'setBotUrl', 'botUrl', 'el', 'localStorage', 'botSid', 'setBotSid', 'onLotusBotMessage', 'botLogout', 'botAuthUrl', 'botLogin', 'botNonce'], { 'lotus-studio:pref': '{"market":"uk","canvaWorker":"https://old.example","canvaSid":"S9"}' }, extra);
+const boot = (extra = {}) => loadSrc(FILES, ['fillViaBot', 'parseDesignId', 'lotusBotFillBox', 'PREF', 'PS', 'savePref', 'LOTUS_BOT_URL', 'setBotUrl', 'botUrl', 'el', 'localStorage', 'botSid', 'setBotSid', 'onLotusBotMessage', 'botLogout', 'botAuthUrl', 'botLogin', 'botNonce', 'botStatus', 'botShare', 'BOT_STATE'], { 'lotus-studio:pref': '{"market":"uk","canvaWorker":"https://old.example","canvaSid":"S9"}' }, extra);
 const textOf = n => (typeof n === 'string' ? n : (n.textContent || '') + (n.children || []).map(textOf).join(' '));
 const flat = n => [n, ...(n.children || []).flatMap(flat)].filter(x => typeof x !== 'string');
 
@@ -100,3 +100,35 @@ test('botLogin: mo popup voi nonce; sid ve qua /auth/claim (khong can opener) �
   B.cancel();
 });
 test('botNonce: 32+ ky tu an toan, moi lan khac nhau', () => { const g = boot(); const a = g.botNonce(), b = g.botNonce(); assert.match(a, /^[A-Za-z0-9_-]{32,}$/); assert.notEqual(a, b); });
+
+/* ---------- phien chung cua xuong: sale chi dan link, khong dang nhap ---------- */
+test('botStatus: GET /status (Bearer neu co sid) → BOT_STATE.shared/own; loi mang → giu nguyen, khong nem', async () => {
+  const g = boot(); g.setBotUrl('https://b.example'); const calls = [];
+  const st = await g.botStatus({ fetch: async (url, init) => { calls.push([url, init]); return { ok: true, json: async () => ({ ready: true, shared: true, own: false }) }; } });
+  assert.equal(calls[0][0], 'https://b.example/status'); assert.ok(!calls[0][1].headers || !calls[0][1].headers.Authorization);
+  assert.equal(st.shared, true); assert.equal(g.BOT_STATE.shared, true); assert.equal(g.BOT_STATE.own, false);
+  g.setBotSid('sid-good00000000000000000000000000');
+  await g.botStatus({ fetch: async (url, init) => { calls.push([url, init]); return { ok: true, json: async () => ({ ready: true, shared: false, own: true }) }; } });
+  assert.equal(calls[1][1].headers.Authorization, 'Bearer sid-good00000000000000000000000000'); assert.equal(g.BOT_STATE.shared, false); assert.equal(g.BOT_STATE.own, true);
+  await g.botStatus({ fetch: async () => { throw new TypeError('Failed to fetch'); } }); assert.equal(g.BOT_STATE.own, true, 'loi mang giu trang thai cu');
+});
+test('botShare: POST /auth/share voi Bearer sid + x-lotus-admin; ma sai → Error code bad_admin_code; chua dang nhap → login', async () => {
+  const g = boot(); g.setBotUrl('https://b.example'); g.setBotSid('sid-good00000000000000000000000000'); const calls = [];
+  const r = await g.botShare('ma-xuong', { fetch: async (url, init) => { calls.push([url, init]); return { ok: true, status: 200, json: async () => ({ ok: true, shared: true }) }; } });
+  assert.equal(calls[0][0], 'https://b.example/auth/share'); assert.equal(calls[0][1].method, 'POST'); assert.equal(calls[0][1].headers.Authorization, 'Bearer sid-good00000000000000000000000000'); assert.equal(calls[0][1].headers['x-lotus-admin'], 'ma-xuong');
+  assert.equal(r.shared, true); assert.equal(g.BOT_STATE.shared, true);
+  await assert.rejects(() => g.botShare('sai', { fetch: async () => ({ ok: false, status: 403, json: async () => ({ error: 'bad_admin_code' }) }) }), e => e.code === 'bad_admin_code');
+  g.setBotSid('');
+  await assert.rejects(() => g.botShare('ma-xuong', { fetch: async () => { throw new Error('khong duoc goi'); } }), e => e.code === 'login');
+});
+test('lotusBotFillBox: xuong da mo phien chung → dong "dán link file xưởng chia sẻ", khong bat dang nhap; van co nut dang nhap rieng va nut Quản trị', () => {
+  const g = boot(); g.setBotUrl('https://b.example'); g.PS.spec = { tpl: 'x', main: 0, photos: {}, covers: [], layout: 'canva' }; g.PS.photos = [];
+  g.BOT_STATE.shared = true; g.BOT_STATE.checked = true;
+  const box = g.lotusBotFillBox(g.PS.spec, {}, g.el('div')); const txt = textOf(box);
+  assert.match(txt, /Xưởng đã mở Canva chung/); assert.match(txt, /chia sẻ/);
+  const btns = flat(box).filter(n => n.tagName === 'button').map(n => n.textContent);
+  assert.ok(btns.some(t => /Quản trị/.test(t)), btns.join('|')); assert.ok(btns.some(t => /tài khoản riêng/i.test(t)), btns.join('|'));
+  g.BOT_STATE.shared = false;
+  const b2 = g.lotusBotFillBox(g.PS.spec, {}, g.el('div')); assert.doesNotMatch(textOf(b2), /Xưởng đã mở Canva chung/);
+  assert.ok(flat(b2).filter(n => n.tagName === 'button').some(n => /Quản trị/.test(n.textContent)), 'nut quan tri luon co (nho, cho chu xuong)');
+});

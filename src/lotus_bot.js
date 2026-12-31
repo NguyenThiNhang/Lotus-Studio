@@ -1,5 +1,7 @@
-/* Lotus Studio — "Nhờ Lotus Bot điền vào Canva": sale đăng nhập Canva MỘT LẦN (cửa sổ nhỏ, Worker giữ phiên 30 ngày), rồi dán link
-   thiết kế của chính mình; app đóng gói PPTX nhiều lớp gửi tới Worker Lotus Bot (worker/), Worker tìm trang trống đầu tiên, điền mẫu
+/* Lotus Studio — "Nhờ Lotus Bot điền vào Canva". Hai đường: (1) PHIÊN CHUNG CỦA XƯỞNG (31/12/2026): chủ xưởng đăng nhập tài khoản Canva
+   của xưởng một lần rồi bấm "Quản trị" → chia sẻ phiên (mã quản trị = secret LOTUS_ADMIN_CODE của Worker); từ đó sale KHÔNG cần đăng nhập,
+   chỉ dán link file mà xưởng đã tạo và chia sẻ "ai có link cũng sửa được". (2) Tài khoản riêng: sale đăng nhập Canva MỘT LẦN (cửa sổ nhỏ,
+   Worker giữ phiên 30 ngày) rồi dán link thiết kế của chính mình; app đóng gói PPTX nhiều lớp gửi tới Worker Lotus Bot (worker/), Worker tìm trang trống đầu tiên, điền mẫu
    vào rồi báo lại. Mã phiên (sid) về app qua postMessage từ cửa sổ đăng nhập, lưu PREF.lotusBotSid, gửi kèm Authorization Bearer
    (không dựa vào cookie bên thứ ba). Địa chỉ Worker: LOTUS_BOT_URL (brand.js) hoặc PREF.botUrl (quản trị dán vào, tuỳ chọn; 'off' = tắt bot trên máy này). */
 
@@ -46,6 +48,30 @@ function botLogin(opts = {}) {
   });
   return { done: p, url, blocked: !w, cancel: () => finish(null) };
 }
+/** Trạng thái Worker: xưởng đã mở phiên chung chưa (shared), máy này có phiên riêng không (own). Lỗi mạng → giữ nguyên. */
+const BOT_STATE = { shared: false, own: false, checked: false };
+const botStateEvent = () => { if (typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('lotus-bot-status')); };
+async function botStatus(opts = {}) {
+  const f = opts.fetch || ((...a) => fetch(...a));
+  if (!botUrl()) return BOT_STATE;
+  try {
+    const r = await f(botUrl() + '/status', { headers: botSid() ? { Authorization: 'Bearer ' + botSid() } : {} });
+    const j = await r.json();
+    if (j && typeof j.ready === 'boolean') { BOT_STATE.shared = !!j.shared; BOT_STATE.own = !!j.own; BOT_STATE.checked = true; if (!j.own && !j.shared && botSid()) setBotSid(''); botStateEvent(); }
+  } catch (e) {}
+  return BOT_STATE;
+}
+/** Quản trị: chia sẻ phiên riêng đang đăng nhập (tài khoản Canva của xưởng) cho cả xưởng. code = mã quản trị (secret LOTUS_ADMIN_CODE). */
+async function botShare(code, opts = {}) {
+  const f = opts.fetch || ((...a) => fetch(...a));
+  if (!botUrl()) throw botErr('not_configured', 'Lotus Bot chưa được bật trên bản này');
+  if (!botSid()) throw botErr('login', 'Đăng nhập tài khoản Canva của xưởng trước');
+  let r; try { r = await f(botUrl() + (opts.unshare ? '/auth/unshare' : '/auth/share'), { method: 'POST', headers: { Authorization: 'Bearer ' + botSid(), 'x-lotus-admin': String(code || '') } }); } catch (e) { throw botErr('network', 'Không gọi được Lotus Bot: ' + e.message); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j.ok) throw botErr(j.error || 'canva_failed', j.detail || ('Lotus Bot trả lỗi ' + r.status));
+  BOT_STATE.shared = !!j.shared; BOT_STATE.checked = true; botStateEvent();
+  return j;
+}
 async function botLogout(opts = {}) {
   const sid = botSid(), f = opts.fetch || ((...a) => fetch(...a));
   setBotSid('');
@@ -73,12 +99,14 @@ async function fillViaBot(blob, title, designUrl, opts = {}) {
 
 /* Lời Lotus Bot theo mã lỗi: trêu nhẹ tình huống, rồi chỉ cách. */
 const BOT_ERRORS = {
+  bad_admin_code: ['Mã quản trị này tôi không nhận ra, chắc gõ nhầm.', 'Mã quản trị là mã chủ xưởng đã đặt cho Worker (LOTUS_ADMIN_CODE). Hỏi chủ xưởng nhé.'],
+  share_not_configured: ['Worker của xưởng chưa đặt mã quản trị, nên chưa chia sẻ phiên được.', 'Chủ xưởng chạy: wrangler secret put LOTUS_ADMIN_CODE (xem worker/README.md).'],
   not_configured: ['Bản này chưa bật Lotus Bot, nên tôi chỉ đứng đây cười thôi.', 'Bạn vẫn tải PPTX rồi kéo vào Canva bằng tay được.'],
   bad_link: ['Link này mà là Canva thì tôi là hoa hồng.', 'Mở thiết kế trong Canva, copy link trên thanh địa chỉ (có chữ /design/) rồi dán lại nhé.'],
-  login: ['Chưa đăng nhập mà bảo tôi vào Canva thì tôi đứng ngoài cửa thôi.', 'Bấm "Đăng nhập Canva" (một lần, tôi nhớ 30 ngày trên máy này) rồi nhờ tôi điền lại.'],
+  login: ['Chưa đăng nhập mà bảo tôi vào Canva thì tôi đứng ngoài cửa thôi.', 'Xưởng chưa mở phiên chung trên Worker: bấm "Đăng nhập Canva" (một lần, tôi nhớ 30 ngày trên máy này) rồi nhờ tôi điền lại, hoặc nhờ chủ xưởng bấm "Quản trị" chia sẻ phiên.'],
   popup_blocked: ['Trình duyệt chặn cửa sổ đăng nhập, tôi gõ cửa mà cửa khoá.', 'Cho phép cửa sổ bật lên cho trang này, hoặc bấm link "Mở trang đăng nhập Canva" bên dưới rồi quay lại đây.'],
   canva_busy: ['Canva đang bận, tôi gõ cửa mà chưa ai mở.', 'Thử lại sau vài phút; bạn vẫn đang đăng nhập, không phải làm lại.'],
-  share_required: ['Thiết kế này không nằm trong tài khoản Canva bạn vừa đăng nhập.', 'Dán link thiết kế của chính bạn, hoặc đăng nhập đúng tài khoản có thiết kế đó (Đăng xuất rồi Đăng nhập lại).'],
+  share_required: ['Thiết kế này không thuộc tài khoản Canva của xưởng, cũng không thuộc tài khoản bạn đăng nhập.', 'Dán link file do xưởng tạo và chia sẻ cho bạn; file của riêng bạn thì bấm "Đăng nhập tài khoản riêng" đúng tài khoản có file đó.'],
   design_not_found: ['Tôi tìm mãi không thấy thiết kế này, chắc nó trốn.', 'Kiểm tra lại link, hoặc thiết kế đã bị xoá hay nằm ở tài khoản khác.'],
   design_blocked: ['Đây là mẫu gốc của Lotus, tôi không dám điền vào đó đâu.', 'Dán link thiết kế riêng của bạn nhé.'],
   insert_unverified: ['Canva bảo xong mà số trang lại khác tôi tính, nên tôi dừng lại cho chắc.', 'Mở thiết kế xem đã có trang mới chưa rồi hãy thử lại, kẻo bị đúp.'],
@@ -108,18 +136,35 @@ function lotusBotFillBox(s, page, out) {
   const res = el('div');
   const head = el('div', { className: 'bar' }, el('b', { textContent: '🪷 Lotus Bot điền mẫu này vào Canva của bạn' }), helpButton('canva-fill'));
   const box = el('div', { className: 'field waBox' }, head,
-    el('label', { htmlFor: 'canvaLink', textContent: 'Link thiết kế Canva của bạn (trong tài khoản bạn đăng nhập bên dưới)' }), inp);
+    el('label', { htmlFor: 'canvaLink', textContent: 'Link thiết kế Canva (file xưởng chia sẻ cho bạn, hoặc file trong tài khoản bạn đăng nhập bên dưới)' }), inp);
   if (!botUrl()) { box.append(botSay('happy', 'Bản này chưa bật Lotus Bot, nên tạm thời bạn tải PPTX rồi kéo vào Canva nhé. Bấm "?" tôi chỉ cách.'), res); return box; }
   // trạng thái đăng nhập: một dòng + nút Đăng nhập / Đăng xuất
   const status = el('div', { className: 'bar botAuth', id: 'botAuth' });
+  const adminBtn = () => mkBtn('Quản trị', async () => {
+    // chủ xưởng: đăng nhập tài khoản Canva của xưởng (phiên riêng trên máy này) rồi chia sẻ cho cả xưởng bằng mã quản trị
+    const code = typeof prompt === 'function' ? prompt('Mã quản trị của xưởng (LOTUS_ADMIN_CODE). Phiên Canva đang đăng nhập trên máy này sẽ dùng chung cho mọi sale; nhập "tat" để đóng phiên chung.') : '';
+    if (!code) return;
+    try {
+      if (!botSid()) { res.replaceChildren(botSay('think', 'Đăng nhập tài khoản Canva của xưởng trong cửa sổ vừa mở đã.')); if (!(await loginHere())) throw botErr('login', ''); }
+      const j = await botShare(code === 'tat' ? '' : code, code === 'tat' ? { unshare: true } : {});
+      renderAuth(); res.replaceChildren(botSay('wink', j.shared ? 'Xong: cả xưởng dùng chung phiên Canva này. Sale chỉ cần dán link file bạn chia sẻ.' : 'Đã đóng phiên chung; từ giờ ai điền thì người đó đăng nhập.'));
+    } catch (e) { res.replaceChildren(botError(e)); }
+  }, 'btn line sm');
   const renderAuth = () => {
     status.replaceChildren();
-    if (botSid()) status.append(el('span', { className: 'botAuthOn', textContent: '● Đã đăng nhập Canva trên máy này' }), mkBtn('Đăng xuất', async () => { await botLogout(); renderAuth(); }, 'btn line sm'));
-    else status.append(el('span', { className: 'botAuthOff', textContent: '○ Chưa đăng nhập Canva' }), mkBtn('Đăng nhập Canva', async () => {
+    const login = (label) => mkBtn(label, async () => {
       const sid = await loginHere(); renderAuth();
       res.replaceChildren(sid ? botSay('wink', 'Đã đăng nhập. Giờ dán link thiết kế của bạn rồi nhờ tôi điền.') : botError(botErr('login', '')));
-    }, 'btn sm'), helpButton('canva-login'));
+    }, 'btn sm');
+    if (BOT_STATE.shared) {
+      status.append(el('span', { className: 'botAuthOn', textContent: '● Xưởng đã mở Canva chung: dán link file xưởng chia sẻ là tôi điền, không cần đăng nhập' }));
+      status.append(botSid() ? mkBtn('Đăng xuất tài khoản riêng', async () => { await botLogout(); renderAuth(); }, 'btn line sm') : login('Đăng nhập tài khoản riêng'));
+    } else if (botSid()) status.append(el('span', { className: 'botAuthOn', textContent: '● Đã đăng nhập Canva trên máy này' }), mkBtn('Đăng xuất', async () => { await botLogout(); renderAuth(); }, 'btn line sm'));
+    else status.append(el('span', { className: 'botAuthOff', textContent: '○ Chưa đăng nhập Canva' }), login('Đăng nhập Canva'));
+    status.append(helpButton('canva-login'), adminBtn());
   };
+  document.addEventListener('lotus-bot-status', renderAuth);
+  if (!BOT_STATE.checked) botStatus();
   let pending = null;   // một lượt đăng nhập tại một thời điểm (bấm hai nút liên tiếp dùng chung lượt)
   const loginHere = () => {
     if (pending) return pending;
@@ -135,7 +180,7 @@ function lotusBotFillBox(s, page, out) {
     PREF.canvaLink = inp.value.trim(); savePref();
     if (!parseDesignId(inp.value)) { res.replaceChildren(botError(botErr('bad_link', ''))); return; }
     go.disabled = true;
-    if (!botSid()) { if (!(await loginHere())) { renderAuth(); res.replaceChildren(botError(botErr('login', ''))); go.disabled = false; return; } renderAuth(); }
+    if (!botSid() && !BOT_STATE.shared) { if (!(await loginHere())) { renderAuth(); res.replaceChildren(botError(botErr('login', ''))); go.disabled = false; return; } renderAuth(); }
     const work = typeof botWorking === 'function' ? botWorking('Đang đóng gói mẫu, rồi cả đội sang Canva tìm trang trống…') : botSay('think', 'Đang đóng gói mẫu, rồi tôi sang Canva tìm trang trống…'); res.replaceChildren(work);
     try {
       const title = exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, '');

@@ -159,3 +159,53 @@ test('thieu secret → 500 worker_not_configured; khong con doi ADMIN_KEY', asyn
   assert.equal((await worker.fetch(req('/status', { headers: { origin: ORIGIN } }), e)).status, 500);
   assert.equal((await worker.fetch(req('/status', { headers: { origin: ORIGIN } }), env())).status, 200);
 });
+
+/* ---------- phien chung cua xuong (31/12/2026): sale khong can dang nhap, chi dan link file xuong da chia se ---------- */
+const ADMIN = { ...H, 'x-lotus-admin': 'ma-xuong' };
+const fdOf = (url = 'https://www.canva.com/design/DAHfOAfFp8E/edit') => { const d = new FormData(); d.set('title', 'T'); d.set('design_url', url); d.set('file', new Blob([1]), 'a.pptx'); return d; };
+test('/auth/share: can Bearer phien rieng + x-lotus-admin dung LOTUS_ADMIN_CODE → chep phien sang sess:shared (30 ngay); ma sai → 403; chua dat ma → 503; /auth/unshare xoa', async () => {
+  const e = env({ LOTUS_ADMIN_CODE: 'ma-xuong' }); await sess(e, SID, { access_token: 'OWN', refresh_token: 'ROWN' });
+  let r = await worker.fetch(req('/auth/share', { method: 'POST', headers: { ...H, 'x-lotus-admin': 'sai' } }), e); assert.equal(r.status, 403); assert.equal((await r.json()).error, 'bad_admin_code');
+  r = await worker.fetch(req('/auth/share', { method: 'POST', headers: { origin: ORIGIN, 'x-lotus-admin': 'ma-xuong' } }), e); assert.equal(r.status, 401, 'quan tri phai dang nhap rieng truoc');
+  r = await worker.fetch(req('/auth/share', { method: 'POST', headers: ADMIN }), e); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ok: true, shared: true });
+  const s = JSON.parse(await e.SESSIONS.get('sess:shared')); assert.equal(s.access_token, 'OWN'); assert.equal(s.refresh_token, 'ROWN');
+  assert.deepEqual(e.SESSIONS.puts.find(p => p[0] === 'sess:shared')[1], { expirationTtl: 2592000 });
+  assert.ok(await e.SESSIONS.get('sess:' + SID), 'phien rieng van con');
+  r = await worker.fetch(req('/auth/unshare', { method: 'POST', headers: ADMIN }), e); assert.equal(r.status, 200); assert.equal(await e.SESSIONS.get('sess:shared'), null);
+  const e2 = env(); await sess(e2);
+  r = await worker.fetch(req('/auth/share', { method: 'POST', headers: ADMIN }), e2); assert.equal(r.status, 503); assert.equal((await r.json()).error, 'share_not_configured');
+  assert.equal((await worker.fetch(req('/auth/share', { method: 'POST', headers: { ...ADMIN, origin: 'https://evil.example' } }), e)).status, 403);
+});
+test('/status: co phien chung → ready:true, shared:true (khong can sid); co ca phien rieng → own:true; /logout rieng khong dong phien chung', async () => {
+  const e = env(); await e.SESSIONS.put('sess:shared', JSON.stringify({ access_token: 'SH', refresh_token: 'RSH', expires_at: Date.now() + 3600e3 }));
+  let j = await (await worker.fetch(req('/status', { headers: { origin: ORIGIN } }), e)).json(); assert.deepEqual(j, { ready: true, shared: true, own: false });
+  await sess(e);
+  j = await (await worker.fetch(req('/status', { headers: H }), e)).json(); assert.deepEqual(j, { ready: true, shared: true, own: true });
+  await worker.fetch(req('/logout', { method: 'POST', headers: H }), e, deps(async () => new Response('{}')));
+  assert.ok(await e.SESSIONS.get('sess:shared'), 'logout rieng giu phien chung');
+  j = await (await worker.fetch(req('/status', { headers: { origin: ORIGIN } }), e)).json(); assert.equal(j.shared, true); assert.equal(j.own, false);
+});
+test('/fill: khong sid nhung co phien chung → dien bang token chung (via shared); co phien rieng bi 403 tren thiet ke → thu lai bang phien chung; ca hai deu 403 → share_required', async () => {
+  const e = env(); await e.SESSIONS.put('sess:shared', JSON.stringify({ access_token: 'SH', refresh_token: 'RSH', expires_at: Date.now() + 3600e3 }));
+  const seen = [];
+  const canva = (allow) => async (url, init) => {
+    const tok = (init && init.headers && init.headers.Authorization || '').replace('Bearer ', ''); seen.push([tok, url.replace('https://api.canva.com/rest/v1', '')]);
+    if (/\/pages\?/.test(url)) return allow.includes(tok) ? new Response(JSON.stringify({ items: [{ index: 1, thumbnail: { url: 'https://t.example/1.png', width: 1, height: 1 } }] })) : new Response(JSON.stringify({ code: 'permission_denied', message: 'Not allowed' }), { status: 403 });
+    if (/t\.example/.test(url)) return new Response(new Uint8Array([0]), { status: 500 });   // thumbnail hong → coi la co noi dung → chen cuoi
+    if (/\/imports$/.test(url)) return new Response(JSON.stringify({ job: { id: 'j1', status: 'success', result: { designs: [{ id: 'DAtmp0000000' }] } } }));
+    if (/\/designs\/DAtmp0000000$/.test(url)) return new Response(JSON.stringify({ design: { id: 'DAtmp0000000', page_count: 1 } }));
+    if (/\/merges$/.test(url)) return new Response(JSON.stringify({ job: { id: 'm1', status: 'success', result: { design: { id: 'DAHfOAfFp8E', page_count: 2 } } } }));
+    if (/\/designs\/DAHfOAfFp8E$/.test(url)) return new Response(JSON.stringify({ design: { id: 'DAHfOAfFp8E', page_count: 2 } }));
+    return new Response('{}', { status: 404 });
+  };
+  let r = await worker.fetch(req('/fill', { method: 'POST', body: fdOf(), headers: { origin: ORIGIN } }), e, deps(canva(['SH'])));
+  let j = await r.json(); assert.equal(r.status, 200, JSON.stringify(j)); assert.equal(j.ok, true); assert.equal(j.via, 'shared'); assert.equal(seen[0][0], 'SH');
+  await sess(e, SID, { access_token: 'OWN' }); seen.length = 0;
+  r = await worker.fetch(req('/fill', { method: 'POST', body: fdOf(), headers: H }), e, deps(canva(['SH'])));
+  j = await r.json(); assert.equal(r.status, 200, JSON.stringify(j)); assert.equal(j.via, 'shared'); assert.equal(seen[0][0], 'OWN', 'thu phien rieng truoc'); assert.ok(seen.some(s => s[0] === 'SH'));
+  seen.length = 0;
+  r = await worker.fetch(req('/fill', { method: 'POST', body: fdOf(), headers: H }), e, deps(canva(['OWN'])));
+  j = await r.json(); assert.equal(j.via, 'own'); assert.ok(!seen.some(s => s[0] === 'SH'), 'phien rieng duoc thi khong dung phien chung');
+  r = await worker.fetch(req('/fill', { method: 'POST', body: fdOf(), headers: H }), e, deps(canva([])));
+  assert.equal(r.status, 403); assert.equal((await r.json()).error, 'share_required');
+});

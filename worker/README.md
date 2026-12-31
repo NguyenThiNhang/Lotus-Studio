@@ -23,6 +23,17 @@ ký HMAC bằng client secret (chặn login-CSRF, không ghi KV nên `/auth/star
 Thiết kế tạm từ PPTX nằm trong "Dự án" Canva của chính sale, sale xoá tay nếu muốn. Gói Workers Free cho 50 subrequest và 10 ms CPU mỗi yêu cầu: với thiết kế
 nhiều trang có nội dung hoặc thumbnail lớn, nên dùng gói Workers Paid (5 USD/tháng) hoặc hạ `MAX_SCAN`.
 
+## Phiên chung của xưởng (31/12/2026)
+
+`POST /auth/share` (Bearer sid riêng của người gọi + header `x-lotus-admin` = secret `LOTUS_ADMIN_CODE`) chép phiên đó sang `sess:shared`;
+`POST /auth/unshare` xoá. `/status` trả `{ready, shared, own}`. `/fill` thử phiên riêng (nếu có sid) rồi phiên chung; bị 403/404 trên thiết kế
+ở phiên này thì thử phiên kia; kết quả có `via: 'own' | 'shared'`. Nghĩa là: tài khoản Canva của xưởng tạo file và chia sẻ link cho sale,
+sale không cần đăng nhập, chỉ dán link. Ai có mã quản trị mới chia sẻ/đóng được phiên chung; ai đến được app (đúng `ALLOWED_ORIGIN`) thì
+điền được vào file của tài khoản xưởng, nên vẫn giữ `RATE_LIMIT`, `BLOCKED_DESIGNS` và quy tắc không xoá/ghi đè trang. Đặt mã:
+```powershell
+npx.cmd wrangler secret put LOTUS_ADMIN_CODE
+```
+
 ## Cài một lần (quản trị)
 
 1. **Tạo integration Canva** tại https://www.canva.com/developers/integrations → *Create an integration*.

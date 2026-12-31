@@ -56,19 +56,26 @@ aliases: dang nhap canva; login canva; bat chia se; share link; link ai cung sua
 action: help:canva-login
 Trong mục "Lotus Bot điền mẫu này vào Canva" bấm "Đăng nhập Canva": cửa sổ nhỏ của Canva hiện ra, đăng nhập đúng tài khoản có thiết kế bạn muốn điền và bấm "Cho phép". Tôi nhớ phiên 30 ngày trên máy đó, chỉ chèn trang vào thiết kế của tài khoản ấy. Không cần bật chia sẻ link: Canva không cho ghi vào thiết kế của người khác qua link chia sẻ. Máy dùng chung thì "Đăng xuất" khi xong.
 ---
+### Phiên chung của xưởng: sale chỉ dán link
+id: canva-phien-chung
+tags: canva, xưởng
+aliases: phien chung; phien chung cua xuong; dung chung tai khoan; tai khoan xuong; link xuong chia se; file xuong chia se; sale chi dan link; chia se phien; ma quan tri; quan tri xuong
+action: help:canva-login
+Từ 31/12/2026 có đường ngắn: chủ xưởng mở cửa Canva cho tôi bằng tài khoản của xưởng một lần, bấm "Quản trị", nhập mã quản trị, thế là Worker giữ phiên chung. Từ đó mọi sale **không phải làm gì với tài khoản Canva**: xưởng tạo file trong tài khoản đó, chia sẻ link "ai có link cũng sửa được" cho sale; sale dán link vào app, tôi điền ngay (tôi làm việc nhân danh tài khoản xưởng, chủ file, nên luôn vào được). Dòng trạng thái hiện "● Xưởng đã mở Canva chung" là đang bật. File của riêng sale (tạo trong tài khoản khác) thì vẫn theo đường cũ: nút "tài khoản riêng" rồi dán link.
+---
 ### Quy tắc tài khoản: thiết kế của ai thì người đó đăng nhập
 id: canva-quy-tac-tai-khoan
 tags: canva, đăng nhập
 aliases: tao file moi roi dan link; file moi; thiet ke moi; link edit cua nguoi khac; link chinh sua; quyen truy cap file; het 30 ngay; doi may; tai khoan nao dang nhap
 action: help:canva-login
-Quyền của tôi đi theo tài khoản Canva bạn đã đăng nhập trong app, không đi theo link. Bạn tạo file mới trong tài khoản đó rồi dán link: tôi điền ngay, không cần đăng nhập lại. Link "ai có link cũng sửa được" của người khác không đủ: Canva chỉ nhận mã thiết kế, bỏ qua mã bí mật trong link, nên thiết kế của ai thì người đó đăng nhập rồi dán link. File được mời bằng email hay cùng team Canva thì tôi vào được. Hết 30 ngày hoặc đổi máy, bấm "Đăng nhập Canva" lại.
+Quyền của tôi đi theo tài khoản Canva, không đi theo link. Xưởng đã mở phiên chung thì file nào do tài khoản xưởng tạo và chia sẻ, ai dán link cũng được (tôi vào bằng tài khoản xưởng). File của riêng bạn thì quyền đi theo tài khoản bạn đăng nhập trong app. Bạn tạo file mới trong tài khoản đó rồi dán link: tôi điền ngay, không cần đăng nhập lại. Link "ai có link cũng sửa được" của người khác không đủ: Canva chỉ nhận mã thiết kế, bỏ qua mã bí mật trong link, nên thiết kế của ai thì người đó đăng nhập rồi dán link. File được mời bằng email hay cùng team Canva thì tôi vào được. Hết 30 ngày hoặc đổi máy, bấm "Đăng nhập Canva" lại.
 ---
 ### Lỗi "ID ứng dụng khách không hợp lệ" trên trang Canva
 id: canva-id-ung-dung
 tags: canva, đăng nhập, lỗi
 aliases: id ung dung khach khong hop le; invalid client id; may khac khong vao duoc; may khac bi chan; khong cung nhom; moi vao nhom canva; them vao team canva; chua duoc moi; nhom canva cua xuong
 action: help:canva-login
-Trang Canva hiện "ID ứng dụng khách không hợp lệ" (Invalid client ID) ngay khi bấm nút đăng nhập: không phải lỗi máy hay link. Ứng dụng Lotus Bot trong Canva còn ở trạng thái nháp, nên Canva chỉ cho tài khoản **cùng nhóm (team) Canva với tài khoản đã tạo ứng dụng** bấm "Cho phép"; tài khoản ngoài nhóm bị chặn bằng câu này. Cách sửa: người giữ tài khoản tạo ứng dụng mở Canva → Cài đặt (Settings) → Mọi người (People) → Mời thành viên, gửi lời mời tới email Canva của bạn; bạn nhận lời mời rồi quay lại app bấm nút đó lần nữa. Nhóm Canva miễn phí vẫn mời được. Vào nhóm không làm mất thiết kế riêng, và quy tắc cũ vẫn giữ: thiết kế của ai thì người đó mở cửa cho tôi.
+Trang Canva hiện "ID ứng dụng khách không hợp lệ" (Invalid client ID) ngay khi bấm nút đăng nhập: không phải lỗi máy hay link. Cách dễ nhất: không đăng nhập nữa, dùng phiên chung của xưởng (xưởng chia sẻ file, bạn chỉ dán link). Nếu bạn vẫn cần tài khoản riêng thì đọc tiếp. Ứng dụng Lotus Bot trong Canva còn ở trạng thái nháp, nên Canva chỉ cho tài khoản **cùng nhóm (team) Canva với tài khoản đã tạo ứng dụng** bấm "Cho phép"; tài khoản ngoài nhóm bị chặn bằng câu này. Cách sửa: người giữ tài khoản tạo ứng dụng mở Canva → Cài đặt (Settings) → Mọi người (People) → Mời thành viên, gửi lời mời tới email Canva của bạn; bạn nhận lời mời rồi quay lại app bấm nút đó lần nữa. Nhóm Canva miễn phí vẫn mời được. Vào nhóm không làm mất thiết kế riêng, và quy tắc cũ vẫn giữ: thiết kế của ai thì người đó mở cửa cho tôi.
 ---
 ### Link Canva hợp lệ trông thế nào
 id: canva-link-hop-le
