@@ -75,7 +75,7 @@ async function buildPptx(page, env, title) {
   };
   const walk = async (els) => {
     for (const el of els) {
-      if (!el || !el.t) continue;
+      if (!el || !el.t || el.hidden) continue;   // hidden: chữ tên xưởng đã ẩn vì logo đầy đủ (derive)
       if (el.t === 'group') { if (el.rot) await addPic(el); else await walk(el.kids || []); continue; }   // nhóm xoay: giữ nguyên khối thành 1 picture (góc xoay áp cho cả nhóm)
       if (el.t === 'text') { shapes.push(textXml(el, id++)); continue; }
       if (el.t === 'rect' && !el.img) { shapes.push(shapeXml(el, id++, 'rect', el.fill, el.st)); continue; }
@@ -134,12 +134,12 @@ function rasterEl(env) {
   };
 }
 async function pptxForSpec(s) {
-  const page = findPage(s.tpl); if (!page) throw new Error('Mẫu chưa nạp');
+  const page = pageFor(s); if (!page) throw new Error('Mẫu chưa nạp');   // trang đã áp biến thể (tông màu / lật / font) nếu có
   if (typeof ensureCanvaAssets === 'function') await ensureCanvaAssets(page);   // hoạ tiết nạp theo trang: chờ đủ rồi mới đóng gói
   const env = canvaEnv(s, PS.photos, PS.assets, true), d = derive(page, { ...s, waNumber: s.wa === false ? '' : s.waNumber }, env);
   env.raster = rasterEl(env);
   const bytes = await buildPptx(d, env, exportName(s, (PS.photos[s.main] || { name: 'anh' }).name).replace(/\.jpg$/, ''));
-  if (typeof memLog === 'function') memLog('pptx', { tpl: s.tpl });
+  if (typeof memLog === 'function') memLog('pptx', { tpl: s.tpl, variant: s.variant || '' });
   return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
 }
 function canvaExportButtons(s, page, out) {

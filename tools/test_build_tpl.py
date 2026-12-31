@@ -1,5 +1,5 @@
 import unittest
-from build_tpl import prune_page, roles_for, skip_reason, family_sig, title_of
+from build_tpl import prune_page, roles_for, refine_roles, skip_reason, family_sig, title_of
 
 
 def text_el(chars, size=40, top=100, left=100, w=500, h=60, color='#011e46', ref='YAHWvG0rN-U,1'):
@@ -82,6 +82,46 @@ class Roles(unittest.TestCase):
     def test_recurring_media_is_decor_and_small_is_decor(self):
         p = prune_page(page([img_el('MAHbg', 0, 0, 1080, 1350), img_el('MAHicon', 10, 10, 40, 40)]), 'uk:2')
         self.assertEqual(roles_for(p, logos=set(), usage={'MAHbg': 6, 'MAHicon': 1}), {'0': 'decor', '1': 'decor'})
+
+
+class LogoText(unittest.TestCase):
+    """Chữ tên xưởng nằm trong/cạnh ô logo → 'logotext' (app ẩn khi đã thay logo đầy đủ, tránh in tên xưởng hai lần)."""
+
+    def test_factory_name_next_to_logo_is_logotext(self):
+        p = prune_page(page([img_el('MAHbcSnobCk', 1028, 417, 240, 106),
+                             text_el('lotus smock factory', 28, top=1064, left=495, w=323, h=33),      # giao ô logo (uk:22)
+                             text_el('EST · 2010 · VIETNAM', 14, top=1150, left=417, w=240, h=20),     # cách ô logo 16px
+                             text_el('lotus smock factory', 28, top=1210, left=301, w=476, h=32),      # xa ô logo: giữ là chữ thường
+                             text_el('From Sketch', 160, top=1100, left=108, w=663, h=194),           # cạnh logo nhưng không phải tên xưởng
+                             text_el('4', 60, top=1040, left=660, w=60, h=60),                         # số trang cạnh logo: không phải tên xưởng
+                             text_el('lotus', 88, top=1140, left=417, w=365, h=105)]), 'uk:22')        # một chữ 'lotus' làm tiêu đề: giữ
+        r = refine_roles(p, roles_for(p, logos={'MAHbcSnobCk'}, usage={'MAHbcSnobCk': 36}))
+        self.assertEqual(r, {"0": "logo", "1": "logotext", "2": "logotext"})
+
+    def test_logotext_inside_group_and_hand_smocked(self):
+        g = {"id": "g", "locator_id": "x", "top": 400, "left": 40, "width": 1000, "height": 520, "rotation": 0, "opacity": 1, "isLocked": False,
+             "type": "group", "children": [img_el('MAG9iGvu_9I', 439, 43, 993, 519), text_el('Hand Smocked', 23, top=693, left=491, w=238, h=28)]}
+        p = prune_page(page([g, text_el('Hand smocked since 2010', 30, top=1300, left=100, w=800, h=40)]), 'us1:47')
+        r = refine_roles(p, roles_for(p, logos={'MAG9iGvu_9I'}, usage={}))
+        self.assertEqual(r, {'0.0': 'logo', '0.1': 'logotext'})
+
+    def test_logo_image_wrapping_whatsapp_text_becomes_decor(self):
+        g = {"id": "g", "locator_id": "x", "top": 1114, "left": 19, "width": 548, "height": 154, "rotation": 0, "opacity": 1, "isLocked": False,
+             "type": "group", "children": [img_el('MAGNiPg5Lek', 1114, 19, 548, 154), text_el('whatsapp: +84 84 444 4867', 47, top=1135, left=159, w=376, h=112)]}
+        p = prune_page(page([g, img_el('MAGNiPg5Lek', 26, 340, 398, 200)]), 'us2:64')
+        r = refine_roles(p, roles_for(p, logos={'MAGNiPg5Lek'}, usage={}))
+        self.assertEqual(r, {'0.0': 'decor', '0.1': 'wa', '1': 'logo'})
+
+    def test_refine_keeps_other_roles_and_is_idempotent(self):
+        p = prune_page(page([img_el('MAHphoto', 100, 100, 600, 700), text_el('Only $12', 20)]), 'uk:3')
+        r0 = roles_for(p, logos=set(), usage={})
+        r1 = refine_roles(p, dict(r0))
+        self.assertEqual(r1, r0)
+        self.assertEqual(refine_roles(p, dict(r1)), r1)
+        q = prune_page(page([img_el('MAHbcSnobCk', 1028, 417, 240, 106), text_el('lotus smock factory', 28, top=1064, left=495, w=323, h=33)]), 'uk:22')
+        stale = {'0': 'logo', '1': 'logotext'}
+        q['els'][1]['runs'][0]['s'] = 'Our story'   # chữ đổi nội dung → role logotext cũ phải bị bỏ khi tính lại
+        self.assertEqual(refine_roles(q, stale), {'0': 'logo'})
 
 
 class Skip(unittest.TestCase):

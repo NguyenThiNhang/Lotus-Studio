@@ -7,6 +7,20 @@ const CANVA_ASSETS = {};             // bitmap hoạ tiết theo elKey (assets/c
 
 const tplMarket = src => src.split(':')[0].replace(/\d+$/, '');
 const findPage = src => (TPL[tplMarket(src)] || []).find(p => p.src === src);
+/** Trang của spec đã áp biến thể (spec.variant: '' = gốc, 'tone-navy', 'mirror', 'font', 'tone-kem+mirror'…). Trang gốc trong kho không bị sửa. */
+const pageFor = spec => { const p = findPage(spec.tpl); return p && spec.variant ? applyVariant(p, spec.variant) : p; };
+const VARIANT_ORIG = ['', 'Gốc', 'Gốc'];
+/** Chip biến thể của một trang: [[id, tên đầy đủ, tên ngắn]] bắt đầu bằng Gốc. */
+const variantItems = page => [VARIANT_ORIG, ...tplVariants(page).map(v => [v.id, v.name, v.short])];
+/** Id biến thể ngẫu nhiên của trang ('' = gốc cũng là một lựa chọn). */
+const randomVariantId = page => { const ids = ['', ...tplVariants(page).map(v => v.id)]; return ids[Math.floor(Math.random() * ids.length)]; };
+/** Đếm biến thể của cả danh sách theo từng cụm (~3ms/trang lần đầu, có cache) để không khựng giao diện; gọi done(tổng) khi xong. Trả về hàm huỷ. */
+function variantCountAsync(pages, done, chunk = 40) {
+  let i = 0, total = 0, alive = true;
+  const step = () => { if (!alive) return; const end = Math.min(pages.length, i + chunk); for (; i < end; i++) total += tplVariants(pages[i]).length; if (i < pages.length) setTimeout(step, 0); else done(total); };
+  step();
+  return () => { alive = false; };
+}
 async function loadTplMarket(id) {
   if (TPL[id]) return TPL[id];
   if (!TPL.loading[id]) TPL.loading[id] = (async () => {
@@ -50,10 +64,10 @@ function canvaPages(market, series, q) {
 }
 const TR0 = () => ({ zoom: 1, px: 0, py: 0, rot: 0, flip: false });
 const syncMain = s => { const v = Object.values(s.photos); s.main = v.length ? v[0] : 0; };
-function newCanvaSpec(src) {
+function newCanvaSpec(src, variant = '') {
   const page = findPage(src), n = page ? photoSlots(page) : 0, photos = {}, trans = {};
   for (let i = 0; i < n; i++) { trans[i] = TR0(); if (i < PS.photos.length) photos[i] = i; }
-  const s = { layout: 'canva', tpl: src, format: '4:5', theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0, photos, trans, slot: 0, texts: {}, covers: [],
+  const s = { layout: 'canva', tpl: src, variant: variant || '', format: '4:5', theme: PS.theme, filter: 'Gốc', b: 0, c: 0, s: 0, w: 0, sh: 0, photos, trans, slot: 0, texts: {}, covers: [],
     logo: PREF.logo || MARKET.logo, wa: PREF.wa, waNumber: PREF.waNumber, waName: PREF.waName, main: 0 };
   syncMain(s); return s;
 }
@@ -75,7 +89,7 @@ function canvaEnv(spec, photos, assets, hi, edited) {
   return { photos: edited, logoImg: logos[spec.logo] || logos[MARKET.logo] || null, assets: CANVA_ASSETS, ghost: hi ? null : '#011E46', paper: th.paper, ink: th.ink, market: MARKET };
 }
 function renderCanva(spec, photos, assets, scale, hi) {
-  const page = findPage(spec.tpl), c = mkCanvas(1080 * scale, 1350 * scale), x = c.getContext('2d', { willReadFrequently: true });
+  const page = pageFor(spec), c = mkCanvas(1080 * scale, 1350 * scale), x = c.getContext('2d', { willReadFrequently: true });
   x.scale(scale, scale);
   if (!page) { x.fillStyle = '#FDFAF0'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#011E46'; x.font = '500 40px Jost, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Mẫu ' + spec.tpl + ' chưa nạp', 540, 675); return c; }
   const edited = [];
@@ -89,7 +103,7 @@ function renderCanva(spec, photos, assets, scale, hi) {
 function randomCanva() {
   const list = canvaPages(MARKET.id, CV.series, '') .filter(p => !PS.spec || p.src !== PS.spec.tpl);
   if (!list.length) return;
-  const pick = list[Math.floor(Math.random() * list.length)], old = PS.spec, fresh = newCanvaSpec(pick.src);
+  const pick = list[Math.floor(Math.random() * list.length)], old = PS.spec, fresh = newCanvaSpec(pick.src, randomVariantId(pick));   // mẫu bất kỳ + biến thể bất kỳ
   PS.spec = old && old.layout === 'canva' ? { ...fresh, filter: old.filter, b: old.b, c: old.c, s: old.s, w: old.w, sh: old.sh, logo: old.logo } : fresh;
   photos().then(() => { const p = view.querySelector('.previewBox'); if (p) p.scrollIntoView({ block: 'nearest' }); });
 }
@@ -101,7 +115,7 @@ async function canvaGallery() {
   view.append(el('div', {},
     marketChips(), waField(() => photos()),
     el('h3', { textContent: 'Bước 2: chọn mẫu Canva của Lotus' }, typeof helpButton === 'function' ? helpButton('canva-gallery') : ''),
-    el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp.' }),
+    el('p', { className: 'sub', textContent: 'Mẫu lấy thẳng từ thiết kế Canva của page chính, giữ nguyên vị trí, cỡ, font, màu từng lớp. Bạn chỉ thay ảnh vào ô, sửa chữ, chọn bản logo và điền WhatsApp. Mỗi mẫu có thêm biến thể cùng bố cục (nền kem / navy / hồng nhạt, lật gương, đổi cặp font) — chọn chip trên thẻ trước khi dùng.' }),
     catChips(), seriesBar, el('div', { className: 'bar' }, search, mkBtn('🎲 Mẫu bất kỳ', randomCanva, 'btn')), status, grid));
   status.textContent = 'Đang nạp kho mẫu…'; const work = typeof botWorking === 'function' ? botWorking('Cả đội đang khuân kho mẫu Canva về…') : null; if (work) status.after ? status.after(work) : status.append(work);
   try { await Promise.all([loadTplMarket(MARKET.id), loadCanvaAssets()]); } catch (e) { if (work) work.remove(); status.textContent = e.message; status.className = 'err'; return; }
@@ -110,15 +124,30 @@ async function canvaGallery() {
   const series = [...new Set(TPL[MARKET.id].map(p => p.meta.series).filter(Boolean))];
   if (series.length) seriesBar.append(chips([['', 'Tất cả'], ...series.map(s => [s, s])], CV.series, v => { CV.series = v; photos(); }, 'Loạt bài'));
   const scale = 240 / 1080;
-  const render = async (b, p) => { try { await ensureCanvaAssets(p); if (run !== thumbRun) return; const c = renderSpec(newCanvaSpec(p.src), PS.photos, PS.assets, scale, false); b.prepend(c); } catch (e) { console.error(p.src, e); } };
+  // thẻ mẫu: nút lớn (ảnh xem trước + tên) và hàng chip biến thể nhỏ bên dưới; chip đổi ảnh xem trước và biến thể sẽ dùng khi bấm thẻ
+  const addVariantRow = (b, p) => {   // hàng chip chỉ dựng khi thẻ hiện ra (tplVariants ~3ms/trang, kho US 845 trang)
+    if (b._row) return; b._row = true;
+    const vitems = variantItems(p); if (vitems.length < 2) return;
+    const row = el('div', { className: 'bar', role: 'group', style: 'gap:3px;padding:0 6px 6px;flex-wrap:wrap' }); row.setAttribute('aria-label', 'Biến thể của mẫu ' + (p.meta.title || p.src));
+    vitems.forEach(([id, name, short]) => { const c = el('button', { type: 'button', className: 'chip', textContent: short, title: name, style: 'padding:1px 7px;min-height:0;font-size:11px' }); c.setAttribute('aria-pressed', id === b._variant);
+      c.onclick = () => { b._variant = id; [...row.children].forEach(k => k.setAttribute('aria-pressed', k === c)); render(b, p); }; row.append(c); });
+    b.append(row);
+  };
+  const render = async (b, p) => { try { await ensureCanvaAssets(p); if (run !== thumbRun) return; const c = renderSpec(newCanvaSpec(p.src, b._variant || ''), PS.photos, PS.assets, scale, false);
+    [...b._pick.children].filter(k => k.tagName === 'CANVAS').forEach(k => k.remove()); b._pick.prepend(c); addVariantRow(b, p); } catch (e) { console.error(p.src, e); } };
   let io = null;
   if ('IntersectionObserver' in window) io = new IntersectionObserver(es => { if (run !== thumbRun) { io.disconnect(); return; } es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); render(e.target, e.target._page); } }); }, { rootMargin: '500px' });
+  let stopCount = null;
   const refill = () => {
     const items = canvaPages(MARKET.id, CV.series, CV.q);
-    status.textContent = `${items.length} mẫu` + (CV.series ? ` · ${CV.series}` : '') + (CV.q ? ` · "${CV.q}"` : '');
+    const label = nv => `${items.length} mẫu` + (nv != null ? ` · ${nv} biến thể` : '') + (CV.series ? ` · ${CV.series}` : '') + (CV.q ? ` · "${CV.q}"` : '');
+    status.textContent = label(null);
+    if (stopCount) stopCount(); stopCount = variantCountAsync(items, nv => { if (run === thumbRun) status.textContent = label(nv); });
     grid.replaceChildren(...items.map(p => {
-      const b = el('button', { type: 'button', className: 'tile', ariaLabel: 'Mẫu ' + (p.meta.title || p.src) }, el('span', { className: 'lbl', textContent: (p.meta.title || '').slice(0, 40) || '—' }));
-      b._page = p; b.onclick = () => { PS.spec = newCanvaSpec(p.src); photos(); };
+      const pick = el('button', { type: 'button', ariaLabel: 'Mẫu ' + (p.meta.title || p.src), style: 'display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left' },
+        el('span', { className: 'lbl', textContent: (p.meta.title || '').slice(0, 40) || '—' }));
+      const b = el('div', { className: 'tile' }, pick); b._page = p; b._pick = pick; b._variant = '';
+      pick.onclick = () => { PS.spec = newCanvaSpec(p.src, b._variant); photos(); };
       if (io) io.observe(b); return b;
     }));
     if (!io) { const q = [...grid.children]; const step = () => { if (run !== thumbRun || !q.length) return; const b = q.shift(); render(b, b._page); setTimeout(step); }; step(); }
@@ -129,9 +158,14 @@ async function canvaGallery() {
 
 function canvaEditor() {
   thumbRun++;
-  const s = PS.spec, page = findPage(s.tpl), out = el('div', { className: 'out' });
+  const s = PS.spec, base = findPage(s.tpl), out = el('div', { className: 'out' });
   const back = mkBtn('← Chọn mẫu khác', () => { PS.spec = null; photos(); });
-  if (!page) { view.append(el('div', { className: 'bar' }, back), el('p', { className: 'err', role: 'alert', textContent: 'Mẫu ' + s.tpl + ' không có trong kho của thị trường này.' })); return; }
+  if (!base) { view.append(el('div', { className: 'bar' }, back), el('p', { className: 'err', role: 'alert', textContent: 'Mẫu ' + s.tpl + ' không có trong kho của thị trường này.' })); return; }
+  if (s.variant && !tplVariants(base).some(v => v.id === s.variant)) s.variant = '';   // biến thể không còn hợp lệ (vd đổi thị trường) → về gốc
+  const page = pageFor(s);
+  const vitems = variantItems(base);
+  const variantBox = vitems.length > 1 ? groupBox('Biến thể của mẫu', true, el('p', { className: 'sub', textContent: 'Cùng bố cục và ảnh, chỉ đổi tông màu Lotus, lật gương hoặc cặp font. Biến thể nào chữ kém tương phản hay đè lên logo đã được lọc bỏ.' }),
+    chips(vitems.map(([id, name]) => [id, name]), s.variant || '', v => { s.variant = v; photos(); }, 'Biến thể')) : '';
   const n = photoSlots(page), preview = el('canvas', { className: 'preview' });
   if (s.slot >= n) s.slot = 0;
   const tr = () => curTrans(s);
@@ -178,9 +212,10 @@ function canvaEditor() {
   const save = mkBtn('Tải ảnh này', () => ready.then(() => exportMany([s], out)), 'btn');
   const all = PS.photos.length > 1 && n ? mkBtn(`Áp dụng cho cả ${PS.photos.length} ảnh`, () => ready.then(() => exportMany(batchSpecs(s, PS.photos), out))) : '';
   const extra = typeof canvaExportButtons === 'function' ? canvaExportButtons(s, page, out) : [];
-  view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') })),
+  const vname = s.variant ? (vitems.find(v => v[0] === s.variant) || [])[1] : '';
+  view.append(el('div', { className: 'bar' }, back, el('span', { className: 'sub', textContent: `Mẫu ${s.tpl}` + (page.meta.series ? ` · ${page.meta.series}` : '') + (page.meta.title ? ` · ${page.meta.title}` : '') + (vname ? ` · ${vname}` : '') })),
     el('div', { className: 'previewBox' }, preview),
     el('div', { className: 'bar', style: 'margin-top:12px' }, mkBtn('🎲 Mẫu Canva khác', randomCanva, 'btn'), save, all, ...extra, mkBtn('⌨ Phím tắt', showKeys)), out,
-    imgBox, textBox, logoBox, coverBox, colorBox, groupBox('Thị trường', false, marketChips()), typeof lotusBotFillBox === 'function' ? lotusBotFillBox(s, page, out) : '');
+    variantBox, imgBox, textBox, logoBox, coverBox, colorBox, groupBox('Thị trường', false, marketChips()), typeof lotusBotFillBox === 'function' ? lotusBotFillBox(s, page, out) : '');
   draw();
 }

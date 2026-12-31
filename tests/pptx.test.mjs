@@ -85,3 +85,18 @@ test('review: hinh co vien ra XML hop le; nhom xoay thanh 1 picture; nen thieu b
   const ribbon = rasterCalls.find(e => e.t === 'shape' && e.paths[0].d.startsWith('M0 0L100')); assert.ok(ribbon && !(ribbon.runs && ribbon.runs.length), 'shape raster khong kem chu');
   assert.equal((s.match(/<a:t>ribbon<\/a:t>/g) || []).length, 1);
 });
+test('buildPptx: phan tu an (logotext da thay logo) khong thanh text box; shape mx (bien the lat) van raster', async () => {
+  const page = { src: 'uk:22', w: 1080, h: 1350, bg: { color: '#fdfaf0' }, meta: { roles: { 0: 'logo', 1: 'logotext' } }, els: [
+    { t: 'rect', x: 417, y: 1028, w: 240, h: 106, img: { logo: true, box: [0, 0, 240, 106, 0] } },
+    { t: 'text', x: 495, y: 1064, w: 323, h: 33, hidden: true, runs: [{ s: '', f: 'x', sz: 28, c: '#011e46', al: 'center', lh: 1 }] },
+    { t: 'text', x: 100, y: 100, w: 400, h: 40, runs: [{ s: 'Our story', f: 'x', sz: 28, c: '#011e46', al: 'start', lh: 1 }] },
+    { t: 'shape', x: 0, y: 900, w: 300, h: 100, vb: [100, 40], mx: true, paths: [{ d: 'M0 0L100 0L80 40L0 40z', fill: '#f0c485' }] }] };
+  const rasterCalls = [];
+  const env = { photos: [], assets: {}, logoImg: { width: 1600, height: 730 }, raster: async (el) => { rasterCalls.push(el); return { png: PNG1, w: 1, h: 1 }; } };
+  const files = unzip(await g.buildPptx(page, env, 'T')), s = new TextDecoder().decode(files.get('ppt/slides/slide1.xml'));
+  wellFormed(s);
+  assert.equal((s.match(/<p:sp>/g) || []).length, 1, 'chi 1 text box (Our story), o an khong xuat');
+  assert.match(s, /<a:t>Our story<\/a:t>/);
+  assert.ok(rasterCalls.some(e => e.t === 'shape' && e.mx), 'shape lat duoc raster (giu mx de ve lat)');
+  assert.ok(rasterCalls.some(e => e.img && e.img.logo), 'logo thanh picture');
+});
