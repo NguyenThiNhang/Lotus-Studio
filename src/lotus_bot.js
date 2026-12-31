@@ -1,9 +1,10 @@
 /* Lotus Studio — "Nhờ Lotus Bot điền vào Canva": sale đăng nhập Canva MỘT LẦN (cửa sổ nhỏ, Worker giữ phiên 30 ngày), rồi dán link
    thiết kế của chính mình; app đóng gói PPTX nhiều lớp gửi tới Worker Lotus Bot (worker/), Worker tìm trang trống đầu tiên, điền mẫu
    vào rồi báo lại. Mã phiên (sid) về app qua postMessage từ cửa sổ đăng nhập, lưu PREF.lotusBotSid, gửi kèm Authorization Bearer
-   (không dựa vào cookie bên thứ ba). Địa chỉ Worker: LOTUS_BOT_URL (brand.js) hoặc PREF.botUrl (quản trị dán vào, tuỳ chọn). */
+   (không dựa vào cookie bên thứ ba). Địa chỉ Worker: LOTUS_BOT_URL (brand.js) hoặc PREF.botUrl (quản trị dán vào, tuỳ chọn; 'off' = tắt bot trên máy này). */
 
-const botUrl = () => String(PREF.botUrl || (typeof LOTUS_BOT_URL === 'string' ? LOTUS_BOT_URL : '') || '').trim().replace(/\/+$/, '');
+// PREF.botUrl = 'off' tắt bot trên máy này (ẩn nút gọi, còn hướng dẫn) dù brand.js có LOTUS_BOT_URL
+const botUrl = () => { const p = String(PREF.botUrl || '').trim(); return p === 'off' ? '' : (p || (typeof LOTUS_BOT_URL === 'string' ? LOTUS_BOT_URL : '')).trim().replace(/\/+$/, ''); };
 const setBotUrl = u => { PREF.botUrl = String(u || '').trim().replace(/\/+$/, ''); savePref(); };
 const SID_RE = /^[A-Za-z0-9_-]{20,}$/;
 const botSid = () => (SID_RE.test(String(PREF.lotusBotSid || '')) ? PREF.lotusBotSid : '');

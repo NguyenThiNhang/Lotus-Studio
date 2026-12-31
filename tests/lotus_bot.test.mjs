@@ -23,7 +23,7 @@ test('fillViaBot: gui multipart file,title,design_url toi <base>/fill, khong Aut
   const fd = calls[0][1].body; assert.ok(fd instanceof FormData); assert.equal(fd.get('title'), 'Lotus_UK_c17'); assert.equal(fd.get('design_url'), 'https://www.canva.com/design/DAHcWtjYV7E/edit'); assert.ok(fd.get('file'));
 });
 test('fillViaBot: loi Worker → Error co code (share_required, login); link sai → bad_link khong goi mang; chua co dia chi → not_configured', async () => {
-  const g = boot(); g.setBotUrl('');
+  const g = boot(); g.setBotUrl('off'); assert.equal(g.botUrl(), '', "PREF.botUrl = 'off' tat bot tren may nay du brand.js co LOTUS_BOT_URL");
   await assert.rejects(() => g.fillViaBot(new Blob(['x']), 'T', 'https://www.canva.com/design/DAHcWtjYV7E/edit', { fetch: () => { throw new Error('khong duoc goi'); } }), e => e.code === 'not_configured');
   g.setBotUrl('https://b.example');
   await assert.rejects(() => g.fillViaBot(new Blob(['x']), 'T', 'https://example.com', { fetch: () => { throw new Error('khong duoc goi'); } }), e => e.code === 'bad_link');
@@ -32,7 +32,7 @@ test('fillViaBot: loi Worker → Error co code (share_required, login); link sai
   await assert.rejects(() => g.fillViaBot(new Blob(['x']), 'T', 'https://www.canva.com/design/DAHcWtjYV7E/edit', { fetch: async () => { throw new TypeError('Failed to fetch'); } }), e => e.code === 'network');
 });
 test('lotusBotFillBox: o link nho PREF.canvaLink, nut ? canva-fill; khong co dia chi bot → khong co nut goi, van co huong dan', () => {
-  const g = boot(); g.setBotUrl(''); g.PREF.canvaLink = 'https://www.canva.com/design/DAHcWtjYV7E/edit';
+  const g = boot(); g.setBotUrl('off'); g.PREF.canvaLink = 'https://www.canva.com/design/DAHcWtjYV7E/edit';
   const box = g.lotusBotFillBox({ tpl: 'uk-1', main: 0, photos: {}, texts: {}, covers: [] }, { id: 'uk-1', els: [], meta: {} }, g.el('div'));
   const nodes = flat(box);
   const inp = nodes.find(n => n.tagName === 'input'); assert.ok(inp, 'co o link'); assert.equal(inp.value, 'https://www.canva.com/design/DAHcWtjYV7E/edit');
